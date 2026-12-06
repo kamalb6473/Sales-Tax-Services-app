@@ -806,5 +806,8 @@
   "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax.": "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax.",
   "Did you buy any goods or services this month that you used to provide your own services? Add each purchase in Annexure A so its supplier, invoice and purchase amount can be recorded.": "Did you buy any goods or services this month that you used to provide your own services? Add each purchase in Annexure A so its supplier, invoice and purchase amount can be recorded.",
   "What was the total amount you spent on purchases in Pakistan this month? Enter the purchase amount, not the tax.": "What was the total amount you spent on purchases in Pakistan this month? Enter the purchase amount, not the tax.",
-  "What was the total value of goods you imported this month?": "What was the total value of goods you imported this month?"
+  "What was the total value of goods you imported this month?": "What was the total value of goods you imported this month?",
+  "Enter a valid non-negative quantity.": "Enter a valid non-negative quantity.",
+  "Unregistered": "Unregistered",
+  "Enter a valid positive amount": "Enter a valid positive amount"
 }
