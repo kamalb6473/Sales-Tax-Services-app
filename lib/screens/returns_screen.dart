@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../app_strings.dart';
+import '../app_strings.dart';
 import '../services/tax_database.dart';
 import '../services/bra_tax_templates.dart';
 import '../services/tax_documents.dart';
@@ -432,7 +433,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   Widget _computedLine(int n, Map<int, double> values) => Card(
     child: ListTile(
       dense: true,
-      title: Text(AppStrings.t('$n • ${_labels[n]}')),
+      title: Text(AppStrings.t(_labels[n] ?? '')),
       trailing: Text(_fmt(values[n] ?? 0), style: const TextStyle(fontWeight: FontWeight.bold)),
     ),
   );
