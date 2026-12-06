@@ -810,5 +810,18 @@
   "Enter a valid non-negative quantity.": "درست صفر یا اس سے زیادہ مقدار درج کریں۔",
   "Unregistered": "غیر رجسٹرڈ",
   "Enter a valid positive amount": "درست مثبت رقم درج کریں",
-  "Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment.": "خریداری کا اندراج محفوظ ہے، لیکن اس فائلنگ طریقے یا ٹیکس کے اطلاق میں ان پٹ ٹیکس کریڈٹ یا اگلی مدت میں منتقلی دستیاب نہیں۔"
+  "Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment.": "خریداری کا اندراج محفوظ ہے، لیکن اس فائلنگ طریقے یا ٹیکس کے اطلاق میں ان پٹ ٹیکس کریڈٹ یا اگلی مدت میں منتقلی دستیاب نہیں۔",
+  "Choose the exact five-digit UN CPC service subclass. The configured rate is applied to every taxpayer filing against this CPC code.": "درست پانچ ہندسوں والا UN CPC سروس سب کلاس منتخب کریں۔ مقرر کردہ شرح اس CPC کوڈ کے تحت ریٹرن جمع کرانے والے تمام ٹیکس دہندگان پر لاگو ہوگی۔",
+  "Administrator tax rate (%)": "ایڈمن کی مقرر کردہ ٹیکس شرح (%)",
+  "Enter a rate from 0 to 100.": "صفر سے 100 فیصد کے درمیان شرح درج کریں۔",
+  "Rates below 15% automatically prohibit input-tax claims and carry-forward in Professional and Template filing. Easy Filing never asks for input tax.": "15 فیصد سے کم شرح پر پروفیشنل اور ٹیمپلیٹ فائلنگ میں ان پٹ ٹیکس کا دعویٰ اور اگلی مدت میں منتقلی خودکار طور پر بند ہوگی۔ آسان فائلنگ میں ان پٹ ٹیکس نہیں پوچھا جاتا۔",
+  "Save CPC rate": "CPC شرح محفوظ کریں",
+  "Could not save CPC rate:": "CPC شرح محفوظ نہیں ہو سکی:",
+  "Administrator CPC tax rates": "ایڈمن کی مقرر کردہ CPC ٹیکس شرحیں",
+  "Add CPC rate": "CPC شرح شامل کریں",
+  "Tax rates are configured against CPC codes, not individual taxpayer accounts. When a taxpayer return loads its registered CPC code, the app retrieves the matching configured rate.": "ٹیکس شرحیں انفرادی ٹیکس دہندگان کے بجائے CPC کوڈز کے مطابق مقرر کی جاتی ہیں۔ ریٹرن میں رجسٹرڈ CPC کوڈ لوڈ ہونے پر ایپ اسی کوڈ کی مقرر کردہ شرح حاصل کرتی ہے۔",
+  "A configured rate below 15% disables input-tax credit and carry-forward for that CPC code in Professional and Template filing. Easy Filing records purchases only.": "15 فیصد سے کم مقرر کردہ شرح پر اس CPC کوڈ کے لیے پروفیشنل اور ٹیمپلیٹ فائلنگ میں ان پٹ ٹیکس کریڈٹ اور اگلی مدت میں منتقلی بند ہوگی۔ آسان فائلنگ صرف خریداری درج کرتی ہے۔",
+  "No CPC-specific rates configured yet. The app uses its standard default rate until an administrator adds a CPC override.": "ابھی کسی CPC کوڈ کے لیے الگ شرح مقرر نہیں کی گئی۔ ایڈمن کی جانب سے شرح شامل ہونے تک ایپ معیاری ڈیفالٹ شرح استعمال کرے گی۔",
+  "Edit": "ترمیم کریں",
+  "Delete": "حذف کریں"
 }
