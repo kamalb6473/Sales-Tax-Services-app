@@ -457,7 +457,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     };
     Map<String, String> annexureCpc = {};
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(AppStrings.t('Add ${_annexures[key]} entry')),
+      title: Text('${AppStrings.t('Add')} ${AppStrings.t(_annexures[key] ?? '')} ${AppStrings.t('entry')}'),
       content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -573,10 +573,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'form_data': jsonEncode(result),
       }, draftId: _draftId);
       _draftId = id;
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Draft saved after step ${_step}. You can continue or leave and resume later.'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${AppStrings.t('Draft saved after step')} ${_step}. ${AppStrings.t('You can continue or leave and resume later.')}')));
       return true;
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Draft could not be saved: $error'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Draft could not be saved:') + ' $error')));
       return false;
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -684,7 +684,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Text(AppStrings.t(t.conditions)),
           Text('${AppStrings.t('Legal basis:')} ${AppStrings.t(t.legalBasis)}', style: const TextStyle(fontSize: 12)),
           if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
-            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Number of ${t.unitLabel}s')), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? AppStrings.t('Enter a valid non-negative quantity') : null; }, onChanged: (_) => setState(() {})),
+            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${AppStrings.t('Number of')} ${AppStrings.t(t.unitLabel)}'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? AppStrings.t('Enter a valid non-negative quantity') : null; }, onChanged: (_) => setState(() {})),
           TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
           if (t.requiresConfirmation) CheckboxListTile(contentPadding: EdgeInsets.zero, value: _eligibilityConfirmed, onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false), title: Text(AppStrings.t('I confirm that this service meets the stated legal conditions'))),
           Card(child: ListTile(title: Text(AppStrings.t('Calculated output tax • BSTS-03 line 11')), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
@@ -879,7 +879,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Text(t.conditions),
           Text('Legal basis: ${t.legalBasis}', style: const TextStyle(fontSize: 12)),
           if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
-            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Number of ${t.unitLabel}s')), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
+            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${AppStrings.t('Number of')} ${AppStrings.t(t.unitLabel)}'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
           TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
           if (t.requiresConfirmation) CheckboxListTile(contentPadding: EdgeInsets.zero, value: _eligibilityConfirmed, onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false), title: Text(AppStrings.t('I confirm that this service meets the stated legal conditions'))),
           Card(child: ListTile(title: Text(AppStrings.t('Calculated output tax • BSTS-03 line 11')), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
@@ -947,7 +947,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     for (final entry in _annexures.entries)
       Card(child: ExpansionTile(
         title: Text(entry.value),
-        subtitle: Text(AppStrings.t('${_annexureRows[entry.key]!.length} entries recorded')),
+        subtitle: Text('${_annexureRows[entry.key]!.length} ${AppStrings.t('entries recorded')}'),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         children: [
           Text(AppStrings.t('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.')),
@@ -1064,7 +1064,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Text(t.conditions),
           Text('Legal basis: ${t.legalBasis}', style: const TextStyle(fontSize: 12)),
           if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
-            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Number of ${t.unitLabel}s')), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
+            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${AppStrings.t('Number of')} ${AppStrings.t(t.unitLabel)}'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
           TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
           if (t.requiresConfirmation) CheckboxListTile(contentPadding: EdgeInsets.zero, value: _eligibilityConfirmed, onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false), title: Text(AppStrings.t('I confirm that this service meets the stated legal conditions'))),
           Card(child: ListTile(title: Text(AppStrings.t('Calculated output tax • BSTS-03 line 11')), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
@@ -1132,7 +1132,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     for (final entry in _annexures.entries)
       Card(child: ExpansionTile(
         title: Text(entry.value),
-        subtitle: Text(AppStrings.t('${_annexureRows[entry.key]!.length} entries recorded')),
+        subtitle: Text('${_annexureRows[entry.key]!.length} ${AppStrings.t('entries recorded')}'),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         children: [
           Text(AppStrings.t('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.')),
