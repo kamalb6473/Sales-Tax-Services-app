@@ -84,22 +84,28 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
     if (result == null) return;
     final taxpayerId = widget.user['id'] as int;
     final period = result['period'] as String;
-    if (await TaxDatabase.instance.returnPeriodExists(taxpayerId, period)) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('A return already exists for this tax period.')),
-      );
-      return;
-    }
     final lines = result['lines'] as Map<String, dynamic>;
     final sales = ((lines['9'] as num) + (lines['10'] as num)).toDouble();
     final purchases = ((lines['1'] as num) + (lines['2'] as num) + (lines['3'] as num)).toDouble();
-    await TaxDatabase.instance.saveReturn({
+    final record = {
       'taxpayer_id': taxpayerId, 'period': period, 'sales': sales,
       'purchases': purchases, 'output_tax': lines['11'],
       'input_tax': lines['5'], 'payable': lines['29'],
       'status': result['status'], 'created_at': DateTime.now().toIso8601String(),
       'form_data': jsonEncode(result),
-    });
+    };
+    final draftId = result['draftId'] as int?;
+    if (draftId != null) {
+      await TaxDatabase.instance.updateReturnRecord(draftId, record);
+    } else {
+      if (await TaxDatabase.instance.returnPeriodExists(taxpayerId, period)) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('A return already exists for this tax period. Open the saved draft or choose another tax period.')),
+        );
+        return;
+      }
+      await TaxDatabase.instance.saveReturn(record);
+    }
     await load();
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(result['status'] == 'Draft' ? 'BSTS-03 draft saved locally.' : 'BSTS-03 return saved locally as submitted.')),
