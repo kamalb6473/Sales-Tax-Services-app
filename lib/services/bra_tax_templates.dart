@@ -45,15 +45,15 @@ class BraTaxTemplate {
 
   String get formulaLabel {
     if (formula == BraTaxFormula.monthlyMinimumOrPercentage) {
-      return 'Higher of Rs. ${monthlyMinimum.toStringAsFixed(0)} per month or ${ratePercent.toStringAsFixed(0)}% of gross receipts';
+      return AppStrings.format('Higher of Rs. {minimum} per month or {rate}% of gross receipts', {'minimum': monthlyMinimum.toStringAsFixed(0), 'rate': ratePercent.toStringAsFixed(0)});
     }
     if (formula == BraTaxFormula.fixedPerUnit) {
-      return 'Rs. ${fixedAmount.toStringAsFixed(0)} per $unitLabel';
+      return AppStrings.format('Rs. {amount} per {unit}', {'amount': fixedAmount.toStringAsFixed(0), 'unit': AppStrings.t(unitLabel)});
     }
     if (formula == BraTaxFormula.fixedPerUnitOrPercentage) {
-      return 'Higher of Rs. ${fixedAmount.toStringAsFixed(0)} per $unitLabel or ${ratePercent.toStringAsFixed(0)}% of gross service fees';
+      return AppStrings.format('Higher of Rs. {amount} per {unit} or {rate}% of gross service fees', {'amount': fixedAmount.toStringAsFixed(0), 'unit': AppStrings.t(unitLabel), 'rate': ratePercent.toStringAsFixed(0)});
     }
-    return '${ratePercent.toStringAsFixed(ratePercent.truncateToDouble() == ratePercent ? 0 : 2)}% of gross receipts';
+    return AppStrings.format('{rate}% of gross receipts', {'rate': ratePercent.toStringAsFixed(ratePercent.truncateToDouble() == ratePercent ? 0 : 2)});
   }
 }
 
