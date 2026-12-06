@@ -91,7 +91,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
           for (final option in ['Bank transfer (demo)', 'Mobile wallet (demo)', 'Cash counter (demo)'])
             SimpleDialogOption(
               onPressed: () => Navigator.pop(dialogContext, option),
-              child: Text(option),
+              child: Text(AppStrings.t(option)),
             ),
         ],
       ),
