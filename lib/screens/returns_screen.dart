@@ -190,11 +190,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   bool _eligibilityConfirmed = false;
   String? _selectedTaxTemplateId;
   late final TextEditingController _grossServiceReceipts;
+  late final TextEditingController _templateUnits;
 
   BraTaxTemplate? get _selectedTaxTemplate => braTaxTemplateById(_selectedTaxTemplateId);
 
   double get _templateTax => _selectedTaxTemplate?.calculate(
     grossReceipts: double.tryParse(_grossServiceReceipts.text.trim()) ?? 0,
+    units: double.tryParse(_templateUnits.text.trim()) ?? 0,
   ) ?? 0;
 
   static const Set<int> _editable = {1,2,3,4,6,7,9,10,12,14,15,16,18,23,24,25,27,28};
@@ -228,12 +230,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     _bankAccount = TextEditingController();
     _submissionDate = TextEditingController(text: DateTime.now().toIso8601String().split('T').first);
     _grossServiceReceipts = TextEditingController(text: '0');
+    _templateUnits = TextEditingController(text: '1');
     for (final n in _editable) { _amounts[n] = TextEditingController(text: '0'); }
   }
 
   @override
   void dispose() {
-    for (final c in [_period,_name,_registration,_taxOffice,_place,_officeAddress,_cnic,_dob,_incorporation,_country,_declarant,_declarantCnic,_bankAccount,_submissionDate,_grossServiceReceipts,..._amounts.values]) { c.dispose(); }
+    for (final c in [_period,_name,_registration,_taxOffice,_place,_officeAddress,_cnic,_dob,_incorporation,_country,_declarant,_declarantCnic,_bankAccount,_submissionDate,_grossServiceReceipts,_templateUnits,..._amounts.values]) { c.dispose(); }
     super.dispose();
   }
 
@@ -388,6 +391,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'braTariffHeading':_easyMode ? _selectedTaxTemplate?.tariffHeading : null,
         'taxFormula':_easyMode ? _selectedTaxTemplate?.formulaLabel : null,
         'grossServiceReceipts':_easyMode ? (double.tryParse(_grossServiceReceipts.text.trim()) ?? 0) : null,
+        'templateUnits':_easyMode ? (double.tryParse(_templateUnits.text.trim()) ?? 0) : null,
+        'templateUnitLabel':_easyMode ? _selectedTaxTemplate?.unitLabel : null,
         'templateTaxAmount':_easyMode && _selectedTaxTemplate != null ? _templateTax : null,
         'templateEligibilityConfirmed':_eligibilityConfirmed,
         'taxLegalBasis':_easyMode ? _selectedTaxTemplate?.legalBasis : null,
@@ -453,6 +458,17 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
                     Text(template.formulaLabel),
                     Text(template.conditions),
                     Text('Legal basis: ${template.legalBasis}', style: const TextStyle(fontSize: 12)),
+                    if (template.formula == BraTaxFormula.fixedPerUnit || template.formula == BraTaxFormula.fixedPerUnitOrPercentage)
+                      TextFormField(
+                        controller: _templateUnits,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: InputDecoration(labelText: 'Number of ${template.unitLabel}s'),
+                        onChanged: (_) => setState(() {}),
+                        validator: (value) {
+                          final count = double.tryParse(value ?? '');
+                          return count == null || count < 0 ? 'Enter a valid non-negative quantity' : null;
+                        },
+                      ),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _grossServiceReceipts,
