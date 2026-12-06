@@ -30,6 +30,8 @@ const Map<String, String> _annexureTitles = {
 class TaxDocuments {
   static Future<void> shareReturn(Map<String,dynamic> item, Map<String,dynamic> taxpayer) async {
     final doc = pw.Document();
+    final logoBytes = await rootBundle.load('assets/images/bra_logo_full.png');
+    final braLogo = pw.MemoryImage(logoBytes.buffer.asUint8List());
     Map<String, dynamic> data = {};
     try {
       data = jsonDecode(item['form_data'] as String? ?? '{}') as Map<String, dynamic>;
@@ -148,6 +150,8 @@ class TaxDocuments {
 
   static Future<void> shareChallan(Map<String,dynamic> item, Map<String,dynamic> taxpayer) async {
     final doc = pw.Document();
+    final logoBytes = await rootBundle.load('assets/images/bra_logo_full.png');
+    final braLogo = pw.MemoryImage(logoBytes.buffer.asUint8List());
     doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
