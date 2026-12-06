@@ -675,8 +675,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       annexures['C'] = [
         ...(annexures['C'] as List<Map<String, String>>),
         {
-          'party': 'Unregistered Taxpayer — ${template.title}',
-          'identifier': '0000000-0 (Dummy NTN)',
+          'party': 'Unregistered Taxpayer',
+          'identifier': 'Dummy NTN: 0000000-0',
           'district': '',
           'documentType': 'BRA tax template summary',
           'documentNumber': 'TEMPLATE-${_period.text.trim()}-${template.id}',
