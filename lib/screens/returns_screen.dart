@@ -1182,7 +1182,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           ] else if (!unregistered)
             CheckboxListTile(contentPadding: EdgeInsets.zero, value: eligible,
               onChanged: (v) => refresh(() => eligible = v ?? false),
-              title: Text(AppStrings.t('I confirm this is a valid BRA tax invoice from an active registered seller, for my taxable business service, and paid within the permitted time'))),
+              title: Text(AppStrings.t('I confirm the invoice is in my registered name, the seller is active and has declared the tax, the purchase is for taxable services, and BRA bank-payment and 180-day rules are met'))),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Cancel'))),
