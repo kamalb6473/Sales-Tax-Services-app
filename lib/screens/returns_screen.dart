@@ -78,10 +78,11 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
   String _money(Object? value) => 'Rs. ${(value as num? ?? 0).toStringAsFixed(2)}';
 
   Future<void> resumeDraft(Map<String, dynamic> item, Map<String, dynamic> data) async {
+    final master = await TaxDatabase.instance.taxpayerById(widget.user['id'] as int) ?? widget.user;
     final result = await Navigator.push<Map<String, dynamic>>(
       context,
       MaterialPageRoute(builder: (_) => Bsts03FormPage(
-        user: widget.user,
+        user: master,
         initialData: data,
         initialDraftId: item['id'] as int,
       )),
@@ -102,8 +103,9 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
   }
 
   Future<void> create() async {
+    final master = await TaxDatabase.instance.taxpayerById(widget.user['id'] as int) ?? widget.user;
     final result = await Navigator.push<Map<String, dynamic>>(
-      context, MaterialPageRoute(builder: (_) => Bsts03FormPage(user: widget.user)),
+      context, MaterialPageRoute(builder: (_) => Bsts03FormPage(user: master)),
     );
     if (result == null) return;
     final taxpayerId = widget.user['id'] as int;
@@ -256,7 +258,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     _country = TextEditingController(text: registration['country']?.toString() ?? '');
     final registeredAddress = registration['address'];
     final addressText = registeredAddress is Map
-      ? [registeredAddress['officeNo'], registeredAddress['street'], registeredAddress['block'], registeredAddress['area'], registeredAddress['city'], registeredAddress['district'], registeredAddress['province']].where((v) => v != null && v.toString().trim().isNotEmpty).join(', ')
+      ? (registeredAddress['line']?.toString() ?? [registeredAddress['officeNo'], registeredAddress['street'], registeredAddress['block'], registeredAddress['area'], registeredAddress['city'], registeredAddress['district'], registeredAddress['province']].where((v) => v != null && v.toString().trim().isNotEmpty).join(', '))
       : (widget.user['address']?.toString() ?? '');
     _officeAddress = TextEditingController(text: addressText);
     _place = TextEditingController(text: addressText);
@@ -751,10 +753,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       _computedLine(22, _calculate()),
       _computedLine(26, _calculate()),
       _computedLine(29, _calculate()),
-      _text('Bank account for refund (if applicable)', _bankAccount),
+      _registryValue('Registered bank account for refund', _bankAccount.text),
       const Divider(height: 28),
-      _text('Authorized person name', _declarant),
-      _text('Authorized person CNIC', _declarantCnic),
+      _registryValue('Registered authorised person', _declarant.text),
+      _registryValue('Authorised person CNIC', _declarantCnic.text),
       const Text('I declare that, to the best of my knowledge and belief, the information in this return is correct and complete. This offline prototype does not submit the return to BRA.'),
     ]);
   }
