@@ -799,6 +799,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter valid non-negative gross service receipts.'))));
       return;
     }
+    if (_selectedTaxTemplate != null &&
+        (_selectedTaxTemplate!.formula == BraTaxFormula.fixedPerUnit || _selectedTaxTemplate!.formula == BraTaxFormula.fixedPerUnitOrPercentage) &&
+        (double.tryParse(_templateUnits.text.trim()) == null || double.parse(_templateUnits.text.trim()) < 0 ||
+         (_guidedServices == true && double.parse(_templateUnits.text.trim()) <= 0))) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter a valid non-negative quantity.'))));
+      return;
+    }
     if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(_period.text.trim())) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Tax period must use YYYY-MM format.'))));
       return;
@@ -1247,7 +1254,11 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (_guidedServices == false && _selectedTaxTemplate != null)
             Text(AppStrings.t('A monthly minimum or fixed statutory charge may still apply under your selected service template.')),
           if (_guidedPurchases == false) Text(AppStrings.t('No purchases were reported, so no input-tax credit has been claimed.')),
-          _computedLine(9, v), _computedLine(11, v), _computedLine(5, v), _computedLine(12, v), _computedLine(29, v),
+          Card(child: ListTile(title: Text(AppStrings.t('Total services provided')), trailing: Text(_fmt(v[9] ?? 0)))),
+          Card(child: ListTile(title: Text(AppStrings.t('Sales tax calculated')), trailing: Text(_fmt(v[11] ?? 0)))),
+          if (_selectedTaxTemplate == null && _guidedPurchases == true)
+            Card(child: ListTile(title: Text(AppStrings.t('Tax credit applied from eligible purchases')), trailing: Text(_fmt(v[12] ?? 0)))),
+          Card(child: ListTile(title: Text(AppStrings.t('Final amount to pay or claim')), trailing: Text(_fmt(v[29] ?? 0), style: const TextStyle(fontWeight: FontWeight.bold)))),
           const SizedBox(height: 12), _text('Authorized person name', _declarant), _text('Authorized person CNIC', _declarantCnic),
         ]);
     }
