@@ -143,7 +143,7 @@ class _AuthScreenState extends State<AuthScreen> {
           const Text('Demo: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey)),
           const SizedBox(height: 12),
-          const Text('Offline demonstration only. This independent app is not operated by BRA. Registration is stored locally and is not submitted to BRA.',
+          const Text('Independent offline prototype only. Not developed, operated, endorsed or authorised by BRA. This app is NOT connected to the official eBRA website. Registration is stored locally and is not submitted to BRA.',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
         ]),
       ),
