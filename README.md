@@ -23,6 +23,16 @@ The mobile registration wizard divides the form into six steps: application and 
 
 The portal email and password are app-only sign-in credentials. This app does not connect to BRA, submit BSTS-01, obtain an official BNTN, issue a registration certificate, or capture a legally binding signature. The issuing-officer section is authority-only and is not editable by the applicant. Use the official BRA portal / prescribed process for actual registration.
 
+## Official BRA taxpayer de-registration form
+
+The taxpayer dashboard includes an **Apply for taxpayer deregistration** service based on the official BRA **BSTS-02 Taxpayer De-Registration Form**, prescribed under Section 29 and Rule 11/163 of the Balochistan Sales Tax on Services Rules, 2018.
+
+Official form: https://www.ebra.com.pk/storage/uploads/downloads/1715240024.pdf
+
+The application pre-fills available registry details from the local taxpayer profile and captures the BNTN/NTN/FTN, token number, taxpayer type/status, identity and address, one or more de-registration grounds, relevant explanatory details, supporting-document references, and applicant declaration. Applications are stored in a taxpayer-specific SQLite table and can be reviewed from the dashboard service.
+
+This is an offline application record only. It does not transmit the form or attachments to BRA, cancel a registration, or constitute BRA approval. Supporting evidence is currently described by the applicant rather than uploaded as files; signatures and official stamps are not digitally captured. The taxpayer must complete the official BRA process for an effective de-registration.
+
 ## Official BRA return template
 
 The return-entry workflow follows the Government of Balochistan / Balochistan Revenue Authority BSTS-03 Sales Tax on Services Return (Balochistan Sales Tax on Services Rules, 2018). It includes the taxpayer registry, the 30 numbered main-return fields, and local entry sections for Annexures A–E (domestic purchases, imports, domestic sales, exports, and capital goods / fixed assets).
