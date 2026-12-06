@@ -340,9 +340,18 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         : (_annexureRows['C']!.isNotEmpty
             ? annexureOutputTax
             : (double.tryParse(_outputTax.text.trim()) ?? 0));
+    // Section 16CC: input-tax adjustment in a tax period cannot exceed
+    // 90% of that period's output tax. Also never adjust more than the
+    // eligible input credit available (current period plus brought forward).
+    final eligibleInputAvailable = v[5]! + v[6]!;
+    final statutoryInputCap = v[11]! * 0.90;
+    v[12] = [v[12]!, eligibleInputAvailable, statutoryInputCap]
+        .reduce((a, b) => a < b ? a : b);
     v[13] = v[11]! - (v[7]! + v[12]!);
     v[17] = (v[13]! > 0 ? v[13]! : 0) + v[15]! + v[16]!;
-    v[19] = v[13]! < 0 && (v[13]! + v[18]!) < 0 ? -(v[13]! + v[18]!) : 0;
+    // Keep unused eligible input credit separate from any excess withholding.
+    // Capital-goods refunds are handled on their own BSTS-03 line.
+    v[19] = (eligibleInputAvailable - v[12]!).clamp(0, double.infinity).toDouble();
     final isJune = _period.text.trim().endsWith('-06');
     v[20] = isJune && v[19]! > 0 ? v[19]! : 0;
     v[21] = isJune ? 0 : v[19]!;
@@ -706,8 +715,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         SizedBox(height: 8),
         _questionAmountField(1, 'For purchases made in Pakistan: how much sales tax is shown on the supplier invoices? Enter the tax amount, not the purchase price.'),
         _questionAmountField(2, 'For imports: how much tax did you pay at import?'),
-        _questionAmountField(3, 'How much tax did you pay on equipment, machinery or other major business assets?'),
-        _questionAmountField(4, 'Is any of the tax above not allowed as a tax credit? If yes, enter that amount.'),
+        _questionAmountField(3, 'For eligible machinery, plant or equipment: enter only the tax instalment due this month. Certain qualifying capital goods are adjusted in 12 equal monthly instalments.'),
+        _questionAmountField(4, 'How much of the purchase tax is not claimable? Include personal or non-business costs, exempt or reduced/fixed-rate activity inputs, blocked items and unsupported invoices.'),
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(AppStrings.t('Input-tax evidence check: claim only tax supported by a valid invoice or import document, used for taxable services, from an eligible active supplier, and meeting the applicable payment and supplier-declaration rules.'), style: const TextStyle(fontSize: 12, color: Colors.black54))),
       ] else ...[for (final n in [1,2,3,4]) _amountField(n)],
       _computedLine(5, _calculate()),
       if (easy) Card(child: ListTile(
@@ -717,8 +727,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         trailing: Text(_fmt(_v(6)), style: const TextStyle(fontWeight: FontWeight.bold)),
       )),
       if (easy) ...[
-        _questionAmountField(6, 'Previous month credit balance (automatically brought forward). Change only if your official BRA record shows a different amount.'),
-        _questionAmountField(7, 'How much tax was withheld by customers?'),
+        _questionAmountField(6, 'Previous month eligible input-tax credit (automatically brought forward from the immediately preceding submitted return). Change only against an official BRA record.'),
+        _questionAmountField(7, 'How much BRA sales tax was withheld from payments to you by customers? Enter only tax supported by withholding evidence.'),
       ] else ...[for (final n in [6,7]) _amountField(n)],
       _computedLine(8, _calculate()),
     ]);
@@ -745,7 +755,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         if (easy) _questionAmountField(10, 'What is the value of services exported, if any?') else _amountField(10),
         _outputTaxQuestion(),
         _computedLine(11, _calculate()),
-        if (easy) _questionAmountField(12, 'What other admissible input tax can you claim?') else _amountField(12),
+        if (easy) _questionAmountField(12, 'How much of your available eligible input-tax credit do you want to adjust against this month’s output tax? The app will apply the legal 90% limit and carry forward unused eligible credit.') else _amountField(12),
+        if (easy) Card(child: ListTile(leading: const Icon(Icons.info_outline), title: Text(AppStrings.t('90% input-tax adjustment ceiling')), subtitle: Text(AppStrings.t('The adjusted input tax cannot exceed 90% of this month’s output tax under section 16CC. Any unused eligible input credit is shown separately as carried forward.')))),
       ],
       _computedLine(13, _calculate()),
       if (_filingMode != 'one_click') ...[
