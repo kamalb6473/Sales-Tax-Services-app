@@ -868,5 +868,13 @@
   "Sales tax payable under the registered service rate": "Sales tax payable under the registered service rate",
   "The app applies the statutory monthly minimum or percentage amount, whichever is higher.": "The app applies the statutory monthly minimum or percentage amount, whichever is higher.",
   "Confirm that no taxable service was provided before continuing with zero sales.": "Confirm that no taxable service was provided before continuing with zero sales.",
-  "Enter this month’s sales total. The app uses the service and tax treatment already recorded in your BRA profile.": "Enter this month’s sales total. The app uses the service and tax treatment already recorded in your BRA profile."
+  "Enter this month’s sales total. The app uses the service and tax treatment already recorded in your BRA profile.": "Enter this month’s sales total. The app uses the service and tax treatment already recorded in your BRA profile.",
+  "CPC service chapter": "CPC service chapter",
+  "Service group": "Service group",
+  "Choose the service that best describes the work you do. You can search the service chapters below; goods chapters are not shown here.": "Choose the service that best describes the work you do. You can search the service chapters below; goods chapters are not shown here.",
+  "Other details (if applicable)": "Other details (if applicable)",
+  "Most individual service providers can skip this step. Open the sections only if they apply to your business.": "Most individual service providers can skip this step. Open the sections only if they apply to your business.",
+  "Directors, partners or shareholders": "Directors, partners or shareholders",
+  "Other services and business branches": "Other services and business branches",
+  "Bank account details": "Bank account details"
 }
