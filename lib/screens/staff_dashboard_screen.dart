@@ -251,7 +251,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                 Text((t['business_name']?.toString().isNotEmpty == true ? t['business_name'] : t['name']).toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
                 Text('${t['name']} • ${t['ntn']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: Colors.black54)),
               ]))),
-              for (final period in periods) DataCell(Tooltip(message: '$period • ${statusText((t['months'] as Map<String, String>)[period] ?? 'not_filed')}', child: Icon(statusIcon((t['months'] as Map<String, String>)[period] ?? 'not_filed'), color: statusColor((t['months'] as Map<String, String>)[period] ?? 'not_filed'), size: 19))),
+              for (final period in periods) DataCell(Tooltip(message: '$period • ${AppStrings.t(statusText((t['months'] as Map<String, String>)[period] ?? 'not_filed'))}', child: Icon(statusIcon((t['months'] as Map<String, String>)[period] ?? 'not_filed'), color: statusColor((t['months'] as Map<String, String>)[period] ?? 'not_filed'), size: 19))),
             ])],
           ))),
           SizedBox(height: 10),
