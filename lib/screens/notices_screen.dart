@@ -48,14 +48,14 @@ class _NoticesScreenState extends State<NoticesScreen> {
                 await setStatus(notice['id'] as int, 'Read');
                 if (mounted) Navigator.pop(sheetContext);
               },
-              child: const Text('Mark as read'),
+              child: Text(AppStrings.t('Mark as read')),
             ),
             FilledButton(
               onPressed: () async {
                 await setStatus(notice['id'] as int, 'Resolved');
                 if (mounted) Navigator.pop(sheetContext);
               },
-              child: const Text('Mark resolved'),
+              child: Text(AppStrings.t('Mark resolved')),
             ),
           ],
         ),
@@ -65,8 +65,8 @@ class _NoticesScreenState extends State<NoticesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator());
-    if (notices.isEmpty) return const Center(child: Text(AppStrings.t('No notices have been issued.')));
+    if (loading) return Center(child: CircularProgressIndicator());
+    if (notices.isEmpty) return Center(child: Text(AppStrings.t('No notices have been issued.')));
     return ListView(
       padding: const EdgeInsets.all(12),
       children: notices.map((notice) => Card(
