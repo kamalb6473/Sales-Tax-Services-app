@@ -41,6 +41,8 @@ Official UNSD structure download: https://unstats.un.org/unsd/classifications/Ec
 
 Official CPC chronology and downloads: https://unstats.un.org/unsd/classifications/Econ/cpc
 
+To fetch and normalize the **complete** official CPC 1.1 hierarchy (goods and services) into `assets/data/cpc_v1_1_full.json`, run `python3 scripts/import_cpc_v1_1.py` from the repository root. The generated master file is not currently bundled into the app; the live offline picker uses the service-sector index described above.
+
 ## Demo account
 - Email: `demo@taxpayer.pk`
 - Password: `Demo@123`
