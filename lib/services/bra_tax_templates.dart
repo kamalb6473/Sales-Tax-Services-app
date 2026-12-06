@@ -1,7 +1,7 @@
 /// Reduced/fixed-rate presets transcribed from the Balochistan Sales Tax
 /// on Services Act, 2015, schedules as amended through the Finance Act 2026.
 /// These are assisted calculations, not a determination of legal eligibility.
-enum BraTaxFormula { percentage, monthlyMinimumOrPercentage }
+enum BraTaxFormula { percentage, monthlyMinimumOrPercentage, fixedPerUnit, fixedPerUnitOrPercentage }
 
 class BraTaxTemplate {
   const BraTaxTemplate({
@@ -13,6 +13,8 @@ class BraTaxTemplate {
     required this.legalBasis,
     required this.conditions,
     this.monthlyMinimum = 0,
+    this.fixedAmount = 0,
+    this.unitLabel = 'unit',
     this.requiresConfirmation = false,
   });
 
@@ -22,24 +24,73 @@ class BraTaxTemplate {
   final double ratePercent;
   final BraTaxFormula formula;
   final double monthlyMinimum;
+  final double fixedAmount;
+  final String unitLabel;
   final String legalBasis;
   final String conditions;
   final bool requiresConfirmation;
 
-  double calculate({required double grossReceipts}) {
+  double calculate({required double grossReceipts, double units = 1}) {
     final percentageTax = grossReceipts * ratePercent / 100;
     if (formula == BraTaxFormula.monthlyMinimumOrPercentage) {
       return percentageTax > monthlyMinimum ? percentageTax : monthlyMinimum;
     }
+    if (formula == BraTaxFormula.fixedPerUnit) return fixedAmount * units;
+    if (formula == BraTaxFormula.fixedPerUnitOrPercentage) {
+      final fixedTax = fixedAmount * units;
+      return percentageTax > fixedTax ? percentageTax : fixedTax;
+    }
     return percentageTax;
   }
 
-  String get formulaLabel => formula == BraTaxFormula.monthlyMinimumOrPercentage
-      ? 'Higher of Rs. ${monthlyMinimum.toStringAsFixed(0)} per month or ${ratePercent.toStringAsFixed(0)}% of gross receipts'
-      : '${ratePercent.toStringAsFixed(ratePercent.truncateToDouble() == ratePercent ? 0 : 2)}% of gross receipts';
+  String get formulaLabel {
+    if (formula == BraTaxFormula.monthlyMinimumOrPercentage) {
+      return 'Higher of Rs. ${monthlyMinimum.toStringAsFixed(0)} per month or ${ratePercent.toStringAsFixed(0)}% of gross receipts';
+    }
+    if (formula == BraTaxFormula.fixedPerUnit) {
+      return 'Rs. ${fixedAmount.toStringAsFixed(0)} per $unitLabel';
+    }
+    if (formula == BraTaxFormula.fixedPerUnitOrPercentage) {
+      return 'Higher of Rs. ${fixedAmount.toStringAsFixed(0)} per $unitLabel or ${ratePercent.toStringAsFixed(0)}% of gross service fees';
+    }
+    return '${ratePercent.toStringAsFixed(ratePercent.truncateToDouble() == ratePercent ? 0 : 2)}% of gross receipts';
+  }
 }
 
 const List<BraTaxTemplate> braTaxTemplates = [
+  BraTaxTemplate(
+    id: 'marriage_hall_event',
+    title: 'Marriage hall / lawn / marquee / event service',
+    tariffHeading: 'Third Schedule item 2',
+    ratePercent: 4,
+    formula: BraTaxFormula.fixedPerUnitOrPercentage,
+    fixedAmount: 10000,
+    unitLabel: 'event',
+    legalBasis: 'Third Schedule, item 2',
+    conditions: 'Higher of Rs. 10,000 per event or 4% of service fees. No input-tax credit or adjustment.',
+  ),
+  BraTaxTemplate(
+    id: 'customs_agent_gd',
+    title: 'Customs agent • goods declaration',
+    tariffHeading: 'Third Schedule item 3',
+    ratePercent: 0,
+    formula: BraTaxFormula.fixedPerUnit,
+    fixedAmount: 1000,
+    unitLabel: 'goods declaration',
+    legalBasis: 'Third Schedule, item 3',
+    conditions: 'Rs. 1,000 for each goods declaration issued by the customs agent. No input-tax credit or adjustment.',
+  ),
+  BraTaxTemplate(
+    id: 'travel_agent_ticket',
+    title: 'Travel agent • air ticket',
+    tariffHeading: 'Third Schedule item 4',
+    ratePercent: 0,
+    formula: BraTaxFormula.fixedPerUnit,
+    fixedAmount: 100,
+    unitLabel: 'air ticket',
+    legalBasis: 'Third Schedule, item 4',
+    conditions: 'Rs. 100 for each domestic or international air ticket issued by the travel agent. No input-tax credit or adjustment.',
+  ),
   BraTaxTemplate(
     id: 'medical_practitioner',
     title: 'Doctor / medical practitioner or consultant',
