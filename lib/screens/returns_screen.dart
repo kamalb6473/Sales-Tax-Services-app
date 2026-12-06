@@ -1142,7 +1142,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           ] else
             CheckboxListTile(contentPadding: EdgeInsets.zero, value: eligible,
               onChanged: (v) => refresh(() => eligible = v ?? false),
-              title: Text(AppStrings.t('I confirm the invoice is valid, the seller is active, the purchase was used for taxable services, and all payment and time-limit conditions are met'))),
+              title: Text(AppStrings.t('I confirm this is a valid BRA tax invoice from an active registered seller, for my taxable business service, and paid within the permitted time'))),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Cancel'))),
@@ -1284,7 +1284,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         }));
       case 'purchases':
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(AppStrings.t('Add each purchase. A purchase from an unregistered seller or without a valid eligible tax invoice will not create an input-tax credit.')),
+          Text(AppStrings.t('Only purchases that meet BRA invoice, seller-registration, business-use and payment rules can reduce your tax.')),
           for (final r in _annexureRows['A']!) ListTile(title: Text(r['category'] ?? ''),
             subtitle: Text('${r['party']} • Rs. ${r['value']} • Tax Rs. ${r['tax']}'),
             trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows['A']!.remove(r)))),
