@@ -836,5 +836,17 @@
   "Services": "Services",
   "Goods": "Goods",
   "Enter a rate below 15% or above 15%; exactly 15% is the default and must not be configured.": "Enter a rate below 15% or above 15%; exactly 15% is the default and must not be configured.",
-  "Configure only a rate below 15% or above 15%. CPC codes without an administrator rate use the default 15%. Rates below 15% block input-tax claims and carry-forward.": "Configure only a rate below 15% or above 15%. CPC codes without an administrator rate use the default 15%. Rates below 15% block input-tax claims and carry-forward."
+  "Configure only a rate below 15% or above 15%. CPC codes without an administrator rate use the default 15%. Rates below 15% block input-tax claims and carry-forward.": "Configure only a rate below 15% or above 15%. CPC codes without an administrator rate use the default 15%. Rates below 15% block input-tax claims and carry-forward.",
+  "Search taxpayers by NTN, name, business, email or phone": "Search taxpayers by NTN, name, business, email or phone",
+  "No taxpayers match this search.": "No taxpayers match this search.",
+  "Download annual PDF": "Download annual PDF",
+  "Download annual Excel": "Download annual Excel",
+  "The annual archive includes all 12 months and Annexures A to E. Missing months, draft-only months and submitted nil returns are identified separately.": "The annual archive includes all 12 months and Annexures A to E. Missing months, draft-only months and submitted nil returns are identified separately.",
+  "Nil return filed": "Nil return filed",
+  "Filed and payment recorded": "Filed and payment recorded",
+  "Return filed": "Return filed",
+  "Draft only - not filed": "Draft only - not filed",
+  "Not filed - no return record": "Not filed - no return record",
+  "Annual return archive saved successfully.": "Annual return archive saved successfully.",
+  "Could not export annual returns:": "Could not export annual returns:"
 }
