@@ -1137,7 +1137,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               'party': controllers['name']!.text.trim(), 'identifier': unregistered ? '' : controllers['ntn']!.text.trim(),
               'value': amount.toString(), 'tax': tax.toString(), 'withheld': (wh ?? 0).toString(),
               'documentType': isSale ? 'Service invoice' : 'Purchase invoice',
-              'documentNumber': isSale ? 'EASY-C-\${DateTime.now().microsecondsSinceEpoch}' : controllers['invoice']!.text.trim(),
+              'documentNumber': isSale ? 'EASY-C-${DateTime.now().microsecondsSinceEpoch}' : controllers['invoice']!.text.trim(),
               'documentDate': isSale ? _periodEndDate : controllers['date']!.text.trim(),
               'saleType': 'Services', 'category': controllers['description']!.text.trim(),
               'nonCreditable': (!isSale && (!eligible || unregistered)) ? tax.toString() : '0',
@@ -1214,7 +1214,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(AppStrings.t('Add each customer. If the customer is unregistered or you do not know the NTN, choose that option and enter only the amount.')),
           for (final r in _annexureRows['C']!) ListTile(title: Text(r['party'] ?? ''),
-            subtitle: Text('Rs. \${r['value']} • \${r['identifier']!.isEmpty ? AppStrings.t('Unregistered') : r['identifier']}'),
+            subtitle: Text('Rs. ${r['value']} • ${r['identifier']!.isEmpty ? AppStrings.t('Unregistered') : r['identifier']}'),
             trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows['C']!.remove(r)))),
           OutlinedButton.icon(onPressed: () => _addSimpleEntry('customer'), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add customer'))),
         ]);
@@ -1227,7 +1227,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(AppStrings.t('Add each purchase. A purchase from an unregistered seller or without a valid eligible tax invoice will not create an input-tax credit.')),
           for (final r in _annexureRows['A']!) ListTile(title: Text(r['category'] ?? ''),
-            subtitle: Text('\${r['party']} • Rs. \${r['value']} • Tax Rs. \${r['tax']}'),
+            subtitle: Text('${r['party']} • Rs. ${r['value']} • Tax Rs. ${r['tax']}'),
             trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows['A']!.remove(r)))),
           OutlinedButton.icon(onPressed: () => _addSimpleEntry('purchase'), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add purchase'))),
         ]);
@@ -1259,7 +1259,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))),
       body: Column(children: [
         Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('\${AppStrings.t('Step')} \${index + 1} / \${stages.length} • \${AppStrings.t(names[stage] ?? '')}',
+          Text('${AppStrings.t('Step')} ${index + 1} / ${stages.length} • ${AppStrings.t(names[stage] ?? '')}',
             style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8), LinearProgressIndicator(value: (index + 1) / stages.length),
         ])),
