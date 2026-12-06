@@ -14,7 +14,7 @@ class TaxDatabase {
     if (_db != null) return _db!;
     final root = await getDatabasesPath();
     _db = await openDatabase(join(root, 'sales_tax_services.db'),
-      version: 4, onUpgrade: (db, oldVersion, newVersion) async {
+      version: 5, onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 3) { await db.execute("ALTER TABLE taxpayers ADD COLUMN registration_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 4) {
@@ -27,7 +27,13 @@ class TaxDatabase {
             created_at TEXT NOT NULL,
             form_data TEXT NOT NULL)''');
         }
+        if (oldVersion < 5) {
+          await db.execute('''CREATE TABLE staff_users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL)''');
+          await db.insert('staff_users', {'name':'System Administrator','email':'admin@taxpayer.pk','password_hash':hash('Admin@123'),'role':'admin','active':1,'created_at':DateTime.now().toIso8601String()});
+        }
       }, onCreate: (db, version) async {
+        await db.execute('''CREATE TABLE staff_users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL)''');
+        await db.insert('staff_users', {'name':'System Administrator','email':'admin@taxpayer.pk','password_hash':hash('Admin@123'),'role':'admin','active':1,'created_at':DateTime.now().toIso8601String()});
         await db.execute('''CREATE TABLE taxpayers(
           id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
           email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
@@ -75,6 +81,41 @@ class TaxDatabase {
         });
       });
     return _db!;
+  }
+
+
+  Future<Map<String,dynamic>?> staffLogin(String email, String password) async {
+    final rows = await (await database).query('staff_users', where:'email = ? AND password_hash = ? AND active = 1', whereArgs:[email.trim().toLowerCase(),hash(password)],limit:1);
+    return rows.isEmpty ? null : {...rows.first,'account_type':'staff'};
+  }
+
+  Future<int> createStaff({required String name,required String email,required String password}) async =>
+    (await database).insert('staff_users', {'name':name.trim(),'email':email.trim().toLowerCase(),'password_hash':hash(password),'role':'staff','active':1,'created_at':DateTime.now().toIso8601String()});
+
+  Future<List<Map<String,dynamic>>> staffRegister(List<String> periods) async {
+    final db=await database;
+    final taxpayers=await db.query('taxpayers',orderBy:'name COLLATE NOCASE');
+    final returns=await db.query('returns',where:'period IN (${List.filled(periods.length,'?').join(',')})',whereArgs:periods);
+    final challans=await db.query('challans');
+    final payments=await db.query('payments');
+    return taxpayers.map((taxpayer) {
+      final id=taxpayer['id'];
+      final months=<String,String>{};
+      for(final period in periods) {
+        final filed=returns.where((r)=>r['taxpayer_id']==id && r['period']==period && r['status']=='Submitted').toList();
+        if(filed.isEmpty){months[period]='not_filed';continue;}
+        final paid=filed.any((r)=>challans.where((c)=>c['return_id']==r['id']).any((c)=>c['status']=='Paid'||payments.any((p)=>p['challan_id']==c['id'])));
+        final nil=filed.every((r)=>((r['sales'] as num?)??0)==0 && ((r['output_tax'] as num?)??0)==0 && ((r['payable'] as num?)??0)==0);
+        months[period]=paid?'paid':nil?'nil_filed':'filed_unpaid';
+      }
+      return {...taxpayer,'months':months};
+    }).toList();
+  }
+
+  Future<Map<String,int>> staffCounts() async {
+    final db=await database;
+    Future<int> count(String sql) async => Sqflite.firstIntValue(await db.rawQuery(sql))??0;
+    return {'taxpayers':await count('SELECT COUNT(*) FROM taxpayers'),'filed':await count("SELECT COUNT(*) FROM returns WHERE status='Submitted'"),'nil':await count("SELECT COUNT(*) FROM returns WHERE status='Submitted' AND sales=0 AND output_tax=0 AND payable=0"),'paid':await count("SELECT COUNT(DISTINCT return_id) FROM challans WHERE status='Paid' AND return_id IS NOT NULL")};
   }
 
   Future<Map<String,dynamic>?> login(String email, String password) async {

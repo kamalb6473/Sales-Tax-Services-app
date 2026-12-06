@@ -8,6 +8,7 @@ import 'notices_screen.dart';
 import 'profile_screen.dart';
 import 'deregistration_screen.dart';
 import '../widgets/bra_brand.dart';
+import 'staff_dashboard_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -33,6 +34,7 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final currentUser = user;
     if (currentUser == null) return AuthScreen(onSignedIn: signedIn);
+    if (currentUser['account_type'] == 'staff') return StaffDashboardScreen(user: currentUser, onSignOut: signOut);
 
     final pages = <Widget>[
       DashboardScreen(user: currentUser, onNavigate: (value) => setState(() => tab = value)),
@@ -84,6 +86,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final password = TextEditingController();
   bool busy = false;
   bool registering = false;
+  bool staffMode = false;
 
   @override
   void dispose() { email.dispose(); password.dispose(); super.dispose(); }
@@ -92,7 +95,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (busy) return;
     setState(() => busy = true);
     try {
-      final result = await TaxDatabase.instance.login(email.text, password.text);
+      final result = staffMode ? await TaxDatabase.instance.staffLogin(email.text, password.text) : await TaxDatabase.instance.login(email.text, password.text);
       if (result == null) throw Exception('Invalid email or password.');
       if (mounted) widget.onSignedIn(result);
     } catch (error) {
@@ -136,11 +139,12 @@ class _AuthScreenState extends State<AuthScreen> {
           TextField(controller: password, obscureText: true,
             decoration: const InputDecoration(labelText: 'Password')),
           const SizedBox(height: 20),
-          FilledButton(onPressed: busy ? null : login, child: Text(busy ? 'Please wait...' : 'Login')),
-          OutlinedButton.icon(onPressed: busy ? null : openRegistration,
+          FilledButton(onPressed: busy ? null : login, child: Text(busy ? 'Please wait...' : staffMode ? 'Staff / Admin login' : 'Taxpayer login')),
+          TextButton.icon(onPressed: busy ? null : () => setState(() { staffMode = !staffMode; email.clear(); password.clear(); }), icon: Icon(staffMode ? Icons.person_outline : Icons.admin_panel_settings_outlined), label: Text(staffMode ? 'Switch to taxpayer login' : 'Admin / Staff access')),
+          if (!staffMode) OutlinedButton.icon(onPressed: busy ? null : openRegistration,
             icon: const Icon(Icons.person_add_alt_1), label: const Text('New taxpayer? Register using BRA BSTS-01')),
           const SizedBox(height: 12),
-          const Text('Demo: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
+          Text(staffMode ? 'Demo admin: admin@taxpayer.pk  •  Admin@123' : 'Demo: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey)),
           const SizedBox(height: 12),
           const Text('Independent offline prototype only. Not developed, operated, endorsed or authorised by BRA. This app is NOT connected to the official eBRA website. Registration is stored locally and is not submitted to BRA.',
