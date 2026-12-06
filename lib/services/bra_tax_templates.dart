@@ -1,3 +1,5 @@
+import '../app_strings.dart';
+
 /// Reduced/fixed-rate presets transcribed from the Balochistan Sales Tax
 /// on Services Act, 2015, schedules as amended through the Finance Act 2026.
 /// These are assisted calculations, not a determination of legal eligibility.
