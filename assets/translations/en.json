@@ -794,5 +794,9 @@
   "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts only through POS. No input-tax credit or adjustment.": "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts only through POS. No input-tax credit or adjustment.",
   "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts through that POS. No input-tax adjustment.": "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts through that POS. No input-tax adjustment.",
   "I confirm this template matches my registered service and I meet its conditions": "I confirm this template matches my registered service and I meet its conditions",
-  "I confirm the invoice is in my registered name, the seller is active and has declared the tax, the purchase is for taxable services, and BRA bank-payment and 180-day rules are met": "I confirm the invoice is in my registered name, the seller is active and has declared the tax, the purchase is for taxable services, and BRA bank-payment and 180-day rules are met"
+  "I confirm the invoice is in my registered name, the seller is active and has declared the tax, the purchase is for taxable services, and BRA bank-payment and 180-day rules are met": "I confirm the invoice is in my registered name, the seller is active and has declared the tax, the purchase is for taxable services, and BRA bank-payment and 180-day rules are met",
+  "Does your BRA registration or official tax record show an exempt service, reduced rate or fixed monthly / per-service tax amount?": "Does your BRA registration or official tax record show an exempt service, reduced rate or fixed monthly / per-service tax amount?",
+  "Exempt / non-taxable service": "Exempt / non-taxable service",
+  "Your service is exempt. No sales tax or purchase-tax deduction will be calculated for it.": "Your service is exempt. No sales tax or purchase-tax deduction will be calculated for it.",
+  "Your service is exempt. No output tax or purchase-tax deduction is included.": "Your service is exempt. No output tax or purchase-tax deduction is included."
 }
