@@ -50,7 +50,24 @@ class TaxDatabase {
         if (oldVersion < 8) {
           await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL)''');
         }
-        if (oldVersion < 11) { await db.execute("ALTER TABLE returns ADD COLUMN filing_method TEXT NOT NULL DEFAULT 'easy'"); }
+        if (oldVersion < 11) {
+          await db.execute("ALTER TABLE returns ADD COLUMN filing_method TEXT NOT NULL DEFAULT 'easy'");
+          // Preserve the actual method for existing records using the
+          // filingMode already stored in their serialized BSTS-03 form.
+          final existingReturns = await db.query('returns', columns: ['id', 'form_data']);
+          for (final row in existingReturns) {
+            var method = 'easy';
+            try {
+              final form = jsonDecode(row['form_data'] as String? ?? '{}') as Map<String, dynamic>;
+              final stored = form['filingMode']?.toString();
+              if (stored == 'manual' || stored == 'one_click' || stored == 'easy') {
+                method = stored!;
+              }
+            } catch (_) {}
+            await db.update('returns', {'filing_method': method},
+              where: 'id = ?', whereArgs: [row['id']]);
+          }
+        }
         if (oldVersion < 10) {
           await db.execute('CREATE TABLE app_settings(setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
           await db.insert('app_settings', {'setting_key':'language','setting_value':'en'});
