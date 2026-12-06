@@ -9,6 +9,7 @@ import 'profile_screen.dart';
 import 'deregistration_screen.dart';
 import '../widgets/bra_brand.dart';
 import 'staff_dashboard_screen.dart';
+import 'guidelines_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -19,6 +20,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   Map<String, dynamic>? user;
   int tab = 0;
+  bool urdu = false;
 
   void signedIn(Map<String, dynamic> value) => setState(() {
     user = value;
@@ -46,12 +48,19 @@ class _AppShellState extends State<AppShell> {
         onSignOut: signOut,
         onChanged: (changes) => setState(() => user = {...currentUser, ...changes}),
       ),
+      GuidelinesScreen(urdu: urdu),
     ];
 
-    return Scaffold(
+    return Directionality(
+      textDirection: urdu ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
       appBar: AppBar(
         title: const BraBrand(compact: true, onDark: true),
-        actions: [IconButton(onPressed: signOut, tooltip: 'Sign out', icon: const Icon(Icons.logout))],
+        actions: [
+          TextButton(onPressed: () => setState(() => urdu = !urdu),
+            child: Text(urdu ? 'English' : 'اردو', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+          IconButton(onPressed: signOut, tooltip: urdu ? 'لاگ آؤٹ' : 'Sign out', icon: const Icon(Icons.logout)),
+        ],
       ),
       body: Column(
         children: [
@@ -63,12 +72,14 @@ class _AppShellState extends State<AppShell> {
         selectedIndex: tab,
         onDestinationSelected: (value) => setState(() => tab = value),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), label: 'Returns'),
-          NavigationDestination(icon: Icon(Icons.payments_outlined), label: 'Challans'),
-          NavigationDestination(icon: Icon(Icons.notifications_outlined), label: 'Notices'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
+          NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: urdu ? 'ہوم' : 'Home'),
+          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), label: urdu ? 'ریٹرن' : 'Returns'),
+          NavigationDestination(icon: Icon(Icons.payments_outlined), label: urdu ? 'چالان' : 'Challans'),
+          NavigationDestination(icon: Icon(Icons.notifications_outlined), label: urdu ? 'نوٹس' : 'Notices'),
+          NavigationDestination(icon: Icon(Icons.person_outline), label: urdu ? 'پروفائل' : 'Profile'),
+          NavigationDestination(icon: Icon(Icons.menu_book_outlined), label: urdu ? 'رہنمائی' : 'Guides'),
         ],
+      ),
       ),
     );
   }
