@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../app_strings.dart';
 import '../services/tax_database.dart';
 import '../services/bra_tax_templates.dart';
 import '../services/tax_documents.dart';
@@ -99,7 +100,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
       'form_data': jsonEncode(result),
     });
     await load();
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved return updated.')));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Saved return updated.'))));
   }
 
   Future<void> create() async {
@@ -126,7 +127,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
     } else {
       if (await TaxDatabase.instance.returnPeriodExists(taxpayerId, period)) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('A return already exists for this tax period. Open the saved draft or choose another tax period.')),
+          const SnackBar(content: Text(AppStrings.t('A return already exists for this tax period. Open the saved draft or choose another tax period.'))),
         );
         return;
       }
@@ -145,7 +146,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
       onPressed: create, icon: const Icon(Icons.add), label: const Text('New BSTS-03 return'),
     ),
     body: loading ? const Center(child: CircularProgressIndicator())
-      : items.isEmpty ? const Center(child: Text('No returns yet. Tap New BSTS-03 return to begin.'))
+      : items.isEmpty ? const Center(child: Text(AppStrings.t('No returns yet. Tap New BSTS-03 return to begin.')))
       : ListView(padding: const EdgeInsets.all(12), children: items.map((item) => Card(
         child: ListTile(
           leading: const Icon(Icons.receipt_long),
@@ -154,8 +155,8 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
           trailing: PopupMenuButton<String>(
             onSelected: (action) { if (action == 'pdf') TaxDocuments.shareReturn(item, widget.user); else showDetails(item); },
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'details', child: Text('View return')),
-              PopupMenuItem(value: 'pdf', child: Text('Export PDF')),
+              PopupMenuItem(value: 'details', child: Text(AppStrings.t('View return'))),
+              PopupMenuItem(value: 'pdf', child: Text(AppStrings.t('Export PDF'))),
             ],
           ),
           onTap: () => showDetails(item),
@@ -361,7 +362,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     padding: const EdgeInsets.only(bottom: 8),
     child: TextFormField(
       controller: _amounts[n], keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(labelText: '$n • ${_labels[n]}', prefixText: 'Rs. '),
+      decoration: InputDecoration(labelText: AppStrings.t('$n • ${_labels[n]}'), prefixText: 'Rs. '),
       validator: (value) { final x = double.tryParse(value ?? ''); return x == null || x < 0 ? 'Enter a non-negative amount' : null; },
       onChanged: (_) => setState(() {}),
     ),
@@ -377,7 +378,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         TextFormField(
           controller: _amounts[n],
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: 'Amount for line $n', prefixText: 'Rs. '),
+          decoration: InputDecoration(labelText: AppStrings.t('Amount for line $n'), prefixText: 'Rs. '),
           validator: (value) {
             final amount = double.tryParse(value ?? '');
             return amount == null || amount < 0 ? 'Enter a non-negative amount' : null;
@@ -407,7 +408,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             readOnly: hasAnnexureC,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Output tax for line 11',
+              labelText: AppStrings.t('Output tax for line 11'),
               prefixText: 'Rs. ',
               helperText: hasAnnexureC ? 'Calculated from the tax amounts recorded in Annexure C.' : 'Enter the total from your sales records if Annexure C is not itemized here.',
             ),
@@ -431,7 +432,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   Widget _computedLine(int n, Map<int, double> values) => Card(
     child: ListTile(
       dense: true,
-      title: Text('$n • ${_labels[n]}'),
+      title: Text(AppStrings.t('$n • ${_labels[n]}')),
       trailing: Text(_fmt(values[n] ?? 0), style: const TextStyle(fontWeight: FontWeight.bold)),
     ),
   );
@@ -455,7 +456,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     };
     Map<String, String> annexureCpc = {};
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text('Add ${_annexures[key]} entry'),
+      title: Text(AppStrings.t('Add ${_annexures[key]} entry')),
       content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -493,7 +494,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       for (final k in numberKeys) {
         if (row[k]!.isNotEmpty && (double.tryParse(row[k]!) == null || double.parse(row[k]!) < 0)) {
           for (final c in fields.values) { c.dispose(); }
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Annexure amounts must be valid non-negative numbers.')));
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Annexure amounts must be valid non-negative numbers.'))));
           return;
         }
       }
@@ -553,7 +554,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   Future<bool> _persistDraftStep() async {
     if (_busy) return false;
     if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(_period.text.trim())) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter the tax period as YYYY-MM before saving this draft.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Enter the tax period as YYYY-MM before saving this draft.'))));
       return false;
     }
     setState(() => _busy = true);
@@ -571,10 +572,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'form_data': jsonEncode(result),
       }, draftId: _draftId);
       _draftId = id;
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Draft saved after step ${_step}. You can continue or leave and resume later.')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Draft saved after step ${_step}. You can continue or leave and resume later.'))));
       return true;
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Draft could not be saved: $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Draft could not be saved: $error'))));
       return false;
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -586,28 +587,28 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     final hasCpcService = (_cpcService['code'] ?? '').isNotEmpty;
     if (_name.text.trim().isEmpty || _registration.text.trim().isEmpty ||
         (!hasCpcService && _selectedTaxTemplate == null)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Registered person name and BNTN/NTN/FTN are required. Select a CPC service or an eligible 1 Click Filing template.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Registered person name and BNTN/NTN/FTN are required. Select a CPC service or an eligible 1 Click Filing template.'))));
       return;
     }
     if (_filingMode == 'one_click' && _selectedTaxTemplate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a template to use 1 Click Filing.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Select a template to use 1 Click Filing.'))));
       return;
     }
     if (_selectedTaxTemplate != null && _selectedTaxTemplate!.requiresConfirmation && !_eligibilityConfirmed) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Confirm that you meet this reduced-rate template condition before saving.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Confirm that you meet this reduced-rate template condition before saving.'))));
       return;
     }
     if (_selectedTaxTemplate != null && (double.tryParse(_grossServiceReceipts.text.trim()) == null || double.parse(_grossServiceReceipts.text.trim()) < 0)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid non-negative gross service receipts.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Enter valid non-negative gross service receipts.'))));
       return;
     }
     if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(_period.text.trim())) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tax period must use YYYY-MM format.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Tax period must use YYYY-MM format.'))));
       return;
     }
     final values = _calculate();
     if (values[5]! < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Input tax for the month cannot be negative; review lines 1–4.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Input tax for the month cannot be negative; review lines 1–4.'))));
       return;
     }
     setState(() => _busy = true);
@@ -643,10 +644,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     _registryValue('Tax office', _taxOffice.text),
     _registryValue('Registered bank account', _bankAccount.text),
     const SizedBox(height: 10),
-    DropdownButtonFormField<String>(value: _returnType, decoration: const InputDecoration(labelText: 'Return type'), items: const [DropdownMenuItem(value:'Normal',child:Text('Normal')),DropdownMenuItem(value:'Amended',child:Text('Amended'))], onChanged:(v)=>setState(()=>_returnType=v??'Normal')),
+    DropdownButtonFormField<String>(value: _returnType, decoration: const InputDecoration(labelText: AppStrings.t('Return type')), items: const [DropdownMenuItem(value:'Normal',child:Text(AppStrings.t('Normal'))),DropdownMenuItem(value:'Amended',child:Text(AppStrings.t('Amended')))], onChanged:(v)=>setState(()=>_returnType=v??'Normal')),
     TextFormField(
       controller: _period,
-      decoration: const InputDecoration(labelText: 'Tax period (YYYY-MM)'),
+      decoration: const InputDecoration(labelText: AppStrings.t('Tax period (YYYY-MM)')),
       validator: (value) {
         final period = value?.trim() ?? '';
         final parts = period.split('-');
@@ -671,8 +672,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         DropdownButtonFormField<String>(
           value: _selectedTaxTemplateId ?? '',
           isExpanded: true,
-          decoration: const InputDecoration(labelText: '1 Click Filing template'),
-          items: [const DropdownMenuItem(value: '', child: Text('Select a service / taxpayer template')), for (final t in templates) DropdownMenuItem(value: t.id, child: Text(t.title))],
+          decoration: const InputDecoration(labelText: AppStrings.t('1 Click Filing template')),
+          items: [const DropdownMenuItem(value: '', child: Text(AppStrings.t('Select a service / taxpayer template'))), for (final t in templates) DropdownMenuItem(value: t.id, child: Text(t.title))],
           onChanged: (v) => setState(() { _selectedTaxTemplateId = v == null || v.isEmpty ? null : v; _eligibilityConfirmed = false; }),
         ),
         if (_selectedTaxTemplate case final t?) ...[
@@ -682,8 +683,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Text(t.conditions),
           Text('Legal basis: ${t.legalBasis}', style: const TextStyle(fontSize: 12)),
           if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
-            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Number of ${t.unitLabel}s'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
-          TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Gross service receipts for this month', prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
+            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Number of ${t.unitLabel}s')), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
+          TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
           if (t.requiresConfirmation) CheckboxListTile(contentPadding: EdgeInsets.zero, value: _eligibilityConfirmed, onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false), title: const Text('I confirm that this service meets the stated legal conditions')),
           Card(child: ListTile(title: const Text('Calculated output tax • BSTS-03 line 11'), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
         ],
@@ -760,7 +761,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     for (final entry in _annexures.entries)
       Card(child: ExpansionTile(
         title: Text(entry.value),
-        subtitle: Text('${_annexureRows[entry.key]!.length} entries recorded'),
+        subtitle: Text(AppStrings.t('${_annexureRows[entry.key]!.length} entries recorded')),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         children: [
           const Text('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.'),
@@ -866,8 +867,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         DropdownButtonFormField<String>(
           value: _selectedTaxTemplateId ?? '',
           isExpanded: true,
-          decoration: const InputDecoration(labelText: '1 Click Filing template'),
-          items: [const DropdownMenuItem(value: '', child: Text('Select a service / taxpayer template')), for (final t in templates) DropdownMenuItem(value: t.id, child: Text(t.title))],
+          decoration: const InputDecoration(labelText: AppStrings.t('1 Click Filing template')),
+          items: [const DropdownMenuItem(value: '', child: Text(AppStrings.t('Select a service / taxpayer template'))), for (final t in templates) DropdownMenuItem(value: t.id, child: Text(t.title))],
           onChanged: (v) => setState(() { _selectedTaxTemplateId = v == null || v.isEmpty ? null : v; _eligibilityConfirmed = false; }),
         ),
         if (_selectedTaxTemplate case final t?) ...[
@@ -877,8 +878,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Text(t.conditions),
           Text('Legal basis: ${t.legalBasis}', style: const TextStyle(fontSize: 12)),
           if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
-            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Number of ${t.unitLabel}s'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
-          TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Gross service receipts for this month', prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
+            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Number of ${t.unitLabel}s')), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
+          TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
           if (t.requiresConfirmation) CheckboxListTile(contentPadding: EdgeInsets.zero, value: _eligibilityConfirmed, onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false), title: const Text('I confirm that this service meets the stated legal conditions')),
           Card(child: ListTile(title: const Text('Calculated output tax • BSTS-03 line 11'), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
         ],
@@ -945,7 +946,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     for (final entry in _annexures.entries)
       Card(child: ExpansionTile(
         title: Text(entry.value),
-        subtitle: Text('${_annexureRows[entry.key]!.length} entries recorded'),
+        subtitle: Text(AppStrings.t('${_annexureRows[entry.key]!.length} entries recorded')),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         children: [
           const Text('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.'),
@@ -1051,8 +1052,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         DropdownButtonFormField<String>(
           value: _selectedTaxTemplateId ?? '',
           isExpanded: true,
-          decoration: const InputDecoration(labelText: '1 Click Filing template'),
-          items: [const DropdownMenuItem(value: '', child: Text('Select a service / taxpayer template')), for (final t in templates) DropdownMenuItem(value: t.id, child: Text(t.title))],
+          decoration: const InputDecoration(labelText: AppStrings.t('1 Click Filing template')),
+          items: [const DropdownMenuItem(value: '', child: Text(AppStrings.t('Select a service / taxpayer template'))), for (final t in templates) DropdownMenuItem(value: t.id, child: Text(t.title))],
           onChanged: (v) => setState(() { _selectedTaxTemplateId = v == null || v.isEmpty ? null : v; _eligibilityConfirmed = false; }),
         ),
         if (_selectedTaxTemplate case final t?) ...[
@@ -1062,8 +1063,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Text(t.conditions),
           Text('Legal basis: ${t.legalBasis}', style: const TextStyle(fontSize: 12)),
           if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
-            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Number of ${t.unitLabel}s'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
-          TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Gross service receipts for this month', prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
+            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Number of ${t.unitLabel}s')), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
+          TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
           if (t.requiresConfirmation) CheckboxListTile(contentPadding: EdgeInsets.zero, value: _eligibilityConfirmed, onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false), title: const Text('I confirm that this service meets the stated legal conditions')),
           Card(child: ListTile(title: const Text('Calculated output tax • BSTS-03 line 11'), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
         ],
@@ -1130,7 +1131,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     for (final entry in _annexures.entries)
       Card(child: ExpansionTile(
         title: Text(entry.value),
-        subtitle: Text('${_annexureRows[entry.key]!.length} entries recorded'),
+        subtitle: Text(AppStrings.t('${_annexureRows[entry.key]!.length} entries recorded')),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         children: [
           const Text('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.'),
