@@ -104,7 +104,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
       await _load();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Particular Update Form submitted. Your registered details remain unchanged until staff review and approval.'))));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not submit update request: $error'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not submit update request:') + ' $error')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -117,7 +117,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
       SizedBox(height: 4),
       Text('${AppStrings.t('Current:')} ${_current(key)}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
       SizedBox(height: 6),
-      TextFormField(controller: _requested[key], decoration: InputDecoration(labelText: AppStrings.t('Requested new value for ${_labels[key]}'))),
+      TextFormField(controller: _requested[key], decoration: InputDecoration(labelText: '${AppStrings.t('Requested new value for')} ${AppStrings.t(_labels[key] ?? '')}')),
     ]),
   );
 
