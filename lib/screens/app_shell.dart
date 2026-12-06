@@ -164,7 +164,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     for (final key in [
       'token','turnover','country','cnic','dob','passport','incorporation','incorporationDate',
       'name','tradeName','officeNo','street','block','province','district','city','area',
-      'principalService','capacity','agentCnicNtn','agentName','agentAddress',
+      'capacity','agentCnicNtn','agentName','agentAddress',
       'agentPhone','agentMobile','agentFax','agentEmail','email','password','phone',
       'fax','declarantCapacity','declarantCnic','declarantName','declarationDate',
       'fbrNtn','areaType','electricity','gas','premisesOwner','branchName','branchTradeName',
