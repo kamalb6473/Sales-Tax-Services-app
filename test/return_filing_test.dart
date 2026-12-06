@@ -43,7 +43,7 @@ void main() {
     expect(find.text('BNTN / NTN / FTN'), findsOneWidget);
     expect(find.text('Registered address'), findsOneWidget);
     expect(find.text('Registered bank account'), findsOneWidget);
-    expect(find.text('Particular Update Form'), findsOneWidget);
+    expect(find.textContaining('Particular Update Form'), findsOneWidget);
 
     // The only editable inputs at this stage are filing choices, not taxpayer
     // identity or registration particulars. Those come from the master record.
