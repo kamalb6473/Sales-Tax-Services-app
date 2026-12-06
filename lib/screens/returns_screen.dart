@@ -835,7 +835,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter the value of the other service categories for Rule 26 apportionment.'))));
       return;
     }
-    if (_selectedTaxTemplate != null && _selectedTaxTemplate!.requiresConfirmation && !_eligibilityConfirmed) {
+    if (_selectedTaxTemplate != null && !_eligibilityConfirmed) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Confirm that you meet this reduced-rate template condition before saving.'))));
       return;
     }
@@ -1293,10 +1293,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: AppStrings.format('Number of {unit}', {'unit': AppStrings.t(_selectedTaxTemplate!.unitLabel)})),
                 onChanged: (_) => setState(() {})),
-            if (_selectedTaxTemplate!.requiresConfirmation)
-              CheckboxListTile(value: _eligibilityConfirmed, contentPadding: EdgeInsets.zero,
-                onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false),
-                title: Text(AppStrings.t('I confirm that my registered service meets these conditions'))),
+            CheckboxListTile(value: _eligibilityConfirmed, contentPadding: EdgeInsets.zero,
+              onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false),
+              title: Text(AppStrings.t('I confirm this template matches my registered service and I meet its conditions'))),
           ],
         ]);
       case 'specialRateQuestion':
@@ -1399,7 +1398,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (index > 0) const SizedBox(width: 10),
           Expanded(child: FilledButton(onPressed: _busy ? null : () async {
             if (stage == 'specialRateQuestion' && _guidedSpecialRate == null) return;
-            if (stage == 'template' && (_selectedTaxTemplate == null || (_selectedTaxTemplate!.requiresConfirmation && !_eligibilityConfirmed))) return;
+            if (stage == 'template' && (_selectedTaxTemplate == null || !_eligibilityConfirmed)) return;
             if (stage == 'activity' && _guidedServices == null) return;
             if (stage == 'customers' && _annexureRows['C']!.isEmpty) return;
             if (stage == 'purchaseQuestion' && _guidedPurchases == null) return;
