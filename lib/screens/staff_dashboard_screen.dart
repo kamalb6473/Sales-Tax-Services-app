@@ -296,6 +296,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     Map<String, dynamic> data = {};
     try { data = jsonDecode(record['form_data'] as String? ?? '{}') as Map<String, dynamic>; } catch (_) {}
     final lines = Map<String, dynamic>.from(data['lines'] as Map? ?? {});
+    final annexures = Map<String, dynamic>.from(data['annexures'] as Map? ?? {});
     showDialog<void>(context: context, builder: (ctx) => AlertDialog(
       title: Text('BSTS-03 • ${record['period']}'),
       content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
@@ -312,6 +313,28 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
             ])),
           Divider(),
           Text('${AppStrings.t('Annexure A–E entries:')} ${(data['annexures'] as Map? ?? {}).values.fold<int>(0, (sum, rows) => sum + ((rows as List?)?.length ?? 0))}'),
+          for (final code in ['A', 'B', 'C', 'D', 'E']) ...[
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text('Annexure $code'),
+              subtitle: Text('${(annexures[code] as List? ?? []).length} ${AppStrings.t('entries')}'),
+              children: [
+                if ((annexures[code] as List? ?? []).isEmpty)
+                  ListTile(title: Text(AppStrings.t('No entries recorded in this annexure.'))),
+                for (final entry in (annexures[code] as List? ?? []).whereType<Map>())
+                  Card(child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      for (final field in entry.entries)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Text('${field.key}: ${field.value is Map || field.value is List ? jsonEncode(field.value) : field.value}'),
+                        ),
+                    ]),
+                  )),
+              ],
+            ),
+          ],
         ],
       ))),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Close')))],
