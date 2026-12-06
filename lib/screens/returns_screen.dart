@@ -236,6 +236,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   late final TextEditingController _templateUnits;
   late final TextEditingController _outputTax;
   bool? _guidedSpecialRate;
+  bool _guidedExempt = false;
   bool? _guidedServices;
   bool? _guidedPurchases;
   bool? _guidedCarryForward;
@@ -251,6 +252,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       registration = jsonDecode(widget.user['registration_data'] as String? ?? '{}') as Map<String, dynamic>;
     } catch (_) {}
     final explicitRate = double.tryParse((registration['taxRate'] ?? registration['ratePercent'] ?? registration['rate'] ?? '').toString().replaceAll('%', '').trim());
+    if (_guidedExempt) return 0.0;
     if (explicitRate != null && explicitRate > 0) return explicitRate;
     final description = (_cpcService['description'] ?? '').toLowerCase();
     if (description.contains('telecommunication') || description.contains('telecom') || description.contains('telephone') ||
@@ -344,6 +346,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       _otherServiceValue.text = registry['otherServiceValue']?.toString() ?? '0';
       _eligibilityConfirmed = registry['templateEligibilityConfirmed'] == true;
       _guidedSpecialRate = registry['guidedSpecialRate'] as bool?;
+      _guidedExempt = registry['guidedExempt'] == true;
       _guidedServices = registry['guidedServices'] as bool?;
       _guidedPurchases = registry['guidedPurchases'] as bool?;
       _guidedCarryForward = registry['guidedCarryForward'] as bool?;
@@ -767,6 +770,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'templateTaxAmount':_selectedTaxTemplate == null ? null : _templateTax,
         'templateEligibilityConfirmed':_selectedTaxTemplate == null ? null : _eligibilityConfirmed,
         'guidedSpecialRate':_guidedSpecialRate,
+        'guidedExempt':_guidedExempt,
         'guidedServices':_guidedServices,
         'guidedPurchases':_guidedPurchases,
         'guidedCarryForward':_guidedCarryForward,
@@ -822,7 +826,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Registered person name and BNTN/NTN/FTN are required. Select a CPC service or an eligible 1 Click Filing template.'))));
       return;
     }
-    if ((_filingMode == 'one_click' || (_filingMode == 'easy' && _guidedSpecialRate == true)) && _selectedTaxTemplate == null) {
+    if ((_filingMode == 'one_click' || (_filingMode == 'easy' && _guidedSpecialRate == true && !_guidedExempt)) && _selectedTaxTemplate == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t(_filingMode == 'one_click' ? 'Select a template to use 1 Click Filing.' : 'Select the matching special-rate service template.'))));
       return;
     }
@@ -1125,12 +1129,12 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     result.add('activity');
     if (_guidedServices == true) {
       result.add('customers');
-      if (_selectedTaxTemplate == null) {
+      if (_selectedTaxTemplate == null && !_guidedExempt) {
         result.add('purchaseQuestion');
         if (_guidedPurchases == true) result.add('purchases');
       }
     }
-    if (_selectedTaxTemplate == null) result.add('creditQuestion');
+    if (_selectedTaxTemplate == null && !_guidedExempt) result.add('creditQuestion');
     result.add('review');
     return result;
   }
@@ -1283,9 +1287,19 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(value: _selectedTaxTemplateId ?? '', isExpanded: true,
             decoration: InputDecoration(labelText: AppStrings.t('Registered service')),
-            items: [DropdownMenuItem(value: '', child: Text(AppStrings.t('Select your registered service'))),
-              for (final t in braTaxTemplates) DropdownMenuItem(value: t.id, child: Text(AppStrings.t(t.title)))],
-            onChanged: (v) => setState(() { _selectedTaxTemplateId = v == null || v.isEmpty ? null : v; _eligibilityConfirmed = false; })),
+            items: [
+              DropdownMenuItem(value: '', child: Text(AppStrings.t('Select your registered service'))),
+              DropdownMenuItem(value: '__exempt__', child: Text(AppStrings.t('Exempt / non-taxable service'))),
+              for (final t in braTaxTemplates) DropdownMenuItem(value: t.id, child: Text(AppStrings.t(t.title))),
+            ],
+            onChanged: (v) => setState(() {
+              _guidedExempt = v == '__exempt__';
+              _selectedTaxTemplateId = v == null || v.isEmpty || v == '__exempt__' ? null : v;
+              _taxTreatment = _guidedExempt ? 'exempt' : 'reduced';
+              _eligibilityConfirmed = false;
+            })),
+          if (_guidedExempt)
+            Text(AppStrings.t('Your service is exempt. No sales tax or purchase-tax deduction will be calculated for it.')),
           if (_selectedTaxTemplate != null) ...[
             const SizedBox(height: 10), Text(AppStrings.t(_selectedTaxTemplate!.formulaLabel)),
             Text(AppStrings.t(_selectedTaxTemplate!.conditions)),
@@ -1301,6 +1315,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       case 'specialRateQuestion':
         return _yesNo('Does your BRA registration or official tax record mention a reduced rate or a fixed monthly / per-service tax amount?', _guidedSpecialRate, (v) => setState(() {
           _guidedSpecialRate = v;
+          _guidedExempt = false;
           _selectedTaxTemplateId = null;
           _taxTreatment = v ? 'reduced' : 'standard';
           _eligibilityConfirmed = false;
@@ -1398,7 +1413,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (index > 0) const SizedBox(width: 10),
           Expanded(child: FilledButton(onPressed: _busy ? null : () async {
             if (stage == 'specialRateQuestion' && _guidedSpecialRate == null) return;
-            if (stage == 'template' && (_selectedTaxTemplate == null || !_eligibilityConfirmed)) return;
+            if (stage == 'template' && !_guidedExempt && (_selectedTaxTemplate == null || !_eligibilityConfirmed)) return;
             if (stage == 'activity' && _guidedServices == null) return;
             if (stage == 'customers' && _annexureRows['C']!.isEmpty) return;
             if (stage == 'purchaseQuestion' && _guidedPurchases == null) return;
