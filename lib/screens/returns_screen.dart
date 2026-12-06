@@ -355,14 +355,14 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Widget _text(String label, TextEditingController controller, {String? hint}) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
-    child: TextFormField(controller: controller, decoration: InputDecoration(labelText: label, hintText: hint)),
+    child: TextFormField(controller: controller, decoration: InputDecoration(labelText: AppStrings.t(label), hintText: hint == null ? null : AppStrings.t(hint))),
   );
 
   Widget _amountField(int n) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: TextFormField(
       controller: _amounts[n], keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(labelText: AppStrings.t('$n • ${_labels[n]}'), prefixText: 'Rs. '),
+      decoration: InputDecoration(labelText: AppStrings.t(_labels[n] ?? ''), prefixText: 'Rs. '),
       validator: (value) { final x = double.tryParse(value ?? ''); return x == null || x < 0 ? 'Enter a non-negative amount' : null; },
       onChanged: (_) => setState(() {}),
     ),
@@ -373,7 +373,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(question, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(AppStrings.t(question), style: const TextStyle(fontWeight: FontWeight.w600)),
         SizedBox(height: 6),
         TextFormField(
           controller: _amounts[n],
@@ -466,7 +466,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               controller: entry.value,
               onChanged: entry.key == 'category' ? (_) => annexureCpc = {} : null,
               keyboardType: ['rate','value','tax','withheld'].contains(entry.key) ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
-              decoration: InputDecoration(labelText: labels[entry.key]),
+              decoration: InputDecoration(labelText: AppStrings.t(labels[entry.key] ?? '')),
             ),
           ),
           SizedBox(height: 8),
@@ -760,7 +760,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     Text(AppStrings.t('Add supporting transaction details to the relevant annexure. Each annexure can be expanded independently.')),
     for (final entry in _annexures.entries)
       Card(child: ExpansionTile(
-        title: Text(entry.value),
+        title: Text(AppStrings.t(entry.value)),
         subtitle: Text(AppStrings.t('${_annexureRows[entry.key]!.length} entries recorded')),
         childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         children: [
