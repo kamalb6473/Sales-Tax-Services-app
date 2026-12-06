@@ -250,7 +250,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
         mainAxisSize: MainAxisSize.min,
         children: [for (var i=0;i<keys.length;i++) Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: TextField(controller: controllers[keys[i]], decoration: InputDecoration(labelText: labels[i])),
+          child: TextField(controller: controllers[keys[i]], decoration: InputDecoration(labelText: AppStrings.t(labels[i]))),
         )],
       ))),
       actions: [
