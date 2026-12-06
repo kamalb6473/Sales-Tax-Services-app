@@ -308,7 +308,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
 
   Widget paymentsPage({bool searchOnly = false}) {
     final filtered = payments.where((p) {
-      final text = '${taxpayerName(p['taxpayer_id'])} ${p['reference']} ${p['method']} ${p['amount']} ${p['paid_at']}';
+      final text = '${taxpayerName(p['taxpayer_id'])} ${p['reference']} ${AppStrings.t(p['method'].toString())} ${p['amount']} ${p['paid_at']}';
       return !searchOnly || query.isEmpty || text.toLowerCase().contains(query.toLowerCase());
     }).toList();
     return ListView(padding: const EdgeInsets.all(14), children: [
@@ -333,7 +333,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     for (final n in notices) Card(child: ListTile(
       leading: const Icon(Icons.mark_email_unread_outlined),
       title: Text(n['title'].toString()),
-      subtitle: Text('${taxpayerName(n['taxpayer_id'])} • Due ${n['due_date']}\n${n['body']}'),
+      subtitle: Text('${taxpayerName(n['taxpayer_id'])} • ${AppStrings.t('Due')} ${n['due_date']}\n${n['body']}'),
       isThreeLine: true,
       trailing: Text(AppStrings.t(n['status'].toString())),
     )),
@@ -345,7 +345,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     for (final t in taxpayers) Card(child: ListTile(
       leading: const CircleAvatar(child: Icon(Icons.business_outlined)),
       title: Text(t['business_name']?.toString().isNotEmpty == true ? t['business_name'].toString() : t['name'].toString()),
-      subtitle: Text('${t['name']} • ${t['ntn']}\n${t['email']} • ${t['phone']}\nStatus: ${t['status']}'),
+      subtitle: Text('${t['name']} • ${t['ntn']}\n${t['email']} • ${t['phone']}\n${AppStrings.t('Status:')} ${AppStrings.t(t['status'].toString())}'),
       isThreeLine: true,
     )),
   ]);
@@ -422,7 +422,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       for (final request in updateRequests) Card(child: ExpansionTile(
         leading: Icon(request['status'] == 'Pending' ? Icons.pending_actions : request['status'] == 'Approved' ? Icons.check_circle_outline : Icons.cancel_outlined),
         title: Text('${request['taxpayer_name']} • ${request['application_number']}'),
-        subtitle: Text('${request['taxpayer_ntn']} • ${request['status']} • ${request['created_at']}'),
+        subtitle: Text('${request['taxpayer_ntn']} • ${AppStrings.t(request['status'].toString())} • ${request['created_at']}'),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
           Text('${AppStrings.t('Reason:')} ${request['reason']}'),
