@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/tax_database.dart';
 import '../services/tax_documents.dart';
+import '../widgets/cpc_service_picker.dart';
 
 class ReturnsScreen extends StatefulWidget {
   const ReturnsScreen({super.key, required this.user});
@@ -39,6 +40,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
             _detail('Registered person', data['registry']?['name']?.toString() ?? widget.user['name'].toString()),
             _detail('BNTN / NTN / FTN', data['registry']?['registration']?.toString() ?? widget.user['ntn'].toString()),
             _detail('Principal service', data['registry']?['principalService']?.toString() ?? '—'),
+            _detail('CPC code', data['registry']?['serviceCode']?.toString() ?? '—'),
             _detail('Tax office', data['registry']?['taxOffice']?.toString() ?? '—'),
             const SizedBox(height: 8),
             const Text('Main return computation', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -165,9 +167,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   late final TextEditingController _name;
   late final TextEditingController _registration;
   late final TextEditingController _taxOffice;
-  late final TextEditingController _principal;
-  late final TextEditingController _serviceCategory;
-  late final TextEditingController _serviceCode;
+  Map<String, String> _cpcService = {};
   late final TextEditingController _place;
   late final TextEditingController _officeAddress;
   late final TextEditingController _cnic;
@@ -195,9 +195,16 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     _name = TextEditingController(text: widget.user['name']?.toString() ?? '');
     _registration = TextEditingController(text: widget.user['ntn']?.toString() ?? '');
     _taxOffice = TextEditingController();
-    _principal = TextEditingController();
-    _serviceCategory = TextEditingController();
-    _serviceCode = TextEditingController();
+    try {
+      final registration = jsonDecode(widget.user['registration_data'] as String? ?? '{}') as Map;
+      _cpcService = {
+        'category': registration['serviceCategory']?.toString() ?? '',
+        'subcategory': registration['serviceSubcategory']?.toString() ?? '',
+        'code': registration['serviceCode']?.toString() ?? '',
+        'description': registration['principalService']?.toString() ?? '',
+        'cpcVersion': registration['cpcVersion']?.toString() ?? 'UN CPC Version 1.1',
+      };
+    } catch (_) {}
     _place = TextEditingController();
     _officeAddress = TextEditingController(text: widget.user['address']?.toString() ?? '');
     _cnic = TextEditingController();
@@ -213,7 +220,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   @override
   void dispose() {
-    for (final c in [_period,_name,_registration,_taxOffice,_principal,_serviceCategory,_serviceCode,_place,_officeAddress,_cnic,_dob,_incorporation,_country,_declarant,_declarantCnic,_bankAccount,_submissionDate,..._amounts.values]) { c.dispose(); }
+    for (final c in [_period,_name,_registration,_taxOffice,_place,_officeAddress,_cnic,_dob,_incorporation,_country,_declarant,_declarantCnic,_bankAccount,_submissionDate,..._amounts.values]) { c.dispose(); }
     super.dispose();
   }
 
@@ -269,22 +276,31 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'party':'Supplier / buyer / importer name','identifier':'NTN or CNIC',
       'district':'District','documentType':'Invoice / GD / document type',
       'documentNumber':'Invoice / GD number','documentDate':'Document date (YYYY-MM-DD)',
-      'category':'Goods/services / purchase type / HS code','rate':'Tax rate (%)',
+      'category':'CPC code (optional; use picker below for services)','rate':'Tax rate (%)',
       'value':'Value excluding sales tax (PKR)','tax':'Sales tax involved (PKR)',
       'withheld':'Tax withheld (PKR)','notes':'Other particulars / notes',
     };
+    Map<String, String> annexureCpc = {};
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: Text('Add ${_annexures[key]} entry'),
       content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: fields.entries.map((entry) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: TextField(
-            controller: entry.value,
-            keyboardType: ['rate','value','tax','withheld'].contains(entry.key) ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
-            decoration: InputDecoration(labelText: labels[entry.key]),
+        children: [
+          for (final entry in fields.entries.where((entry) => entry.key != 'category')) Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: TextField(
+              controller: entry.value,
+              keyboardType: ['rate','value','tax','withheld'].contains(entry.key) ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
+              decoration: InputDecoration(labelText: labels[entry.key]),
+            ),
           ),
-        )).toList(),
+          const SizedBox(height: 8),
+          const Text('Goods and services are classified under CPC. This service picker suggests service codes; use the official CPC catalogue for goods codes.'),
+          CpcServicePicker(onChanged: (selection) {
+            annexureCpc = selection;
+            fields['category']!.text = selection['code'] ?? '';
+          }),
+        ],
       ))),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -292,7 +308,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       ],
     ));
     if (saved == true) {
-      final row = <String, String>{for (final e in fields.entries) e.key: e.value.text.trim()};
+      final row = <String, String>{for (final e in fields.entries) e.key: e.value.text.trim(),
+        'cpcVersion':annexureCpc['cpcVersion'] ?? '',
+        'cpcCategory':annexureCpc['category'] ?? '',
+        'cpcSubcategory':annexureCpc['subcategory'] ?? '',
+        'cpcCode':annexureCpc['code'] ?? '',
+        'cpcDescription':annexureCpc['description'] ?? '',
+      };
       final numberKeys = ['rate','value','tax','withheld'];
       for (final k in numberKeys) {
         if (row[k]!.isNotEmpty && (double.tryParse(row[k]!) == null || double.parse(row[k]!) < 0)) {
@@ -308,8 +330,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Future<void> _save(String status) async {
     if (_busy || !_formKey.currentState!.validate()) return;
-    if (_name.text.trim().isEmpty || _registration.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Registered person name and BNTN/NTN/FTN are required.')));
+    if (_name.text.trim().isEmpty || _registration.text.trim().isEmpty || _cpcService['code'] == null || _cpcService['code']!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Registered person name, BNTN/NTN/FTN and principal CPC service are required.')));
       return;
     }
     if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(_period.text.trim())) {
@@ -331,8 +353,11 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'taxOffice':_taxOffice.text.trim(),'returnType':_returnType,
         'submissionDate':_submissionDate.text.trim(),'taxpayerType':_taxpayerType,
         'residency':_residency,'country':_country.text.trim(),
-        'principalService':_principal.text.trim(),'serviceCategory':_serviceCategory.text.trim(),
-        'serviceCode':_serviceCode.text.trim(),'placeOfBusiness':_place.text.trim(),
+        'principalService':_cpcService['description'] ?? '',
+        'serviceCategory':_cpcService['category'] ?? '',
+        'serviceSubcategory':_cpcService['subcategory'] ?? '',
+        'serviceCode':_cpcService['code'] ?? '',
+        'cpcVersion':_cpcService['cpcVersion'] ?? 'UN CPC Version 1.1','placeOfBusiness':_place.text.trim(),
         'officeAddress':_officeAddress.text.trim(),'cnic':_cnic.text.trim(),
         'dateOfBirth':_dob.text.trim(),'incorporation':_incorporation.text.trim(),
       },
@@ -372,9 +397,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               _text('CNIC / Passport number', _cnic),
               _text('Date of birth (resident individual)', _dob),
               _text('Registration / incorporation number', _incorporation),
-              _text('Principal service', _principal),
-              _text('Service category', _serviceCategory),
-              _text('Service code', _serviceCode),
+              CpcServicePicker(
+                initialValue: _cpcService,
+                onChanged: (selection) => setState(() => _cpcService = selection),
+              ),
               _text('Place of business', _place),
               _text('Office address', _officeAddress),
             ],
