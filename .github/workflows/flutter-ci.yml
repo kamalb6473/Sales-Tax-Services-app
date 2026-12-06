@@ -60,6 +60,21 @@ jobs:
           cache: true
       - name: Generate Android and iOS platform projects
         run: flutter create . --platforms=android,ios
+      - name: Set iOS display name
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          plist = Path('ios/Runner/Info.plist')
+          content = plist.read_text()
+          display_name = '<key>CFBundleDisplayName</key>\\n\\t<string>BRA e-Portal</string>'
+          if '<key>CFBundleDisplayName</key>' in content:
+              content = re.sub(r'<key>CFBundleDisplayName</key>\\s*<string>.*?</string>', display_name, content, count=1, flags=re.S)
+          else:
+              content = content.replace('<dict>', '<dict>\\n\\t' + display_name, 1)
+          plist.write_text(content)
+          PY
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter build ios --release --no-codesign
