@@ -798,5 +798,10 @@
   "Does your BRA registration or official tax record show an exempt service, reduced rate or fixed monthly / per-service tax amount?": "کیا آپ کی BRA رجسٹریشن یا سرکاری ٹیکس ریکارڈ میں خدمت کو مستثنیٰ، کم شرح یا ماہانہ / فی خدمت مقررہ ٹیکس کے تحت دکھایا گیا ہے؟",
   "Exempt / non-taxable service": "مستثنیٰ / غیر قابلِ ٹیکس خدمت",
   "Your service is exempt. No sales tax or purchase-tax deduction will be calculated for it.": "آپ کی خدمت ٹیکس سے مستثنیٰ ہے۔ اس پر سیلز ٹیکس یا خریداری کے ٹیکس کی رعایت کا حساب نہیں ہوگا۔",
-  "Your service is exempt. No output tax or purchase-tax deduction is included.": "آپ کی خدمت ٹیکس سے مستثنیٰ ہے۔ اس لیے کوئی آؤٹ پٹ ٹیکس یا خریداری کے ٹیکس کی رعایت شامل نہیں کی گئی۔"
+  "Your service is exempt. No output tax or purchase-tax deduction is included.": "آپ کی خدمت ٹیکس سے مستثنیٰ ہے۔ اس لیے کوئی آؤٹ پٹ ٹیکس یا خریداری کے ٹیکس کی رعایت شامل نہیں کی گئی۔",
+  "Purchases recorded; input tax not claimable": "خریداری کا اندراج ہو گیا؛ ان پٹ ٹیکس کا دعویٰ نہیں کیا جا سکتا",
+  "Your registered rate is below 15%, so purchases are recorded but no input-tax credit or carry-forward is allowed.": "آپ کی رجسٹرڈ ٹیکس شرح 15 فیصد سے کم ہے، اس لیے خریداری درج ہوگی لیکن ان پٹ ٹیکس کریڈٹ یا اگلی مدت میں منتقل نہیں کیا جا سکے گا۔",
+  "Your registered rate is below 15%, so input tax cannot be claimed or carried forward.": "آپ کی رجسٹرڈ ٹیکس شرح 15 فیصد سے کم ہے، اس لیے ان پٹ ٹیکس کا دعویٰ یا اسے اگلی مدت میں منتقل نہیں کیا جا سکتا۔",
+  "Enter your purchase amounts in Annexure A. You do not need to calculate or enter input tax in Easy Filing.": "اپنی خریداری کی رقوم ضمیمہ A میں درج کریں۔ آسان طریقۂ فائلنگ میں ان پٹ ٹیکس کا حساب لگانے یا درج کرنے کی ضرورت نہیں۔",
+  "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax.": "خریداری کی رقم اور سپلائر کی تفصیلات درج کریں۔ آسان طریقۂ فائلنگ میں ان پٹ ٹیکس کا حساب نہیں پوچھا جاتا۔"
 }
