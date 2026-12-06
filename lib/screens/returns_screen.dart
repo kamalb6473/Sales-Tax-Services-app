@@ -1181,6 +1181,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       result.add('purchaseQuestion');
       if (_guidedPurchases == true) result.add('purchases');
     }
+    // Ask about BRA-approved prior-period credit even for a nil month.
+    // It is a separate statutory carry-forward condition, not a purchase question.
+    result.add('creditQuestion');
     result.add('review');
     return result;
   }
