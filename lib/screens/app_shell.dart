@@ -223,20 +223,20 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
   Widget field(String key, String label, {bool required = false, TextInputType type = TextInputType.text, int lines = 1}) =>
     Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
       controller: c[key], keyboardType: type, maxLines: lines,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      decoration: InputDecoration(labelText: AppStrings.t(label), border: const OutlineInputBorder()),
       validator: required ? (v) => v == null || v.trim().isEmpty ? 'This field is required' : null : null,
     ));
   Widget choice(String label, String selected, List<String> options, ValueChanged<String?> changed) =>
     Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
-      value: selected, isExpanded: true, decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
-      items: options.map((x) => DropdownMenuItem(value: x, child: Text(x, overflow: TextOverflow.ellipsis))).toList(),
+      value: selected, isExpanded: true, decoration: InputDecoration(labelText: AppStrings.t(label), border: const OutlineInputBorder()),
+      items: options.map((x) => DropdownMenuItem(value: x, child: Text(AppStrings.t(x), overflow: TextOverflow.ellipsis))).toList(),
       onChanged: changed,
     ));
   Widget section(String title, List<Widget> children) => Card(
     margin: const EdgeInsets.only(bottom: 12),
     child: Padding(padding: const EdgeInsets.all(14), child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        Text(AppStrings.t(title), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
         SizedBox(height: 12), ...children,
       ],
     )),
@@ -245,7 +245,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
   Future<void> addRecord(String title, List<String> keys, List<String> labels, List<Map<String,String>> target) async {
     final controllers = {for (var i=0;i<keys.length;i++) keys[i]:TextEditingController()};
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(title),
+      title: Text(AppStrings.t(title)),
       content: SizedBox(width: 500, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [for (var i=0;i<keys.length;i++) Padding(
@@ -291,7 +291,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
   Widget recordList(String title, List<Map<String,String>> list, VoidCallback add) => section(title, [
     if (list.isEmpty) Text(AppStrings.t('No entries added yet.')),
     for (final row in list.asMap().entries) ListTile(
-      contentPadding: EdgeInsets.zero, title: Text(row.value.values.firstWhere((v)=>v.isNotEmpty,orElse:()=>'Entry ${row.key+1}')),
+      contentPadding: EdgeInsets.zero, title: Text(AppStrings.t(row.value.values.firstWhere((v)=>v.isNotEmpty,orElse:()=>'Entry ${row.key+1}'))),
       subtitle: Text(row.value.values.where((v)=>v.isNotEmpty).skip(1).take(3).join(' • ')),
       trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed:()=>setState(()=>list.removeAt(row.key))),
     ),
