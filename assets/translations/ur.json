@@ -430,7 +430,7 @@
   "I,": "میں،",
   "CNIC": "شناختی کارڈ نمبر",
   "declare that the information is correct and complete to the best of my knowledge and belief. This declaration is recorded locally and is not an electronic signature accepted by BRA.": "اقرار کرتا/کرتی ہوں کہ میری معلومات اور یقین کے مطابق یہ معلومات درست اور مکمل ہیں۔ یہ اقرار صرف مقامی طور پر محفوظ ہے اور BRA کے نزدیک الیکٹرانک دستخط نہیں۔",
-  "No entries recorded in this annexure.": "اس ضمیمے میں کوئی اندراج موجود نہیں۔",
+  "No entries recorded in this annexure.": "اس ضمیمے میں کوئی اندراج ریکارڈ نہیں ہے۔",
   "GOVERNMENT OF BALOCHISTAN": "حکومتِ بلوچستان",
   "BALOCHISTAN REVENUE AUTHORITY": "بلوچستان ریونیو اتھارٹی",
   "SALES TAX PAYMENT CHALLAN • BSTS-04": "سیلز ٹیکس ادائیگی چالان • BSTS-04",
@@ -848,5 +848,6 @@
   "Draft only - not filed": "صرف ڈرافٹ، ریٹرن جمع نہیں",
   "Not filed - no return record": "ریٹرن جمع نہیں، کوئی ریکارڈ موجود نہیں",
   "Annual return archive saved successfully.": "سالانہ ریٹرن فائل کامیابی سے محفوظ ہوگئی۔",
-  "Could not export annual returns:": "سالانہ ریٹرن برآمد نہیں ہو سکے:"
+  "Could not export annual returns:": "سالانہ ریٹرن برآمد نہیں ہو سکے:",
+  "entries": "اندراجات"
 }
