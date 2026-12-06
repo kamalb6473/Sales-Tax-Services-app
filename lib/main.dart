@@ -23,6 +23,18 @@ class SalesTaxApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: teal, primary: navy, secondary: const Color(0xFFD6B45B)),
         scaffoldBackgroundColor: const Color(0xFFF0F4F2),
         dividerColor: const Color(0xFFD7E0DC),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: navy,
+          indicatorColor: const Color(0xFF176B4B),
+          iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+            color: states.contains(WidgetState.selected) ? Colors.white : const Color(0xFFBED0C7),
+          )),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+            color: states.contains(WidgetState.selected) ? Colors.white : const Color(0xFFBED0C7),
+            fontSize: 11,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          )),
+        ),
         appBarTheme: const AppBarTheme(
           backgroundColor: navy,
           foregroundColor: Colors.white,
