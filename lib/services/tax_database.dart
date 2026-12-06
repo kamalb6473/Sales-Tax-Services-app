@@ -88,7 +88,7 @@ class TaxDatabase {
     final db = await database;
     final result = await db.rawQuery('''
       SELECT
-      (SELECT COUNT(*) FROM returns WHERE taxpayer_id=?) AS return_count,
+      (SELECT COUNT(*) FROM returns WHERE taxpayer_id=? AND status='Submitted') AS return_count,
       (SELECT COALESCE(SUM(amount),0) FROM challans WHERE taxpayer_id=? AND status='Unpaid') AS outstanding,
       (SELECT COUNT(*) FROM notices WHERE taxpayer_id=? AND status!='Resolved') AS notice_count
     ''',[id,id,id]);
