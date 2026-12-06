@@ -287,6 +287,70 @@ class TaxDatabase {
   Future<List<Map<String, dynamic>>> particularUpdateApplications(int taxpayerId) async =>
       (await database).query('particular_update_applications', where: 'taxpayer_id = ?', whereArgs: [taxpayerId], orderBy: 'id DESC');
 
+  Future<List<Map<String, dynamic>>> allParticularUpdateApplications() async {
+    final db = await database;
+    final requests = await db.query('particular_update_applications', orderBy: 'id DESC');
+    final result = <Map<String, dynamic>>[];
+    for (final request in requests) {
+      final taxpayer = await taxpayerById(request['taxpayer_id'] as int);
+      result.add({...request, 'taxpayer_name': taxpayer?['name'] ?? 'Unknown', 'taxpayer_ntn': taxpayer?['ntn'] ?? ''});
+    }
+    return result;
+  }
+
+  Future<void> reviewParticularUpdate(int id, String decision) async {
+    if (!['Approved', 'Rejected'].contains(decision)) throw ArgumentError('Invalid decision');
+    final db = await database;
+    await db.transaction((txn) async {
+      final rows = await txn.query('particular_update_applications', where: 'id = ?', whereArgs: [id], limit: 1);
+      if (rows.isEmpty || rows.first['status'] != 'Pending') throw StateError('This application is no longer pending.');
+      if (decision == 'Approved') {
+        final request = rows.first;
+        final requested = Map<String, dynamic>.from(jsonDecode(request['requested_particulars'] as String) as Map);
+        final taxpayerRows = await txn.query('taxpayers', where: 'id = ?', whereArgs: [request['taxpayer_id']], limit: 1);
+        if (taxpayerRows.isEmpty) throw StateError('Taxpayer record not found.');
+        final taxpayer = taxpayerRows.first;
+        final registration = Map<String, dynamic>.from(jsonDecode(taxpayer['registration_data'] as String? ?? '{}') as Map);
+        final address = Map<String, dynamic>.from(registration['address'] as Map? ?? {});
+        final contact = Map<String, dynamic>.from(registration['contact'] as Map? ?? {});
+        final updates = <String, Object?>{};
+        for (final entry in requested.entries) {
+          switch (entry.key) {
+            case 'Registered person name': registration['registeredName'] = entry.value; updates['name'] = entry.value; break;
+            case 'Business / trade name': registration['tradeName'] = entry.value; updates['business_name'] = entry.value; break;
+            case 'NTN / CNIC / incorporation number': updates['ntn'] = entry.value; break;
+            case 'Contact phone': contact['phone'] = entry.value; updates['phone'] = entry.value; break;
+            case 'Registered business address': address
+              ..clear()
+              ..['line'] = entry.value;
+              updates['address'] = entry.value; break;
+            case 'Principal taxable service': registration['principalService'] = entry.value; break;
+            case 'CPC service code': registration['serviceCode'] = entry.value; break;
+            case 'Bank account number':
+              final accounts = (registration['bankAccounts'] as List? ?? []).map((v) => Map<String, dynamic>.from(v as Map)).toList();
+              if (accounts.isEmpty) accounts.add({'account': entry.value}); else accounts.first['account'] = entry.value;
+              registration['bankAccounts'] = accounts; break;
+            case 'Bank account title':
+              final accounts = (registration['bankAccounts'] as List? ?? []).map((v) => Map<String, dynamic>.from(v as Map)).toList();
+              if (accounts.isEmpty) accounts.add({'title': entry.value}); else accounts.first['title'] = entry.value;
+              registration['bankAccounts'] = accounts; break;
+            case 'Bank name':
+              final accounts = (registration['bankAccounts'] as List? ?? []).map((v) => Map<String, dynamic>.from(v as Map)).toList();
+              if (accounts.isEmpty) accounts.add({'bank': entry.value}); else accounts.first['bank'] = entry.value;
+              registration['bankAccounts'] = accounts; break;
+          }
+        }
+        registration['address'] = address;
+        registration['contact'] = contact;
+        updates['registration_data'] = jsonEncode(registration);
+        if (updates.isNotEmpty) await txn.update('taxpayers', updates, where: 'id = ?', whereArgs: [request['taxpayer_id']]);
+      }
+      await txn.update('particular_update_applications', {
+        'status': decision, 'reviewed_at': DateTime.now().toIso8601String(),
+      }, where: 'id = ?', whereArgs: [id]);
+    });
+  }
+
   Future<void> updateNotice(int id, String status) async {
     await (await database).update('notices', {'status':status}, where:'id = ?', whereArgs:[id]);
   }
