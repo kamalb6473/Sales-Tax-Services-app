@@ -833,18 +833,24 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         if (_annexureRows['E']!.isEmpty) _questionAmountField(3, 'Enter this month’s creditable input-tax instalment only for qualifying capital goods, plant, machinery and fixed assets under PCT Chapters 84 and 85 (Annex-E). Section 16C spreads eligible tax over 12 equal monthly instalments.') else _computedLine(3, _calculate()),
         if (_taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(4, _calculate()) else _questionAmountField(4, 'How much input tax is directly not claimable? Include personal/non-business use, exempt or reduced/fixed-rate activity inputs, blocked items, invalid invoices, unregistered or inactive suppliers, and tax not deposited where required. For shared inputs in mixed activities, do not enter the apportionment share here; the app applies the Rule 26(4) ratio separately.'),
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(AppStrings.t('Input-tax evidence check: claim only tax supported by a valid invoice or import document in your registered name/NTN, used for taxable services, from a registered active supplier, and declared by the supplier in their return. Utility bills should be in the registered person's name or supported by acceptable evidence of business consumption. For aggregate payments exceeding Rs. 50,000 to the same person in a tax period (including sales tax but excluding utilities), use the required crossed banking instrument from the registered business bank account; verifiable online transfers and credit-card payments qualify. Credit purchases must be paid within 180 days. Do not claim further/extra tax or tax above the statutory admissible rate.'), style: const TextStyle(fontSize: 12, color: Colors.black54))),
-      ] else ...[for (final n in [1,2,3,4]) _amountField(n)],
+      ] else ...[
+        for (final n in [1,2,3]) _amountField(n),
+        if (_taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(4, _calculate()) else _amountField(4),
+      ],
       _computedLine(5, _calculate()),
       if (easy) Card(child: ListTile(
         leading: const Icon(Icons.account_balance_wallet_outlined),
         title: Text(AppStrings.t('BRA-confirmed credit carried forward')),
         subtitle: Text(AppStrings.t('The prescribed BSTS-03 form says this amount is determined by the department where applicable. It is not automatically copied from an offline return.')),
-        trailing: Text(_fmt(_v(6)), style: const TextStyle(fontWeight: FontWeight.bold)),
+        trailing: Text(_fmt(_calculate()[6] ?? 0), style: const TextStyle(fontWeight: FontWeight.bold)),
       )),
       if (easy) ...[
         if (_taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(6, _calculate()) else _questionAmountField(6, 'Enter the input-tax credit carried forward from earlier tax periods only if BRA has determined or confirmed this amount in your official portal/assessment record. Do not calculate or carry forward an unverified balance yourself.'),
         _questionAmountField(7, 'How much BRA sales tax was withheld from payments to you by customers? Enter only tax supported by withholding evidence.'),
-      ] else ...[for (final n in [6,7]) _amountField(n)],
+      ] else ...[
+        if (_taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(6, _calculate()) else _amountField(6),
+        _amountField(7),
+      ],
       _computedLine(8, _calculate()),
     ]);
   }
