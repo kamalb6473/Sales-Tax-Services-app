@@ -823,5 +823,8 @@
   "A configured rate below 15% disables input-tax credit and carry-forward for that CPC code in Professional and Template filing. Easy Filing records purchases only.": "15 فیصد سے کم مقرر کردہ شرح پر اس CPC کوڈ کے لیے پروفیشنل اور ٹیمپلیٹ فائلنگ میں ان پٹ ٹیکس کریڈٹ اور اگلی مدت میں منتقلی بند ہوگی۔ آسان فائلنگ صرف خریداری درج کرتی ہے۔",
   "No CPC-specific rates configured yet. The app uses its standard default rate until an administrator adds a CPC override.": "ابھی کسی CPC کوڈ کے لیے الگ شرح مقرر نہیں کی گئی۔ ایڈمن کی جانب سے شرح شامل ہونے تک ایپ معیاری ڈیفالٹ شرح استعمال کرے گی۔",
   "Edit": "ترمیم کریں",
-  "Delete": "حذف کریں"
+  "Delete": "حذف کریں",
+  "Choose the exact five-digit UN CPC service subclass. The configured rate is applied to returns on this device that use this CPC code.": "درست پانچ ہندسوں والا UN CPC سروس سب کلاس منتخب کریں۔ مقرر کردہ شرح اس ڈیوائس پر اس CPC کوڈ کے تحت جمع ہونے والے ریٹرنز پر لاگو ہوگی۔",
+  "Tax rates are configured against CPC codes, not individual taxpayer accounts. When a return loads its registered CPC code, the app retrieves the matching configured rate from this device's local database.": "ٹیکس شرحیں انفرادی ٹیکس دہندگان کے بجائے CPC کوڈز کے مطابق مقرر ہوتی ہیں۔ ریٹرن کا رجسٹرڈ CPC کوڈ لوڈ ہونے پر ایپ اسی ڈیوائس کے مقامی ڈیٹابیس سے متعلقہ شرح حاصل کرتی ہے۔",
+  "No CPC-specific rates configured yet. This device uses its standard default rate until an administrator adds a CPC override. Rates do not synchronize to other devices in this offline prototype.": "ابھی کسی CPC کوڈ کے لیے مخصوص شرح مقرر نہیں۔ ایڈمن کی جانب سے شرح شامل ہونے تک یہ ڈیوائس ڈیفالٹ شرح استعمال کرے گی۔ اس آف لائن ایپ میں شرحیں دوسری ڈیوائسز کے ساتھ ہم آہنگ نہیں ہوتیں۔"
 }
