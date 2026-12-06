@@ -608,7 +608,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             const capitalFields = ['adjustableTax','instalmentNo','previousCreditClaimed'];
             if (key == 'E') return !['nonCreditable','saleType'].contains(entry.key);
             if (key == 'C') return !capitalFields.contains(entry.key) && entry.key != 'nonCreditable';
-            if (key == 'A' || key == 'B') return !capitalFields.contains(entry.key) && entry.key != 'saleType';
+            if (key == 'A' || key == 'B') return !capitalFields.contains(entry.key) && entry.key != 'saleType' && (_inputTaxClaimAllowed || !['tax','nonCreditable'].contains(entry.key));
             return !capitalFields.contains(entry.key) && entry.key != 'nonCreditable' && entry.key != 'saleType';
           })) Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -1003,20 +1003,26 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         ),
       ],
       if (easy) ...[
-        Text(AppStrings.t('Did you buy any goods or services this month that you used to provide your own services? Add each purchase in Annexure A so its supplier, invoice and tax details can be recorded.')),
+        Text(AppStrings.t('Did you buy any goods or services this month that you used to provide your own services? Add each purchase in Annexure A so its supplier, invoice and purchase amount can be recorded.')),
         SizedBox(height: 8),
         Text(AppStrings.t('If you did not claim an eligible invoice in its original tax period, Rule 26(1) allows it to be claimed in any of the next six tax periods, subject to all other conditions. Do not claim an invoice outside that period without BRA guidance.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
         SizedBox(height: 8),
-        if (_annexureRows['A']!.isNotEmpty) _computedLine(1, _calculate()) else _questionAmountField(1, 'For purchases made in Pakistan: how much sales tax is shown on the supplier invoices? Enter the tax amount, not the purchase price.'),
-        if (_annexureRows['B']!.isNotEmpty) _computedLine(2, _calculate()) else _questionAmountField(2, 'For imports: how much tax did you pay at import?'),
+        if (_inputTaxClaimAllowed) ...[
+          if (_annexureRows['A']!.isNotEmpty) _computedLine(1, _calculate()) else _questionAmountField(1, 'For purchases made in Pakistan: how much sales tax is shown on the supplier invoices? Enter the tax amount, not the purchase price.'),
+        ] else Text(AppStrings.t('Record your purchase amounts in Annexure A. No input-tax credit is available at your registered rate.')),
+        if (_inputTaxClaimAllowed) ...[
+          if (_annexureRows['B']!.isNotEmpty) _computedLine(2, _calculate()) else _questionAmountField(2, 'For imports: how much tax did you pay at import?'),
+        ],
         if (_annexureRows['E']!.isEmpty) _questionAmountField(3, 'Enter this month’s creditable input-tax instalment only for qualifying capital goods, plant, machinery and fixed assets under PCT Chapters 84 and 85 (Annex-E). Section 16C spreads eligible tax over 12 equal monthly instalments.') else _computedLine(3, _calculate()),
         if (_annexureRows['A']!.isNotEmpty || _annexureRows['B']!.isNotEmpty || _taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(4, _calculate()) else _questionAmountField(4, 'How much input tax is directly not claimable? Include personal/non-business use, exempt or reduced/fixed-rate activity inputs, blocked items, invalid invoices, unregistered or inactive suppliers, and tax not deposited where required. For shared inputs in mixed activities, do not enter the apportionment share here; the app applies the Rule 26(4) ratio separately.'),
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(AppStrings.t("Input-tax evidence check: claim only tax supported by a valid invoice or import document in your registered name/NTN, used for taxable services, from a registered active supplier, and declared by the supplier in their return. Utility bills should be in the registered person's name or supported by acceptable evidence of business consumption. For aggregate payments exceeding Rs. 50,000 to the same person in a tax period (including sales tax but excluding utilities), use the required crossed banking instrument from the registered business bank account; verifiable online transfers and credit-card payments qualify. Credit purchases must be paid within 180 days. Do not claim further/extra tax or tax above the statutory admissible rate."), style: const TextStyle(fontSize: 12, color: Colors.black54))),
       ] else ...[
-        if (_annexureRows['A']!.isNotEmpty) _computedLine(1, _calculate()) else _amountField(1),
-        if (_annexureRows['B']!.isNotEmpty) _computedLine(2, _calculate()) else _amountField(2),
-        if (_annexureRows['E']!.isNotEmpty) _computedLine(3, _calculate()) else _amountField(3),
-        if (_annexureRows['A']!.isNotEmpty || _annexureRows['B']!.isNotEmpty || _taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(4, _calculate()) else _amountField(4),
+        if (_inputTaxClaimAllowed) ...[
+          if (_annexureRows['A']!.isNotEmpty) _computedLine(1, _calculate()) else _amountField(1),
+          if (_annexureRows['B']!.isNotEmpty) _computedLine(2, _calculate()) else _amountField(2),
+          if (_annexureRows['E']!.isNotEmpty) _computedLine(3, _calculate()) else _amountField(3),
+          if (_annexureRows['A']!.isNotEmpty || _annexureRows['B']!.isNotEmpty || _taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(4, _calculate()) else _amountField(4),
+        ] else Card(child: ListTile(leading: const Icon(Icons.info_outline), title: Text(AppStrings.t('Purchases recorded; input tax not claimable')), subtitle: Text(AppStrings.t('Your registered rate is below 15%, so input tax cannot be claimed or carried forward.')))),
       ],
       _computedLine(5, _calculate()),
       if (easy) Card(child: ListTile(
@@ -1443,7 +1449,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   @override
   Widget build(BuildContext context) {
     if (_simpleMode && _step > 0) return _simpleWizard();
-    final titles = ['Choose filing mode', 'Taxpayer details', 'Purchases and input tax', 'Services and output tax', 'Annexures', 'Adjustments and declaration'];
+    final titles = ['Choose filing mode', 'Taxpayer details', _inputTaxClaimAllowed ? 'Purchases and input tax' : 'Purchases', 'Services and output tax', 'Annexures', 'Adjustments and declaration'];
     final progress = _step == 0 ? 0.0 : _step / 5;
     return Scaffold(
       appBar: AppBar(title: Text(AppStrings.t('BSTS-03 • Return filing')), leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))),
@@ -1463,7 +1469,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               Card(child: RadioListTile<String>(value: mode.$1, groupValue: _filingMode, onChanged: (v) => setState(() => _filingMode = v ?? ''), title: Text(AppStrings.t(mode.$2), style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(AppStrings.t(mode.$3)), secondary: Icon(mode.$4))),
           ])),
           if (_step == 1) _stepCard('Taxpayer registry', 'Confirm the identity and service details for this return.', _registryStep()),
-          if (_step == 2) _stepCard(_filingMode == 'one_click' ? 'Select tax template' : 'Purchases and input tax', _filingMode == 'easy' ? 'Answer the questions below; totals are calculated for you.' : _filingMode == 'one_click' ? 'This is the dedicated template filing path.' : 'Enter values against the relevant BSTS-03 lines.', _purchaseStep()),
+          if (_step == 2) _stepCard(_filingMode == 'one_click' ? 'Select tax template' : (_inputTaxClaimAllowed ? 'Purchases and input tax' : 'Purchases'), _filingMode == 'easy' ? 'Answer the questions below; totals are calculated for you.' : _filingMode == 'one_click' ? 'This is the dedicated template filing path.' : 'Enter values against the relevant BSTS-03 lines.', _purchaseStep()),
           if (_step == 3) _stepCard('Services and output tax', 'Review the service value and output tax calculation.', _salesStep()),
           if (_step == 4) _stepCard('Annexures A–E', 'Add purchase, import, sales, export and capital-goods details.', _annexureStep()),
           if (_step == 5) _stepCard('Final review', 'Review calculated totals and complete the declaration.', _adjustmentStep()),
