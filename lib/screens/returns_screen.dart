@@ -232,6 +232,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   late final TextEditingController _grossServiceReceipts;
   late final TextEditingController _templateUnits;
   late final TextEditingController _outputTax;
+  bool? _guidedServices;
+  bool? _guidedPurchases;
 
   // A template is opt-in and never changes the ordinary guided/manual return path.
   BraTaxTemplate? get _selectedTaxTemplate => _filingMode == 'one_click'
@@ -303,6 +305,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       _section16DConfirmed = registry['section16DConfirmed'] == true;
       _otherServiceValue.text = registry['otherServiceValue']?.toString() ?? '0';
       _eligibilityConfirmed = registry['templateEligibilityConfirmed'] == true;
+      _guidedServices = registry['guidedServices'] as bool?;
+      _guidedPurchases = registry['guidedPurchases'] as bool?;
       _grossServiceReceipts.text = registry['grossServiceReceipts']?.toString() ?? '0';
       _templateUnits.text = registry['templateUnits']?.toString() ?? '1';
       _outputTax.text = lines['11']?.toString() ?? '0';
@@ -721,6 +725,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'templateUnitLabel':_selectedTaxTemplate?.unitLabel,
         'templateTaxAmount':_selectedTaxTemplate == null ? null : _templateTax,
         'templateEligibilityConfirmed':_selectedTaxTemplate == null ? null : _eligibilityConfirmed,
+        'guidedServices':_guidedServices,
+        'guidedPurchases':_guidedPurchases,
         'taxLegalBasis':_selectedTaxTemplate?.legalBasis,
         'taxTemplateConditions':_selectedTaxTemplate?.conditions,
         'placeOfBusiness':_place.text.trim(),
@@ -1056,8 +1062,227 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     ])),
   );
 
+
+  bool get _simpleMode => _filingMode == 'easy' || _filingMode == 'one_click';
+  List<String> get _simpleStages {
+    final result = <String>['welcome', 'profile'];
+    if (_filingMode == 'one_click') result.add('template');
+    result.add('activity');
+    if (_guidedServices == true) {
+      result.addAll(['customers', 'purchaseQuestion']);
+      if (_guidedPurchases == true) result.add('purchases');
+    }
+    result.add('review');
+    return result;
+  }
+
+  String get _periodEndDate {
+    final p = _period.text.split('-');
+    final y = int.tryParse(p[0]) ?? DateTime.now().year;
+    final m = p.length > 1 ? int.tryParse(p[1]) ?? DateTime.now().month : DateTime.now().month;
+    return DateTime(y, m + 1, 0).toIso8601String().split('T').first;
+  }
+
+  Future<void> _addSimpleEntry(String kind) async {
+    final controllers = <String, TextEditingController>{
+      'name': TextEditingController(), 'ntn': TextEditingController(),
+      'description': TextEditingController(), 'invoice': TextEditingController(),
+      'date': TextEditingController(text: _periodEndDate),
+      'value': TextEditingController(), 'tax': TextEditingController(text: '0'),
+      'withheld': TextEditingController(text: '0'),
+    };
+    bool unregistered = false, withholding = false, eligible = true;
+    final isSale = kind == 'customer';
+    final result = await showDialog<Map<String,String>>(context: context, builder: (ctx) =>
+      StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
+        title: Text(AppStrings.t(isSale ? 'Add customer' : 'Add purchase')),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (!isSale) TextField(controller: controllers['description'], decoration: InputDecoration(labelText: AppStrings.t('What did you buy?'))),
+          TextField(controller: controllers['name'], decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Customer name' : 'Seller name'))),
+          CheckboxListTile(contentPadding: EdgeInsets.zero, value: unregistered,
+            onChanged: (v) => refresh(() => unregistered = v ?? false),
+            title: Text(AppStrings.t(isSale ? 'Unregistered customer / NTN not known' : 'Seller unregistered / NTN not available'))),
+          if (!unregistered) TextField(controller: controllers['ntn'], decoration: InputDecoration(labelText: AppStrings.t('NTN'))),
+          if (!isSale) ...[
+            TextField(controller: controllers['invoice'], decoration: InputDecoration(labelText: AppStrings.t('Invoice number'))),
+            TextField(controller: controllers['date'], decoration: InputDecoration(labelText: AppStrings.t('Invoice date (YYYY-MM-DD)'))),
+          ],
+          TextField(controller: controllers['value'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Service amount (PKR)' : 'Purchase amount (PKR)'))),
+          if (!isSale || _selectedTaxTemplate == null)
+            TextField(controller: controllers['tax'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Sales tax charged (PKR)' : 'Sales tax on purchase (PKR)'))),
+          if (isSale) ...[
+            CheckboxListTile(contentPadding: EdgeInsets.zero, value: withholding,
+              onChanged: (v) => refresh(() => withholding = v ?? false),
+              title: Text(AppStrings.t('Did you withhold tax from this customer?'))),
+            if (withholding) TextField(controller: controllers['withheld'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: AppStrings.t('Tax withheld (PKR)'))),
+          ] else
+            CheckboxListTile(contentPadding: EdgeInsets.zero, value: eligible,
+              onChanged: (v) => refresh(() => eligible = v ?? false),
+              title: Text(AppStrings.t('Valid tax invoice and used for taxable services'))),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Cancel'))),
+          FilledButton(onPressed: () {
+            final amount = double.tryParse(controllers['value']!.text.trim());
+            final tax = isSale && _selectedTaxTemplate != null ? 0.0 : double.tryParse(controllers['tax']!.text.trim());
+            final wh = withholding ? double.tryParse(controllers['withheld']!.text.trim()) : 0.0;
+            if (controllers['name']!.text.trim().isEmpty || amount == null || amount <= 0 ||
+                tax == null || tax < 0 || (wh == null || wh < 0) ||
+                (!unregistered && controllers['ntn']!.text.trim().isEmpty) ||
+                (!isSale && (controllers['invoice']!.text.trim().isEmpty || DateTime.tryParse(controllers['date']!.text.trim()) == null))) return;
+            Navigator.pop(ctx, {
+              'party': controllers['name']!.text.trim(), 'identifier': unregistered ? '' : controllers['ntn']!.text.trim(),
+              'value': amount.toString(), 'tax': tax.toString(), 'withheld': (wh ?? 0).toString(),
+              'documentType': isSale ? 'Service invoice' : 'Purchase invoice',
+              'documentNumber': isSale ? 'EASY-C-\${DateTime.now().microsecondsSinceEpoch}' : controllers['invoice']!.text.trim(),
+              'documentDate': isSale ? _periodEndDate : controllers['date']!.text.trim(),
+              'saleType': 'Services', 'category': controllers['description']!.text.trim(),
+              'nonCreditable': (!isSale && (!eligible || unregistered)) ? tax.toString() : '0',
+              'supplierActiveRegistration': unregistered ? 'No' : 'Yes',
+              'notes': (!isSale && (!eligible || unregistered)) ? 'Not claimed as eligible input tax' : '',
+            });
+          }, child: Text(AppStrings.t('Add'))),
+        ],
+      )));
+    if (result != null) setState(() {
+      _annexureRows[isSale ? 'C' : 'A']!.add(result);
+      if (isSale) {
+        _grossServiceReceipts.text = _annexureRows['C']!.fold<double>(0, (v,r) => v + (double.tryParse(r['value'] ?? '') ?? 0)).toStringAsFixed(2);
+        _outputTax.text = _annexureRows['C']!.fold<double>(0, (v,r) => v + (double.tryParse(r['tax'] ?? '') ?? 0)).toStringAsFixed(2);
+        _amounts[9]!.text = _grossServiceReceipts.text;
+      }
+    });
+    for (final c in controllers.values) { c.dispose(); }
+  }
+
+  Widget _yesNo(String question, bool? value, ValueChanged<bool> change) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(AppStrings.t(question), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+      const SizedBox(height: 18),
+      for (final v in [true, false]) Padding(padding: const EdgeInsets.only(bottom: 10),
+        child: OutlinedButton.icon(onPressed: () => change(v),
+          icon: Icon(v ? Icons.check_circle_outline : Icons.cancel_outlined),
+          label: Text(AppStrings.t(v ? 'Yes' : 'No')),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56),
+            backgroundColor: value == v ? Theme.of(context).colorScheme.primaryContainer : null))),
+    ]);
+
+  Widget _simpleStage(String stage) {
+    switch (stage) {
+      case 'welcome':
+        return Text(AppStrings.t('Welcome to the Balochistan Revenue Authority Easy Tax App. Thank you for using the service.'),
+          style: Theme.of(context).textTheme.titleLarge);
+      case 'profile':
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(AppStrings.t('Please review your registered information, then press Next. To correct it, submit a particulars update request from your profile.')),
+          const SizedBox(height: 12),
+          _registryValue('Registered person', _name.text),
+          _registryValue('BNTN / NTN / FTN', _registration.text),
+          _registryValue('Principal service', _cpcService['description'] ?? ''),
+          _registryValue('Registered address', _officeAddress.text),
+          _registryValue('Tax office', _taxOffice.text),
+          TextFormField(controller: _period, decoration: InputDecoration(labelText: AppStrings.t('Tax period (YYYY-MM)'))),
+        ]);
+      case 'template':
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(AppStrings.t('Choose the service you are registered to provide.')),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(value: _selectedTaxTemplateId ?? '', isExpanded: true,
+            decoration: InputDecoration(labelText: AppStrings.t('Registered service')),
+            items: [DropdownMenuItem(value: '', child: Text(AppStrings.t('Select your registered service'))),
+              for (final t in braTaxTemplates) DropdownMenuItem(value: t.id, child: Text(AppStrings.t(t.title)))],
+            onChanged: (v) => setState(() { _selectedTaxTemplateId = v == null || v.isEmpty ? null : v; _eligibilityConfirmed = false; })),
+          if (_selectedTaxTemplate != null) ...[
+            const SizedBox(height: 10), Text(AppStrings.t(_selectedTaxTemplate!.formulaLabel)),
+            Text(AppStrings.t(_selectedTaxTemplate!.conditions)),
+            if (_selectedTaxTemplate!.requiresConfirmation)
+              CheckboxListTile(value: _eligibilityConfirmed, contentPadding: EdgeInsets.zero,
+                onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false),
+                title: Text(AppStrings.t('I confirm that my registered service meets these conditions'))),
+          ],
+        ]);
+      case 'activity':
+        return _yesNo('Did you provide any services during this tax month?', _guidedServices, (v) => setState(() {
+          _guidedServices = v;
+          if (!v) { _annexureRows['C']!.clear(); _annexureRows['A']!.clear(); _grossServiceReceipts.text = '0'; _outputTax.text = '0'; _amounts[9]!.text = '0'; }
+          _guidedPurchases = null;
+        }));
+      case 'customers':
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(AppStrings.t('Add each customer. If the customer is unregistered or you do not know the NTN, choose that option and enter only the amount.')),
+          for (final r in _annexureRows['C']!) ListTile(title: Text(r['party'] ?? ''),
+            subtitle: Text('Rs. \${r['value']} • \${r['identifier']!.isEmpty ? AppStrings.t('Unregistered') : r['identifier']}'),
+            trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows['C']!.remove(r)))),
+          OutlinedButton.icon(onPressed: () => _addSimpleEntry('customer'), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add customer'))),
+        ]);
+      case 'purchaseQuestion':
+        return _yesNo('Did you buy goods or services to provide your own services?', _guidedPurchases, (v) => setState(() {
+          _guidedPurchases = v;
+          if (!v) _annexureRows['A']!.clear();
+        }));
+      case 'purchases':
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(AppStrings.t('Add each purchase. A purchase from an unregistered seller or without a valid eligible tax invoice will not create an input-tax credit.')),
+          for (final r in _annexureRows['A']!) ListTile(title: Text(r['category'] ?? ''),
+            subtitle: Text('\${r['party']} • Rs. \${r['value']} • Tax Rs. \${r['tax']}'),
+            trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows['A']!.remove(r)))),
+          OutlinedButton.icon(onPressed: () => _addSimpleEntry('purchase'), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add purchase'))),
+        ]);
+      case 'review':
+        final v = _calculate();
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(AppStrings.t('Your answers are ready. Review the prepared return below.')),
+          if (_guidedServices == false && _selectedTaxTemplate == null)
+            Text(AppStrings.t('You reported no services this month. A nil return will be prepared.')),
+          if (_guidedServices == false && _selectedTaxTemplate != null)
+            Text(AppStrings.t('A monthly minimum or fixed statutory charge may still apply under your selected service template.')),
+          if (_guidedPurchases == false) Text(AppStrings.t('No purchases were reported, so no input-tax credit has been claimed.')),
+          _computedLine(9, v), _computedLine(11, v), _computedLine(5, v), _computedLine(12, v), _computedLine(29, v),
+          const SizedBox(height: 12), _text('Authorized person name', _declarant), _text('Authorized person CNIC', _declarantCnic),
+        ]);
+    }
+    return const SizedBox.shrink();
+  }
+
+  Widget _simpleWizard() {
+    final stages = _simpleStages;
+    final index = (_step - 1).clamp(0, stages.length - 1);
+    final stage = stages[index];
+    const names = {'welcome':'Welcome', 'profile':'Your profile', 'template':'Registered service',
+      'activity':'Services this month', 'customers':'Your customers', 'purchaseQuestion':'Purchases',
+      'purchases':'Purchase details', 'review':'Review your return'};
+    final last = stage == 'review';
+    return Scaffold(appBar: AppBar(title: Text(AppStrings.t('Easy return assistant')),
+      leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))),
+      body: Column(children: [
+        Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('\${AppStrings.t('Step')} \${index + 1} / \${stages.length} • \${AppStrings.t(names[stage] ?? '')}',
+            style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8), LinearProgressIndicator(value: (index + 1) / stages.length),
+        ])),
+        Expanded(child: ListView(padding: const EdgeInsets.all(18), children: [_simpleStage(stage)])),
+        SafeArea(top: false, child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [
+          if (index > 0) Expanded(child: OutlinedButton(onPressed: () => setState(() => _step--), child: Text(AppStrings.t('Back')))),
+          if (index > 0) const SizedBox(width: 10),
+          Expanded(child: FilledButton(onPressed: _busy ? null : () async {
+            if (stage == 'template' && (_selectedTaxTemplate == null || (_selectedTaxTemplate!.requiresConfirmation && !_eligibilityConfirmed))) return;
+            if (stage == 'activity' && _guidedServices == null) return;
+            if (stage == 'customers' && _annexureRows['C']!.isEmpty) return;
+            if (stage == 'purchaseQuestion' && _guidedPurchases == null) return;
+            if (stage == 'purchases' && _annexureRows['A']!.isEmpty) return;
+            if (last) { await _save('Submitted'); return; }
+            setState(() => _step++);
+          }, child: Text(AppStrings.t(last ? 'Submit return' : 'Next')))),
+        ]))),
+      ]));
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_simpleMode && _step > 0) return _simpleWizard();
     final titles = ['Choose filing mode', 'Taxpayer details', 'Purchases and input tax', 'Services and output tax', 'Annexures', 'Adjustments and declaration'];
     final progress = _step == 0 ? 0.0 : _step / 5;
     return Scaffold(
