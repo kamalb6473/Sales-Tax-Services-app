@@ -101,6 +101,20 @@ class TaxDatabase {
   Future<int> saveChallan(Map<String,dynamic> data) async =>
     (await database).insert('challans', data);
 
+  Future<Map<String,dynamic>?> challanForReturn(int returnId) async {
+    final found = await (await database).query('challans',
+      where:'return_id = ?', whereArgs:[returnId], limit:1);
+    return found.isEmpty ? null : found.first;
+  }
+
+  Future<void> updateTaxpayerStatus(int id, String status) async {
+    if (status != 'Active' && status != 'Blocked') {
+      throw ArgumentError('Unsupported taxpayer status');
+    }
+    await (await database).update('taxpayers', {'status':status},
+      where:'id = ?', whereArgs:[id]);
+  }
+
   Future<void> payChallan(Map<String,dynamic> challan, int taxpayerId, String method) async {
     final db = await database;
     await db.transaction((txn) async {
