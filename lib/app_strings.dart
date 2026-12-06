@@ -1,11 +1,19 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// Central runtime string catalogue. UI code uses AppStrings.t(...) so the
 /// language choice is applied consistently across taxpayer and staff screens.
 class AppStrings {
   AppStrings._();
-  static String languageCode = 'en';
+  static final ValueNotifier<Locale> localeNotifier = ValueNotifier(const Locale('en'));
+  static String _languageCode = 'en';
+  static String get languageCode => _languageCode;
+  static set languageCode(String value) {
+    _languageCode = value == 'ur' ? 'ur' : 'en';
+    localeNotifier.value = Locale(_languageCode);
+  }
   static Map<String, String> _english = {};
   static Map<String, String> _urdu = {};
 
