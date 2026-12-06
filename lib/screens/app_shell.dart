@@ -53,7 +53,7 @@ class _AppShellState extends State<AppShell> {
 
     final pages = <Widget>[
       DashboardScreen(user: currentUser, onNavigate: (value) => setState(() => tab = value)),
-      ReturnsScreen(user: currentUser),
+      ReturnsScreen(user: currentUser, onOpenProfile: () => setState(() => tab = 4)),
       ChallansScreen(user: currentUser),
       NoticesScreen(user: currentUser),
       ProfileScreen(
