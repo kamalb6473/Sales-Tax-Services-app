@@ -59,7 +59,9 @@ class TaxDocuments {
         _line('Submission date', registry['submissionDate']),
         _line('Taxpayer type / status', '${registry['taxpayerType'] ?? ''} / ${registry['residency'] ?? ''}'),
         _line('Principal service', registry['principalService']),
-        _line('Service category / code', '${registry['serviceCategory'] ?? ''} / ${registry['serviceCode'] ?? ''}'),
+        _line('CPC version', registry['cpcVersion']),
+        _line('Service category / subcategory', '${registry['serviceCategory'] ?? ''} / ${registry['serviceSubcategory'] ?? ''}'),
+        _line('UN CPC code', registry['serviceCode']),
         _line('Place of business', registry['placeOfBusiness']),
         _line('Office address', registry['officeAddress']),
         _line('CNIC / Passport', registry['cnic']),
@@ -108,11 +110,11 @@ class TaxDocuments {
             pw.Text('No entries recorded in this annexure.')
           else
             pw.TableHelper.fromTextArray(
-              headers: const ['Party / importer', 'NTN / CNIC', 'District', 'Document type', 'Document / GD no.', 'Date', 'Type / HS code', 'Rate %', 'Value PKR', 'Tax PKR', 'Withheld PKR', 'Notes'],
+              headers: const ['Party / importer', 'NTN / CNIC', 'District', 'Document type', 'Document / GD no.', 'Date', 'CPC code', 'Rate %', 'Value PKR', 'Tax PKR', 'Withheld PKR', 'Notes'],
               data: rows.map((r) => [
                 r['party'] ?? '',r['identifier'] ?? '',r['district'] ?? '',
                 r['documentType'] ?? '',r['documentNumber'] ?? '',r['documentDate'] ?? '',
-                r['category'] ?? '',r['rate'] ?? '',r['value'] ?? '',
+                r['cpcCode'] ?? r['category'] ?? '',r['rate'] ?? '',r['value'] ?? '',
                 r['tax'] ?? '',r['withheld'] ?? '',r['notes'] ?? '',
               ]).toList(),
               headerStyle: pw.TextStyle(fontSize: 7, fontWeight: pw.FontWeight.bold),
