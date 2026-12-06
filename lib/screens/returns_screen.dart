@@ -244,6 +244,19 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       ? braTaxTemplateById(_selectedTaxTemplateId)
       : null;
 
+  double get _serviceRate {
+    Map<String, dynamic> registration = {};
+    try {
+      registration = jsonDecode(widget.user['registration_data'] as String? ?? '{}') as Map<String, dynamic>;
+    } catch (_) {}
+    final explicitRate = double.tryParse((registration['taxRate'] ?? registration['ratePercent'] ?? '').toString());
+    if (explicitRate != null && explicitRate > 0) return explicitRate;
+    final description = (_cpcService['description'] ?? '').toLowerCase();
+    if (description.contains('telecommunication') || description.contains('telephone') ||
+        description.contains('cellular') || description.contains('mobile network')) return 19.5;
+    return 15.0;
+  }
+
   double get _templateTax => _selectedTaxTemplate?.calculate(
     grossReceipts: double.tryParse(_grossServiceReceipts.text.trim()) ?? 0,
     units: double.tryParse(_templateUnits.text.trim()) ?? 0,
@@ -1119,7 +1132,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         title: Text(AppStrings.t(isSale ? 'Add customer' : 'Add purchase')),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (!isSale) TextField(controller: controllers['description'], decoration: InputDecoration(labelText: AppStrings.t('What did you buy?'))),
-          TextField(controller: controllers['name'], decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Customer name' : 'Seller name'))),
+          if (!isSale || !unregistered) TextField(controller: controllers['name'], decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Customer name' : 'Seller name'))),
           CheckboxListTile(contentPadding: EdgeInsets.zero, value: unregistered,
             onChanged: (v) => refresh(() => unregistered = v ?? false),
             title: Text(AppStrings.t(isSale ? 'Unregistered customer / NTN not known' : 'Seller unregistered / NTN not available'))),
@@ -1130,10 +1143,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           ],
           TextField(controller: controllers['value'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Service amount (PKR)' : 'Purchase amount (PKR)'))),
-          if (!isSale || _selectedTaxTemplate == null)
+          if (!isSale)
             TextField(controller: controllers['tax'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Sales tax charged (PKR)' : 'Sales tax on purchase (PKR)'))),
-          if (isSale) ...[
+              decoration: InputDecoration(labelText: AppStrings.t('Sales tax on purchase (PKR)'))),
+          if (isSale && !unregistered) ...[
             CheckboxListTile(contentPadding: EdgeInsets.zero, value: withholding,
               onChanged: (v) => refresh(() => withholding = v ?? false),
               title: Text(AppStrings.t('Did you withhold tax from this customer?'))),
@@ -1148,7 +1161,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Cancel'))),
           FilledButton(onPressed: () {
             final amount = double.tryParse(controllers['value']!.text.trim());
-            final tax = isSale && _selectedTaxTemplate != null ? 0.0 : double.tryParse(controllers['tax']!.text.trim());
+            final tax = isSale
+                ? (_selectedTaxTemplate == null ? amount == null ? null : amount * _serviceRate / 100 : 0.0)
+                : double.tryParse(controllers['tax']!.text.trim());
             final wh = withholding ? double.tryParse(controllers['withheld']!.text.trim()) : 0.0;
             final documentDate = DateTime.tryParse(controllers['date']!.text.trim());
             final periodParts = _period.text.split('-');
@@ -1157,7 +1172,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             final monthsFromPeriod = documentDate == null || periodYear == null || periodMonth == null
                 ? -1
                 : (periodYear - documentDate.year) * 12 + (periodMonth - documentDate.month);
-            if (controllers['name']!.text.trim().isEmpty || amount == null || amount <= 0 ||
+            if ((!isSale || !unregistered) && controllers['name']!.text.trim().isEmpty || amount == null || amount <= 0 ||
                 tax == null || tax < 0 || (wh == null || wh < 0) ||
                 (!unregistered && controllers['ntn']!.text.trim().isEmpty) ||
                 (!isSale && (controllers['invoice']!.text.trim().isEmpty || documentDate == null))) return;
@@ -1166,7 +1181,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               return;
             }
             Navigator.pop(ctx, {
-              'party': controllers['name']!.text.trim(), 'identifier': unregistered ? '' : controllers['ntn']!.text.trim(),
+              'party': unregistered && isSale ? 'Unregistered customer' : controllers['name']!.text.trim(), 'identifier': unregistered ? '' : controllers['ntn']!.text.trim(),
               'value': amount.toString(), 'tax': tax.toString(), 'withheld': (wh ?? 0).toString(),
               'documentType': isSale ? 'Service invoice' : 'Purchase invoice',
               'documentNumber': isSale ? 'EASY-C-${DateTime.now().microsecondsSinceEpoch}' : controllers['invoice']!.text.trim(),
@@ -1264,11 +1279,17 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           _eligibilityConfirmed = false;
         }));
       case 'activity':
-        return _yesNo('Did you provide any services during this tax month?', _guidedServices, (v) => setState(() {
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(AppStrings.format('Registered service: {service}', {'service': (_cpcService['description'] ?? '').isEmpty ? _selectedTaxTemplate?.title ?? '—' : _cpcService['description']!})),
+          const SizedBox(height: 6),
+          Text(_selectedTaxTemplate?.formulaLabel ?? AppStrings.format('Standard sales tax rate: {rate}%', {'rate': _serviceRate.toStringAsFixed(_serviceRate == _serviceRate.roundToDouble() ? 0 : 1)})),
+          const SizedBox(height: 20),
+          _yesNo('Did you provide any services during this tax month?', _guidedServices, (v) => setState(() {
           _guidedServices = v;
           if (!v) { _annexureRows['C']!.clear(); _annexureRows['A']!.clear(); _grossServiceReceipts.text = '0'; _outputTax.text = '0'; _amounts[9]!.text = '0'; _templateUnits.text = '0'; }
           _guidedPurchases = null;
-        }));
+        })),
+        ]);
       case 'customers':
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(AppStrings.t('Add each customer. If the customer is unregistered or you do not know the NTN, choose that option and enter only the amount.')),
