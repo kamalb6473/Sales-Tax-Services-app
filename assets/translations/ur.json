@@ -711,5 +711,9 @@
   "For Annex-E, enter adjustable tax, an instalment number from 1 to 12, and a non-negative amount already claimed.": "Annex-E کے لیے قابلِ ایڈجسٹ ٹیکس، 1 سے 12 کے درمیان قسط نمبر، اور پہلے کلیم شدہ غیر منفی رقم درج کریں۔",
   "Adjustable tax": "قابلِ ایڈجسٹ ٹیکس",
   "Monthly instalment": "ماہانہ قسط",
-  "Balance after this instalment": "اس قسط کے بعد باقی بیلنس"
+  "Balance after this instalment": "اس قسط کے بعد باقی بیلنس",
+  "Administrator workspace": "منتظم کا ڈیش بورڈ",
+  "Staff workspace": "عملے کا ڈیش بورڈ",
+  "This will update the taxpayer details in this app’s local register. It will not change any official BRA record.": "اس سے اس ایپ کے مقامی رجسٹر میں ٹیکس دہندہ کی تفصیلات تبدیل ہوں گی۔ سرکاری BRA ریکارڈ تبدیل نہیں ہوگا۔",
+  "This will mark the local application as rejected.": "اس سے مقامی درخواست مسترد شدہ نشان زد ہو جائے گی۔"
 }
