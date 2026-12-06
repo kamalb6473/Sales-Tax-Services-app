@@ -964,5 +964,19 @@
   "What is the declarant’s full name?": "What is the declarant’s full name?",
   "Enter the name of the person confirming this application.": "Enter the name of the person confirming this application.",
   "What date are you making this declaration?": "What date are you making this declaration?",
-  "Enter the date of signing.": "Enter the date of signing."
+  "Enter the date of signing.": "Enter the date of signing.",
+  "What are the details of your business premises?": "What are the details of your business premises?",
+  "These details help identify the registered premises. Complete what applies to your business.": "These details help identify the registered premises. Complete what applies to your business.",
+  "Premises ownership": "Premises ownership",
+  "Premises owner name / CNIC / NTN": "Premises owner name / CNIC / NTN",
+  "Area type": "Area type",
+  "Electricity reference number": "Electricity reference number",
+  "Gas consumer number": "Gas consumer number",
+  "Do you have another contact number or fax?": "Do you have another contact number or fax?",
+  "Optional: add a fax number if your business uses one.": "Optional: add a fax number if your business uses one.",
+  "Fax number": "Fax number",
+  "Please confirm your declaration": "Please confirm your declaration",
+  "You confirm that the information provided is correct and complete, and understand that notices may be sent to the email, e-portal or address in the registry.": "You confirm that the information provided is correct and complete, and understand that notices may be sent to the email, e-portal or address in the registry.",
+  "I solemnly declare that the information given above is correct and complete.": "I solemnly declare that the information given above is correct and complete.",
+  "Please complete the applicant declaration before saving.": "Please complete the applicant declaration before saving."
 }
