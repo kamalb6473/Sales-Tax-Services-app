@@ -1139,10 +1139,21 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             final amount = double.tryParse(controllers['value']!.text.trim());
             final tax = isSale && _selectedTaxTemplate != null ? 0.0 : double.tryParse(controllers['tax']!.text.trim());
             final wh = withholding ? double.tryParse(controllers['withheld']!.text.trim()) : 0.0;
+            final documentDate = DateTime.tryParse(controllers['date']!.text.trim());
+            final periodParts = _period.text.split('-');
+            final periodYear = periodParts.isNotEmpty ? int.tryParse(periodParts[0]) : null;
+            final periodMonth = periodParts.length > 1 ? int.tryParse(periodParts[1]) : null;
+            final monthsFromPeriod = documentDate == null || periodYear == null || periodMonth == null
+                ? -1
+                : (periodYear - documentDate.year) * 12 + (periodMonth - documentDate.month);
             if (controllers['name']!.text.trim().isEmpty || amount == null || amount <= 0 ||
                 tax == null || tax < 0 || (wh == null || wh < 0) ||
                 (!unregistered && controllers['ntn']!.text.trim().isEmpty) ||
-                (!isSale && (controllers['invoice']!.text.trim().isEmpty || DateTime.tryParse(controllers['date']!.text.trim()) == null))) return;
+                (!isSale && (controllers['invoice']!.text.trim().isEmpty || documentDate == null))) return;
+            if (!isSale && (monthsFromPeriod < 0 || monthsFromPeriod > 6)) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('This purchase invoice or import declaration is outside the current period and six succeeding tax-period claim window under Rule 26(1).'))));
+              return;
+            }
             Navigator.pop(ctx, {
               'party': controllers['name']!.text.trim(), 'identifier': unregistered ? '' : controllers['ntn']!.text.trim(),
               'value': amount.toString(), 'tax': tax.toString(), 'withheld': (wh ?? 0).toString(),
