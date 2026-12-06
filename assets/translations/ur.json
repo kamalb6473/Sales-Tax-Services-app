@@ -715,5 +715,7 @@
   "Administrator workspace": "منتظم کا ڈیش بورڈ",
   "Staff workspace": "عملے کا ڈیش بورڈ",
   "This will update the taxpayer details in this app’s local register. It will not change any official BRA record.": "اس سے اس ایپ کے مقامی رجسٹر میں ٹیکس دہندہ کی تفصیلات تبدیل ہوں گی۔ سرکاری BRA ریکارڈ تبدیل نہیں ہوگا۔",
-  "This will mark the local application as rejected.": "اس سے مقامی درخواست مسترد شدہ نشان زد ہو جائے گی۔"
+  "This will mark the local application as rejected.": "اس سے مقامی درخواست مسترد شدہ نشان زد ہو جائے گی۔",
+  "Enter a valid document date and invoice or goods-declaration number.": "درست دستاویز کی تاریخ اور انوائس یا گڈز ڈیکلریشن نمبر درج کریں۔",
+  "This purchase invoice or import declaration is outside the current period and six succeeding tax-period claim window under Rule 26(1).": "یہ خریداری انوائس یا درآمدی ڈیکلریشن رول 26(1) کے تحت موجودہ مدت اور اس کے بعد کی چھ ٹیکس مدتوں کی کلیم مدت سے باہر ہے۔"
 }
