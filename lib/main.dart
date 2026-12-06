@@ -43,13 +43,13 @@ class SalesTaxApp extends StatelessWidget {
         cardTheme: CardThemeData(
           elevation: 1,
           shadowColor: const Color(0x180B2340),
-          color: const Color(0xFFFFFFFF),
+          color: const Color(0xFFF9FBF8),
           margin: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFFD8E2DD), width: 1)),
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: const Color(0xFFFBFCFB),
+          fillColor: const Color(0xFFF4F8F5),
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFB9C9C1), width: 1)),
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFD0DCD5), width: 1)),
