@@ -14,7 +14,7 @@ class TaxDatabase {
     if (_db != null) return _db!;
     final root = await getDatabasesPath();
     _db = await openDatabase(join(root, 'sales_tax_services.db'),
-      version: 6, onUpgrade: (db, oldVersion, newVersion) async {
+      version: 7, onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 3) { await db.execute("ALTER TABLE taxpayers ADD COLUMN registration_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 4) {
@@ -33,6 +33,17 @@ class TaxDatabase {
         }
         if (oldVersion < 6) {
           await db.execute('ALTER TABLE staff_users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 1');
+        }
+        if (oldVersion < 7) {
+          await db.execute('''CREATE TABLE particular_update_applications(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            taxpayer_id INTEGER NOT NULL,
+            application_number TEXT NOT NULL UNIQUE,
+            requested_particulars TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Pending',
+            created_at TEXT NOT NULL,
+            reviewed_at TEXT)''');
         }
       }, onCreate: (db, version) async {
         await db.execute('''CREATE TABLE staff_users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,must_change_password INTEGER NOT NULL DEFAULT 1)''');
@@ -64,6 +75,15 @@ class TaxDatabase {
           status TEXT NOT NULL,
           created_at TEXT NOT NULL,
           form_data TEXT NOT NULL)''');
+        await db.execute('''CREATE TABLE particular_update_applications(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          taxpayer_id INTEGER NOT NULL,
+          application_number TEXT NOT NULL UNIQUE,
+          requested_particulars TEXT NOT NULL,
+          reason TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'Pending',
+          created_at TEXT NOT NULL,
+          reviewed_at TEXT)''');
         await db.execute('''CREATE TABLE notices(
           id INTEGER PRIMARY KEY AUTOINCREMENT, taxpayer_id INTEGER NOT NULL,
           title TEXT NOT NULL, body TEXT NOT NULL, issued_at TEXT NOT NULL,
@@ -248,6 +268,24 @@ class TaxDatabase {
   Future<List<Map<String, dynamic>>> deregistrationApplications(int taxpayerId) async =>
     (await database).query('deregistration_applications',
       where: 'taxpayer_id = ?', whereArgs: [taxpayerId], orderBy: 'id DESC');
+
+  Future<Map<String, dynamic>?> taxpayerById(int id) async {
+    final rows = await (await database).query('taxpayers', where: 'id = ?', whereArgs: [id], limit: 1);
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<int> submitParticularUpdate({required int taxpayerId, required Map<String, String> requestedParticulars, required String reason}) async {
+    final db = await database;
+    final reference = 'PU-' + DateTime.now().millisecondsSinceEpoch.toString();
+    return db.insert('particular_update_applications', {
+      'taxpayer_id': taxpayerId, 'application_number': reference,
+      'requested_particulars': jsonEncode(requestedParticulars), 'reason': reason.trim(),
+      'status': 'Pending', 'created_at': DateTime.now().toIso8601String(),
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> particularUpdateApplications(int taxpayerId) async =>
+      (await database).query('particular_update_applications', where: 'taxpayer_id = ?', whereArgs: [taxpayerId], orderBy: 'id DESC');
 
   Future<void> updateNotice(int id, String status) async {
     await (await database).update('notices', {'status':status}, where:'id = ?', whereArgs:[id]);
