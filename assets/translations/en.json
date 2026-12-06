@@ -792,5 +792,6 @@
   "You chose No purchases. No purchase-tax deduction has been included.": "You chose No purchases. No purchase-tax deduction has been included.",
   "Tax credit applied": "Tax credit applied",
   "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts only through POS. No input-tax credit or adjustment.": "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts only through POS. No input-tax credit or adjustment.",
-  "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts through that POS. No input-tax adjustment.": "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts through that POS. No input-tax adjustment."
+  "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts through that POS. No input-tax adjustment.": "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts through that POS. No input-tax adjustment.",
+  "I confirm this template matches my registered service and I meet its conditions": "I confirm this template matches my registered service and I meet its conditions"
 }
