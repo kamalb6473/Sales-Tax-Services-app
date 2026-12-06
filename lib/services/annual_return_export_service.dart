@@ -68,10 +68,13 @@ class AnnualReturnExportService {
 
   static List<Map<String, dynamic>> _yearMonths(
     int year,
-    List<Map<String, dynamic>> records,
-  ) {
-    return List.generate(12, (index) {
-      final period = '$year-${(index + 1).toString().padLeft(2, '0')}';
+    List<Map<String, dynamic>> records, {
+    int startMonth = 1,
+    int endMonth = 12,
+  }) {
+    return List.generate(endMonth - startMonth + 1, (index) {
+      final monthNumber = startMonth + index;
+      final period = '$year-${monthNumber.toString().padLeft(2, '0')}';
       final monthRecords = records.where((r) => r['period'] == period).toList();
       final submitted = monthRecords.where((r) => r['status'] == 'Submitted').toList();
       return <String, dynamic>{
@@ -97,10 +100,13 @@ class AnnualReturnExportService {
     required Map<String, dynamic> taxpayer,
     required int year,
     required List<Map<String, dynamic>> records,
+    int startMonth = 1,
+    int endMonth = 12,
   }) async {
+    if (startMonth < 1 || endMonth > 12 || startMonth > endMonth) throw ArgumentError('Invalid month range');
     final workbook = Excel.createExcel();
     final summary = workbook['Annual Summary'];
-    final months = _yearMonths(year, records);
+    final months = _yearMonths(year, records, startMonth: startMonth, endMonth: endMonth);
     summary.appendRow([
       TextCellValue('BRA e-Portal - Annual return archive'),
     ]);
@@ -223,9 +229,12 @@ class AnnualReturnExportService {
     required Map<String, dynamic> taxpayer,
     required int year,
     required List<Map<String, dynamic>> records,
+    int startMonth = 1,
+    int endMonth = 12,
   }) async {
+    if (startMonth < 1 || endMonth > 12 || startMonth > endMonth) throw ArgumentError('Invalid month range');
     final document = pw.Document();
-    final months = _yearMonths(year, records);
+    final months = _yearMonths(year, records, startMonth: startMonth, endMonth: endMonth);
     document.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(28),
@@ -237,7 +246,7 @@ class AnnualReturnExportService {
             style: const pw.TextStyle(fontSize: 8)),
       ),
       build: (context) => [
-        pw.Text('Annual Sales Tax Return Archive - $year',
+        pw.Text('Sales Tax Return Archive - $year-${startMonth.toString().padLeft(2, '0')} to $year-${endMonth.toString().padLeft(2, '0')}',
             style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 8),
         pw.Text('Taxpayer: ${_display(taxpayer['name'])}'),
