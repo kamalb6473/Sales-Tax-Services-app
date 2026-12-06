@@ -142,9 +142,11 @@ class TaxDatabase {
     });
   }
 
-  Future<void> updateNotice(int id, String status) async =>
-    (await database).update('notices', {'status':status}, where:'id = ?', whereArgs:[id]);
+  Future<void> updateNotice(int id, String status) async {
+    await (await database).update('notices', {'status':status}, where:'id = ?', whereArgs:[id]);
+  }
 
-  Future<void> updateProfile(int id, Map<String,Object?> values) async =>
-    (await database).update('taxpayers', values, where:'id = ?', whereArgs:[id]);
+  Future<void> updateProfile(int id, Map<String,Object?> values) async {
+    await (await database).update('taxpayers', values, where:'id = ?', whereArgs:[id]);
+  }
 }
