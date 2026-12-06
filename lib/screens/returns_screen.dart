@@ -350,6 +350,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       _guidedPurchases = registry['guidedPurchases'] as bool?;
       _guidedCarryForward = registry['guidedCarryForward'] as bool?;
       _grossServiceReceipts.text = registry['grossServiceReceipts']?.toString() ?? '0';
+      _oneClickZeroSalesConfirmed = registry['oneClickNoTaxableServicesConfirmed'] == true;
       _templateUnits.text = registry['templateUnits']?.toString() ?? '1';
       _outputTax.text = lines['11']?.toString() ?? '0';
       for (final entry in lines.entries) {
@@ -1161,7 +1162,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       if (_guidedSpecialRate == true) result.add('template');
     }
     result.add('activity');
-    if (_guidedServices == true) {
+    if (_filingMode != 'one_click' && _guidedServices == true) {
       result.add('customers');
       result.add('purchaseQuestion');
       if (_guidedPurchases == true) result.add('purchases');
