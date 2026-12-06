@@ -5,9 +5,10 @@ import '../services/tax_database.dart';
 import '../widgets/bra_brand.dart';
 
 class StaffDashboardScreen extends StatefulWidget {
-  const StaffDashboardScreen({super.key, required this.user, required this.onSignOut});
+  const StaffDashboardScreen({super.key, required this.user, required this.onSignOut, required this.onToggleLanguage});
   final Map<String, dynamic> user;
   final VoidCallback onSignOut;
+  final VoidCallback onToggleLanguage;
   @override
   State<StaffDashboardScreen> createState() => _StaffDashboardScreenState();
 }
@@ -487,9 +488,10 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(labels[section]),
+        title: Text(AppStrings.t(labels[section])),
         leading: Builder(builder: (context) => IconButton(icon: const Icon(Icons.menu), onPressed: () => Scaffold.of(context).openDrawer())),
         actions: [
+          TextButton(onPressed: widget.onToggleLanguage, child: Text(AppStrings.isUrdu ? 'English' : 'اردو', style: const TextStyle(color: Colors.white))),
           IconButton(onPressed: refresh, tooltip: AppStrings.t('Refresh'), icon: const Icon(Icons.refresh)),
           IconButton(onPressed: widget.onSignOut, tooltip: AppStrings.t('Sign out'), icon: const Icon(Icons.logout)),
         ],
@@ -499,14 +501,14 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
           const BraBrand(compact: true, onDark: true),
           SizedBox(height: 12),
           Text(widget.user['name'].toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-          Text(isAdmin ? 'Administrator' : 'Staff account', style: const TextStyle(color: Color(0xFFD1E1D9), fontSize: 12)),
+          Text(AppStrings.t(isAdmin ? 'Administrator' : 'Staff account'), style: const TextStyle(color: Color(0xFFD1E1D9), fontSize: 12)),
         ])),
         Expanded(child: ListView(padding: const EdgeInsets.symmetric(vertical: 8), children: [
           for (final index in visibleSections) ListTile(
             selected: section == index,
             selectedTileColor: const Color(0xFFE3EEE8),
             leading: Icon(sectionIcon(index), color: section == index ? const Color(0xFF087044) : null),
-            title: Text(labels[index], style: TextStyle(fontWeight: section == index ? FontWeight.w800 : FontWeight.w500)),
+            title: Text(AppStrings.t(labels[index]), style: TextStyle(fontWeight: section == index ? FontWeight.w800 : FontWeight.w500)),
             onTap: () { setState(() { section = index; query = ''; }); Navigator.pop(context); },
           ),
         ])),
