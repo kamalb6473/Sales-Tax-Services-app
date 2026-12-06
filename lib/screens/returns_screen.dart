@@ -1266,11 +1266,11 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             final saleRate = isSale
                 ? await TaxDatabase.instance.cpcTaxRate(selectedSaleCpc['code']!) ?? 15.0
                 : 0.0;
-            final saleTax = isSale ? amount * saleRate / 100 : (tax ?? 0.0);
+            final saleTax = isSale ? amount * saleRate / 100 : tax;
             Navigator.pop(ctx, {
               'party': unregistered && isSale ? 'Unregistered customer' : controllers['name']!.text.trim(), 'identifier': unregistered && isSale ? '9999999-1' : (unregistered ? '' : controllers['ntn']!.text.trim()),
               'buyerType': isSale ? (unregistered ? 'End Consumer' : 'Intermediary') : '',
-              'value': amount.toString(), 'tax': saleTax.toStringAsFixed(2), 'withheld': (wh ?? 0).toString(),
+              'value': amount.toString(), 'tax': saleTax.toStringAsFixed(2), 'withheld': wh.toString(),
               'rate': isSale ? saleRate.toString() : '',
               'cpcCode': isSale ? selectedSaleCpc['code']! : '',
               'cpcVersion': isSale ? (selectedSaleCpc['cpcVersion'] ?? 'UN CPC Version 1.1') : '',
