@@ -618,5 +618,13 @@
   "Tax": "Tax",
   "Previous": "Previous",
   "Current": "Current",
-  "Due": "Due"
+  "Due": "Due",
+  "90% input-tax adjustment ceiling": "90% input-tax adjustment ceiling",
+  "The adjusted input tax cannot exceed 90% of this month’s output tax under section 16CC. Any unused eligible input credit is shown separately as carried forward.": "The adjusted input tax cannot exceed 90% of this month’s output tax under section 16CC. Any unused eligible input credit is shown separately as carried forward.",
+  "Input-tax evidence check: claim only tax supported by a valid invoice or import document, used for taxable services, from an eligible active supplier, and meeting the applicable payment and supplier-declaration rules.": "Input-tax evidence check: claim only tax supported by a valid invoice or import document, used for taxable services, from an eligible active supplier, and meeting the applicable payment and supplier-declaration rules.",
+  "For eligible machinery, plant or equipment: enter only the tax instalment due this month. Certain qualifying capital goods are adjusted in 12 equal monthly instalments.": "For eligible machinery, plant or equipment: enter only the tax instalment due this month. Certain qualifying capital goods are adjusted in 12 equal monthly instalments.",
+  "How much of the purchase tax is not claimable? Include personal or non-business costs, exempt or reduced/fixed-rate activity inputs, blocked items and unsupported invoices.": "How much of the purchase tax is not claimable? Include personal or non-business costs, exempt or reduced/fixed-rate activity inputs, blocked items and unsupported invoices.",
+  "Previous month eligible input-tax credit (automatically brought forward from the immediately preceding submitted return). Change only against an official BRA record.": "Previous month eligible input-tax credit (automatically brought forward from the immediately preceding submitted return). Change only against an official BRA record.",
+  "How much BRA sales tax was withheld from payments to you by customers? Enter only tax supported by withholding evidence.": "How much BRA sales tax was withheld from payments to you by customers? Enter only tax supported by withholding evidence.",
+  "How much of your available eligible input-tax credit do you want to adjust against this month’s output tax? The app will apply the legal 90% limit and carry forward unused eligible credit.": "How much of your available eligible input-tax credit do you want to adjust against this month’s output tax? The app will apply the legal 90% limit and carry forward unused eligible credit."
 }
