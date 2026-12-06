@@ -238,6 +238,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   bool? _guidedSpecialRate;
   bool? _guidedServices;
   bool? _guidedPurchases;
+  bool? _guidedCarryForward;
 
   // A template is opt-in and never changes the ordinary guided/manual return path.
   BraTaxTemplate? get _selectedTaxTemplate => (_filingMode == 'one_click' || (_filingMode == 'easy' && _guidedSpecialRate == true))
@@ -325,6 +326,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       _guidedSpecialRate = registry['guidedSpecialRate'] as bool?;
       _guidedServices = registry['guidedServices'] as bool?;
       _guidedPurchases = registry['guidedPurchases'] as bool?;
+      _guidedCarryForward = registry['guidedCarryForward'] as bool?;
       _grossServiceReceipts.text = registry['grossServiceReceipts']?.toString() ?? '0';
       _templateUnits.text = registry['templateUnits']?.toString() ?? '1';
       _outputTax.text = lines['11']?.toString() ?? '0';
@@ -435,9 +437,11 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         ? (_v(18) < availableRefundBalance ? _v(18) : availableRefundBalance)
         : 0.0;
 
-    v[19] = v[13]! < 0 && (v[13]! + v[18]!) < 0
-        ? -(v[13]! + v[18]!)
-        : 0.0;
+    // Carry forward both unused eligible input credit (including amounts
+    // limited by the 90% cap) and any net credit balance after withholding.
+    final unusedEligibleInput = (availableInput - v[12]!).clamp(0, double.infinity).toDouble();
+    final netCreditBalance = (-(v[13]! + v[18]!)).clamp(0, double.infinity).toDouble();
+    v[19] = unusedEligibleInput + netCreditBalance;
     final isJune = _period.text.trim().endsWith('-06');
     v[20] = isJune && v[19]! > 0 ? v[19]! : 0.0;
     v[21] = isJune ? 0.0 : v[19]!;
@@ -746,6 +750,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'guidedSpecialRate':_guidedSpecialRate,
         'guidedServices':_guidedServices,
         'guidedPurchases':_guidedPurchases,
+        'guidedCarryForward':_guidedCarryForward,
         'taxLegalBasis':_selectedTaxTemplate?.legalBasis,
         'taxTemplateConditions':_selectedTaxTemplate?.conditions,
         'placeOfBusiness':_place.text.trim(),
@@ -1106,6 +1111,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         if (_guidedPurchases == true) result.add('purchases');
       }
     }
+    if (_selectedTaxTemplate == null) result.add('creditQuestion');
     result.add('review');
     return result;
   }
@@ -1300,6 +1306,22 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows['C']!.remove(r)))),
           OutlinedButton.icon(onPressed: () => _addSimpleEntry('customer'), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add customer'))),
         ]);
+      case 'creditQuestion':
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _yesNo('Does your official BRA account show approved unused tax credit from an earlier month?', _guidedCarryForward, (v) => setState(() {
+            _guidedCarryForward = v;
+            if (!v) _amounts[6]!.text = '0';
+          })),
+          if (_guidedCarryForward == true) ...[
+            const SizedBox(height: 14),
+            TextFormField(controller: _amounts[6], keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: AppStrings.t('Approved previous credit (PKR)')),
+              validator: (value) {
+                final amount = double.tryParse(value ?? '');
+                return amount == null || amount <= 0 ? AppStrings.t('Enter a valid positive amount') : null;
+              }),
+          ],
+        ]);
       case 'purchaseQuestion':
         return _yesNo('Did you buy goods or services to provide your own services?', _guidedPurchases, (v) => setState(() {
           _guidedPurchases = v;
@@ -1338,7 +1360,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     final index = (_step - 1).clamp(0, stages.length - 1).toInt();
     final stage = stages[index];
     const names = {'welcome':'Welcome', 'profile':'Your profile', 'specialRateQuestion':'Your tax rate', 'template':'Registered service',
-      'activity':'Services this month', 'customers':'Your customers', 'purchaseQuestion':'Purchases',
+      'activity':'Services this month', 'customers':'Your customers', 'purchaseQuestion':'Purchases', 'creditQuestion':'Previous credit',
       'purchases':'Purchase details', 'review':'Review your return'};
     final last = stage == 'review';
     return Scaffold(appBar: AppBar(title: Text(AppStrings.t('Easy return assistant')),
@@ -1359,6 +1381,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             if (stage == 'activity' && _guidedServices == null) return;
             if (stage == 'customers' && _annexureRows['C']!.isEmpty) return;
             if (stage == 'purchaseQuestion' && _guidedPurchases == null) return;
+            if (stage == 'creditQuestion' && (_guidedCarryForward == null || (_guidedCarryForward == true && ((double.tryParse(_amounts[6]!.text.trim()) ?? 0) <= 0)))) return;
             if (stage == 'purchases' && _annexureRows['A']!.isEmpty) return;
             if (last) { await _save('Submitted'); return; }
             setState(() => _step++);
