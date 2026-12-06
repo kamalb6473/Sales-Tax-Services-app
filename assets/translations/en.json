@@ -809,5 +809,6 @@
   "What was the total value of goods you imported this month?": "What was the total value of goods you imported this month?",
   "Enter a valid non-negative quantity.": "Enter a valid non-negative quantity.",
   "Unregistered": "Unregistered",
-  "Enter a valid positive amount": "Enter a valid positive amount"
+  "Enter a valid positive amount": "Enter a valid positive amount",
+  "Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment.": "Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment."
 }
