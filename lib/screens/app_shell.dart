@@ -186,6 +186,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     'Construction Services','Labour and Manpower Supply','Survey / Mining of Minerals','IT / Software',
   ];
   String? selectedService;
+  final Set<String> selectedOtherServices = {};
 
   @override
   void dispose() { for (final value in c.values) { value.dispose(); } super.dispose(); }
@@ -293,6 +294,17 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
             validator:(v)=>v==null?'Select principal service':null,
           ),
           field('serviceCode','Service code'),
+          const Align(alignment:Alignment.centerLeft, child:Text('Other service categories (select all that apply)', style:TextStyle(fontWeight:FontWeight.w600))),
+          for (final service in services.where((s)=>s != selectedService))
+            CheckboxListTile(
+              dense:true, contentPadding:EdgeInsets.zero,
+              value:selectedOtherServices.contains(service),
+              title:Text(service,style:const TextStyle(fontSize:13)),
+              onChanged:(checked)=>setState(() {
+                if (checked == true) { selectedOtherServices.add(service); }
+                else { selectedOtherServices.remove(service); }
+              }),
+            ),
         ]),
       ])),
     Step(title: const Text('Agent and contact'), isActive: step >= 3, state: step > 3 ? StepState.complete : StepState.indexed,
@@ -377,7 +389,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
       'registeredName':value('name'),'tradeName':value('tradeName'),'fbrNtn':value('fbrNtn'),
       'address':{'officeNo':value('officeNo'),'street':value('street'),'block':value('block'),
         'province':value('province'),'district':value('district'),'city':value('city'),'area':value('area')},
-      'principalService':selectedService,'serviceCode':value('serviceCode'),
+      'principalService':selectedService,'otherServices':selectedOtherServices.toList(),'serviceCode':value('serviceCode'),
       'representative':representative,'agent':{for (final key in ['capacity','agentCnicNtn','agentName','agentAddress','agentPhone','agentMobile','agentFax','agentEmail']) key:value(key)},
       'contact':{'phone':value('phone'),'email':value('email')},
       'directorsPartnersShareholders':owners,'otherActivities':branches,'branches':banks,
