@@ -1313,7 +1313,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             });
           }, child: Text(AppStrings.t('Add')))),
         ]))),
-      )));
+      ))));
     if (result != null) setState(() {
       _annexureRows[isSale ? 'C' : 'A']!.add(result);
       if (isSale) {
