@@ -457,11 +457,11 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         ? (_v(18) < availableRefundBalance ? _v(18) : availableRefundBalance)
         : 0.0;
 
-    // Carry forward both unused eligible input credit (including amounts
-    // limited by the 90% cap) and any net credit balance after withholding.
-    final unusedEligibleInput = (availableInput - v[12]!).clamp(0, double.infinity).toDouble();
-    final netCreditBalance = (-(v[13]! + v[18]!)).clamp(0, double.infinity).toDouble();
-    v[19] = unusedEligibleInput + netCreditBalance;
+    // BSTS-03 line 19: carry forward only a negative available balance,
+    // after any eligible capital/fixed-asset refund claim.
+    v[19] = v[13]! < 0 && (v[13]! + v[18]!) < 0
+        ? -(v[13]! + v[18]!)
+        : 0.0;
     final isJune = _period.text.trim().endsWith('-06');
     v[20] = isJune && v[19]! > 0 ? v[19]! : 0.0;
     v[21] = isJune ? 0.0 : v[19]!;
