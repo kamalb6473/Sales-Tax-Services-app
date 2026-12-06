@@ -185,7 +185,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
                   child: ListTile(
                     leading: const Icon(Icons.check_circle, color: Colors.green),
                     title: Text('Rs. ${(payment['amount'] as num).toStringAsFixed(2)}'),
-                    subtitle: Text('${payment['method']} • ${payment['reference']}'),
+                    subtitle: Text('${AppStrings.t(payment['method'].toString())} • ${payment['reference']}'),
                     trailing: Text(
                       (payment['paid_at'] as String).split('T').first,
                       style: const TextStyle(fontSize: 11),
