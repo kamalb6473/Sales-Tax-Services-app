@@ -354,7 +354,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     ask('service','What service do you mainly provide?','Choose the closest match. Only CPC service chapters are shown. You can add other services later.',
       Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Text(AppStrings.t('Choose the service that best describes the work you do. You can search the service chapters below; goods chapters are not shown here.')),
-        const SizedBox(height:10),CpcServicePicker(onChanged:(v)=>setState(()=>serviceSelection=v)),
+        const SizedBox(height:10),CpcServicePicker(initialValue:serviceSelection,onChanged:(v)=>setState(()=>serviceSelection=v)),
       ]),valid:()=>serviceSelection['code']!=null);
     ask('representative','Will you complete this application yourself?','Choose an authorised representative only if someone else is submitting it for you.',
       choice('Representative type',representative,['Self','Authorised Person U/s 73'],(v)=>setState(()=>representative=v!)));
@@ -496,7 +496,6 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     });
   }
 
-  @override
   @override
   Widget build(BuildContext context) {
     final pages=questions;
