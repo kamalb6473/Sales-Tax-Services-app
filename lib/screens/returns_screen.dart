@@ -187,12 +187,16 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   String _returnType = 'Normal';
   bool _busy = false;
   bool _easyMode = true;
+  bool _useTaxTemplate = false;
   bool _eligibilityConfirmed = false;
   String? _selectedTaxTemplateId;
   late final TextEditingController _grossServiceReceipts;
   late final TextEditingController _templateUnits;
 
-  BraTaxTemplate? get _selectedTaxTemplate => braTaxTemplateById(_selectedTaxTemplateId);
+  // A template is opt-in and never changes the ordinary guided/manual return path.
+  BraTaxTemplate? get _selectedTaxTemplate => _easyMode && _useTaxTemplate
+      ? braTaxTemplateById(_selectedTaxTemplateId)
+      : null;
 
   double get _templateTax => _selectedTaxTemplate?.calculate(
     grossReceipts: double.tryParse(_grossServiceReceipts.text.trim()) ?? 0,
@@ -427,8 +431,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Easy mode • tax templates'),
-                  subtitle: const Text('Choose your service type and let the app calculate a schedule-based tax amount.'),
+                  title: const Text('Easy mode • guided return'),
+                  subtitle: const Text('Continue with the ordinary return questions and answers. Tax templates are optional shortcuts.'),
                   value: _easyMode,
                   onChanged: (value) => setState(() {
                     _easyMode = value;
@@ -436,6 +440,17 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
                   }),
                 ),
                 if (_easyMode) ...[
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Use a predefined BRA tax template (optional)'),
+                    subtitle: const Text('Leave this off to complete the ordinary Easy Mode return without a preset.'),
+                    value: _useTaxTemplate,
+                    onChanged: (value) => setState(() {
+                      _useTaxTemplate = value;
+                      _eligibilityConfirmed = false;
+                    }),
+                  ),
+                  if (_useTaxTemplate) ...[
                   DropdownButtonFormField<String>(
                     value: _selectedTaxTemplateId ?? '',
                     isExpanded: true,
@@ -500,6 +515,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
                       ),
                     ),
                     const Text('This is a suggested calculation. Verify your tariff classification, eligibility and current BRA notifications before filing.', style: TextStyle(fontSize: 12)),
+                  ],
                   ],
                 ],
               ]),
