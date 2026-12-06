@@ -32,7 +32,8 @@ void main() {
         'registration_data': '{"registeredName":"Demo Taxpayer","taxpayerType":"Individual","residency":"Resident","address":{"city":"Karachi","province":"Sindh"},"principalService":"Consultancy","serviceCode":"9983"}',
       }),
     ));
-    await tester.tap(find.text('Easy Filing'));
+    await tester.tap(find.byType(RadioListTile<String>).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start filing'));
     await tester.pumpAndSettle();
     expect(find.text('Registered person'), findsOneWidget);
