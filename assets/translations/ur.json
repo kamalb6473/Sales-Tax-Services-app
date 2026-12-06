@@ -618,5 +618,13 @@
   "Tax": "ٹیکس",
   "Previous": "پچھلا",
   "Current": "موجودہ",
-  "Due": "آخری تاریخ"
+  "Due": "آخری تاریخ",
+  "90% input-tax adjustment ceiling": "ان پٹ ٹیکس کی ایڈجسٹمنٹ کی 90 فیصد حد",
+  "The adjusted input tax cannot exceed 90% of this month’s output tax under section 16CC. Any unused eligible input credit is shown separately as carried forward.": "سیکشن 16CC کے تحت اس ماہ ایڈجسٹ کیا جانے والا ان پٹ ٹیکس، اسی ماہ کے آؤٹ پٹ ٹیکس کے 90 فیصد سے زیادہ نہیں ہو سکتا۔ باقی قابلِ قبول ان پٹ ٹیکس کریڈٹ الگ سے اگلے ماہ منتقل شدہ دکھایا جائے گا۔",
+  "Input-tax evidence check: claim only tax supported by a valid invoice or import document, used for taxable services, from an eligible active supplier, and meeting the applicable payment and supplier-declaration rules.": "ان پٹ ٹیکس کے ثبوت کی جانچ: صرف وہ ٹیکس کلیم کریں جس کے لیے درست انوائس یا درآمدی دستاویز موجود ہو، جو قابلِ ٹیکس خدمات کے لیے استعمال ہوا ہو، اہل فعال سپلائر سے متعلق ہو، اور ادائیگی و سپلائر کے ریٹرن میں ظاہر کرنے کی متعلقہ شرائط پوری کرتا ہو۔",
+  "For eligible machinery, plant or equipment: enter only the tax instalment due this month. Certain qualifying capital goods are adjusted in 12 equal monthly instalments.": "اہل مشینری، پلانٹ یا آلات کے لیے صرف اس ماہ واجب الادا ٹیکس کی قسط درج کریں۔ بعض اہل سرمایہ جاتی اشیا کا ان پٹ ٹیکس 12 برابر ماہانہ اقساط میں ایڈجسٹ کیا جاتا ہے۔",
+  "How much of the purchase tax is not claimable? Include personal or non-business costs, exempt or reduced/fixed-rate activity inputs, blocked items and unsupported invoices.": "خریداری کے ٹیکس میں سے کتنی رقم کلیم نہیں کی جا سکتی؟ ذاتی یا غیر کاروباری اخراجات، مستثنیٰ یا کم/مقررہ شرح والی سرگرمیوں کے ان پٹس، قانوناً ممنوع اشیا اور غیر معاون انوائسز شامل کریں۔",
+  "Previous month eligible input-tax credit (automatically brought forward from the immediately preceding submitted return). Change only against an official BRA record.": "گزشتہ ماہ کا اہل ان پٹ ٹیکس کریڈٹ (فوراً پچھلے جمع شدہ ریٹرن سے خودکار طور پر منتقل کیا گیا)۔ اسے صرف BRA کے سرکاری ریکارڈ کے مطابق تبدیل کریں۔",
+  "How much BRA sales tax was withheld from payments to you by customers? Enter only tax supported by withholding evidence.": "آپ کے صارفین نے ادائیگیوں میں سے BRA سیلز ٹیکس کی کتنی رقم ودہولڈ کی؟ صرف وہ رقم درج کریں جس کا ودہولڈنگ ثبوت موجود ہو۔",
+  "How much of your available eligible input-tax credit do you want to adjust against this month’s output tax? The app will apply the legal 90% limit and carry forward unused eligible credit.": "آپ اس ماہ کے آؤٹ پٹ ٹیکس کے مقابلے میں دستیاب اہل ان پٹ ٹیکس کریڈٹ میں سے کتنی رقم ایڈجسٹ کرنا چاہتے ہیں؟ ایپ قانونی 90 فیصد حد لاگو کرے گی اور غیر استعمال شدہ اہل کریڈٹ اگلے ماہ منتقل کرے گی۔"
 }
