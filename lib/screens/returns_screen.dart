@@ -656,6 +656,12 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (t.requiresConfirmation) CheckboxListTile(contentPadding: EdgeInsets.zero, value: _eligibilityConfirmed, onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false), title: const Text('I confirm that this service meets the stated legal conditions')),
           Card(child: ListTile(title: const Text('Calculated output tax • BSTS-03 line 11'), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
         ],
+        const Divider(height: 28),
+        const Text('Additional input tax figures', style: TextStyle(fontWeight: FontWeight.w700)),
+        const Text('The selected template calculates the service tax only. Enter any separately claimable input-tax figures that apply.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+        for (final n in [1,2,3,4,6,7]) _amountField(n),
+        _computedLine(5, _calculate()),
+        _computedLine(8, _calculate()),
       ]);
     }
     final easy = _filingMode == 'easy';
@@ -684,8 +690,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       const SizedBox(height: 12),
       if (_filingMode == 'one_click') ...[
         _computedLine(9, _calculate()),
-        _questionAmountField(10, 'Value of exported services, if any?'),
+        _amountField(10),
         _computedLine(11, _calculate()),
+        _amountField(12),
+        _amountField(14),
+        _amountField(15),
+        _amountField(16),
+        _amountField(18),
       ] else ...[
         if (easy) _questionAmountField(9, 'What is the value of services you provided in Balochistan?') else _amountField(9),
         if (easy) _questionAmountField(10, 'What is the value of services exported, if any?') else _amountField(10),
