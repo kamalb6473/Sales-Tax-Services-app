@@ -31,6 +31,16 @@ Official source template: https://www.ebra.com.pk/storage/uploads/downloads/1715
 
 The offline PDF export includes the BSTS-03 heading, registry, numbered computation and annexure pages. Annexure capture is currently a prototype common transaction-detail layout, not a field-for-field replica of every BRA annexure column. The tax rates and legal admissibility rules are not inferred or hardcoded; the taxpayer enters amounts and the app computes only the printed arithmetic relationships. The official form's legal rules, line descriptions and annexure-specific requirements must be checked before production use.
 
+## UN Central Product Classification (CPC)
+
+The old HS-code/business-category input has been replaced by an easy-mode service selector in BSTS-01 registration and BSTS-03 return preparation. Taxpayers choose a broad service category, then a subcategory, and then the closest CPC code/description. The selected CPC version, category, subcategory, code and description are saved with the registration or return. Annexure entries now accept CPC codes; the service picker can suggest a service code, while a code can also be entered manually for goods transactions.
+
+**Version note:** the UN Statistics Division catalogue does not list a CPC Version 1.2. It publishes CPC Version 1.1 as the earlier 2004 release, followed by CPC Version 2 and later versions. This app labels the catalogue as **UN CPC Version 1.1** and currently bundles a practical service-sector index of relevant subclasses, not the complete CPC master dataset covering all goods and services. Do not treat a suggested code as a legal BRA tax determination; confirm the applicable classification against the official CPC publication and BRA guidance.
+
+Official UNSD structure download: https://unstats.un.org/unsd/classifications/Econ/Download/In%20Text/CPC_V1_1_english_structure.txt
+
+Official CPC chronology and downloads: https://unstats.un.org/unsd/classifications/Econ/cpc
+
 ## Demo account
 - Email: `demo@taxpayer.pk`
 - Password: `Demo@123`
