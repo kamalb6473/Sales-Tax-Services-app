@@ -121,7 +121,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
           runSpacing: 10,
           children: [
             Text('BSTS-04 local draft • ${challan['number']}', style: Theme.of(context).textTheme.titleLarge),
-            Text('This is not a BRA-issued PSID and cannot be used to pay at a bank or payment gateway.', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+            Text(AppStrings.t('This is not a BRA-issued PSID and cannot be used to pay at a bank or payment gateway.'), style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
             detailRow('Amount', 'Rs. ${(challan['amount'] as num).toStringAsFixed(2)}'),
             detailRow('Status', challan['status']),
             detailRow('Due date', (challan['due_date'] as String).split('T').first),
@@ -179,7 +179,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
                 if (payments.isNotEmpty)
                   Padding(
                     padding: EdgeInsets.fromLTRB(8, 20, 8, 8),
-                    child: Text('Payment history', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    child: Text(AppStrings.t('Payment history'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   ),
                 ...payments.map((payment) => Card(
                   child: ListTile(
