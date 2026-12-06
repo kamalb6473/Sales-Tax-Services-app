@@ -46,7 +46,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
     final submitted = returns.where((item) => item['status'] == 'Submitted').toList();
     if (submitted.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.t('Submit a return before generating a challan.'))),
+        SnackBar(content: Text(AppStrings.t('Submit a return before generating a challan.'))),
       );
       return;
     }
@@ -63,7 +63,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
     final amount = (selected['payable'] as num).toDouble();
     if (amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.t('No payment is due for this return.'))),
+        SnackBar(content: Text(AppStrings.t('No payment is due for this return.'))),
       );
       return;
     }
@@ -86,7 +86,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
     final method = await showDialog<String>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Simulate payment'),
+        title: Text(AppStrings.t('Simulate payment')),
         children: [
           for (final option in ['Bank transfer (demo)', 'Mobile wallet (demo)', 'Cash counter (demo)'])
             SimpleDialogOption(
@@ -101,7 +101,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
     await load();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.t('Local demo payment recorded. This is not a BRA payment or CPR.'))),
+        SnackBar(content: Text(AppStrings.t('Local demo payment recorded. This is not a BRA payment or CPR.'))),
       );
     }
   }
@@ -121,19 +121,19 @@ class _ChallansScreenState extends State<ChallansScreen> {
           runSpacing: 10,
           children: [
             Text('BSTS-04 local draft • ${challan['number']}', style: Theme.of(context).textTheme.titleLarge),
-            const Text('This is not a BRA-issued PSID and cannot be used to pay at a bank or payment gateway.', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+            Text('This is not a BRA-issued PSID and cannot be used to pay at a bank or payment gateway.', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
             detailRow('Amount', 'Rs. ${(challan['amount'] as num).toStringAsFixed(2)}'),
             detailRow('Status', challan['status']),
             detailRow('Due date', (challan['due_date'] as String).split('T').first),
             FilledButton.icon(
               onPressed: () => TaxDocuments.shareChallan(challan, widget.user),
               icon: const Icon(Icons.picture_as_pdf),
-              label: const Text('Export PDF'),
+              label: Text(AppStrings.t('Export PDF')),
             ),
             if (challan['status'] == 'Unpaid')
               FilledButton(
                 onPressed: () => pay(challan),
-                child: const Text('Simulate payment'),
+                child: Text(AppStrings.t('Simulate payment')),
               ),
           ],
         ),
@@ -148,12 +148,12 @@ class _ChallansScreenState extends State<ChallansScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: generate,
         icon: const Icon(Icons.add),
-        label: const Text('Generate local draft'),
+        label: Text(AppStrings.t('Generate local draft')),
       ),
       body: loading
-        ? const Center(child: CircularProgressIndicator())
+        ? Center(child: CircularProgressIndicator())
         : (challans.isEmpty && payments.isEmpty)
-          ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text(AppStrings.t('No challans or payments yet. Generate a local BSTS-04 draft for preview only. A valid PSID must be obtained from the official eBRA portal.'))))
+          ? Center(child: Padding(padding: EdgeInsets.all(24), child: Text(AppStrings.t('No challans or payments yet. Generate a local BSTS-04 draft for preview only. A valid PSID must be obtained from the official eBRA portal.'))))
           : ListView(
               padding: const EdgeInsets.all(12),
               children: [
@@ -169,15 +169,15 @@ class _ChallansScreenState extends State<ChallansScreen> {
                       },
                       itemBuilder: (_) => [
                         if (challan['status'] == 'Unpaid')
-                          const PopupMenuItem(value: 'pay', child: Text(AppStrings.t('Simulate payment'))),
-                        const PopupMenuItem(value: 'pdf', child: Text(AppStrings.t('Export challan PDF'))),
+                          PopupMenuItem(value: 'pay', child: Text(AppStrings.t('Simulate payment'))),
+                        PopupMenuItem(value: 'pdf', child: Text(AppStrings.t('Export challan PDF'))),
                       ],
                     ),
                     onTap: () => showChallan(challan),
                   ),
                 )),
                 if (payments.isNotEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(8, 20, 8, 8),
                     child: Text('Payment history', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   ),
