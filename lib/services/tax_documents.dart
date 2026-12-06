@@ -76,13 +76,13 @@ class TaxDocuments {
       ),
       build: (_) => [
         pw.SizedBox(height: 12),
-        pw.Center(child: pw.Text('SALES TAX ON SERVICES RETURN',
+        pw.Center(child: pw.Text(AppStrings.t('SALES TAX ON SERVICES RETURN'),
           style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold))),
-        pw.Center(child: pw.Text('BSTS-03 • Balochistan Sales Tax on Services Rules, 2018')),
+        pw.Center(child: pw.Text(AppStrings.t('BSTS-03 • Balochistan Sales Tax on Services Rules, 2018'))),
         pw.SizedBox(height: 5),
         _notice('OFFLINE DEMONSTRATION COPY — NOT AN OFFICIAL BRA RETURN'),
         pw.SizedBox(height: 10),
-        pw.Text('Registry', style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+        pw.Text(AppStrings.t('Registry'), style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
         _line('BNTN / NTN / FTN', registry['registration'] ?? taxpayer['ntn']),
         _line('Registered person', registry['name'] ?? taxpayer['name']),
         _line('Tax period', item['period']),
@@ -111,7 +111,7 @@ class TaxDocuments {
         _line('Date of birth', registry['dateOfBirth']),
         _line('Registration / incorporation no.', registry['incorporation']),
         pw.SizedBox(height: 12),
-        pw.Text('Sales Tax Credit, Debit and Payable / Refundable',
+        pw.Text(AppStrings.t('Sales Tax Credit, Debit and Payable / Refundable'),
           style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
         pw.TableHelper.fromTextArray(
           headers: const ['Sr.', 'Description', 'Amount (PKR)'],
@@ -127,7 +127,7 @@ class TaxDocuments {
         ),
         _line('30 • Refund bank account', data['refundBankAccount']),
         pw.SizedBox(height: 10),
-        pw.Text('Declaration', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+        pw.Text(AppStrings.t('Declaration'), style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
         pw.Text('I, ${data['declaration']?['authorizedPerson'] ?? ''}, CNIC ${data['declaration']?['cnic'] ?? ''}, declare that the information is correct and complete to the best of my knowledge and belief. This declaration is recorded locally and is not an electronic signature accepted by BRA.'),
         _line('Declaration date', data['declaration']?['date']),
       ],
@@ -149,7 +149,7 @@ class TaxDocuments {
           _line('Tax period', item['period']),
           pw.SizedBox(height: 8),
           if (rows.isEmpty)
-            pw.Text('No entries recorded in this annexure.')
+            pw.Text(AppStrings.t('No entries recorded in this annexure.'))
           else
             pw.TableHelper.fromTextArray(
               headers: const ['Party / importer', 'NTN / CNIC', 'District', 'Document type', 'Document / GD no.', 'Date', 'CPC code', 'Rate %', 'Value PKR', 'Tax PKR', 'Withheld PKR', 'Notes'],
@@ -181,10 +181,10 @@ class TaxDocuments {
       children: [
         pw.Center(child: pw.Image(braLogo, width: 300, height: 78, fit: pw.BoxFit.contain)),
         pw.SizedBox(height: 12),
-        pw.Center(child: pw.Text('GOVERNMENT OF BALOCHISTAN', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold))),
-        pw.Center(child: pw.Text('BALOCHISTAN REVENUE AUTHORITY', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold))),
-        pw.Center(child: pw.Text('SALES TAX PAYMENT CHALLAN • BSTS-04', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold))),
-        pw.Center(child: pw.Text('Section 18 • Rule 17 / Form 165')),
+        pw.Center(child: pw.Text(AppStrings.t('GOVERNMENT OF BALOCHISTAN'), style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold))),
+        pw.Center(child: pw.Text(AppStrings.t('BALOCHISTAN REVENUE AUTHORITY'), style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold))),
+        pw.Center(child: pw.Text(AppStrings.t('SALES TAX PAYMENT CHALLAN • BSTS-04'), style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold))),
+        pw.Center(child: pw.Text(AppStrings.t('Section 18 • Rule 17 / Form 165'))),
         pw.SizedBox(height: 8),
         _notice('LOCAL DRAFT ONLY — NOT AN OFFICIAL BRA CHALLAN OR VALID BANK PAYMENT SLIP'),
         pw.Divider(),
@@ -197,7 +197,7 @@ class TaxDocuments {
         _line('Principal service / category / code', 'Not supplied by local registry'),
         _line('Address', taxpayer['address']),
         pw.SizedBox(height: 8),
-        pw.Text('Head of Account: B02387 — Balochistan Sales Tax on Services', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+        pw.Text(AppStrings.t('Head of Account: B02387 — Balochistan Sales Tax on Services'), style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 8),
         pw.TableHelper.fromTextArray(
           headers: const ['Sr.', 'Description', 'Amount (PKR)'],
@@ -221,13 +221,13 @@ class TaxDocuments {
           width: double.infinity, padding: const pw.EdgeInsets.all(12),
           decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfColors.grey)),
           child: pw.Column(children: [
-            pw.Text('PSID / BARCODE: NOT ISSUED', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+            pw.Text(AppStrings.t('PSID / BARCODE: NOT ISSUED'), style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 4),
-            pw.Text('A valid PSID can only be issued by BRA’s authorised e-payment system after return verification. This local reference cannot be used at a bank, ATM, mobile wallet or payment gateway.', textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 9)),
+            pw.Text(AppStrings.t('A valid PSID can only be issued by BRA’s authorised e-payment system after return verification. This local reference cannot be used at a bank, ATM, mobile wallet or payment gateway.'), textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 9)),
           ]),
         ),
         pw.Spacer(),
-        pw.Text('Payment channels, CPR and payment confirmation are not connected to this application. Obtain the official BSTS-04/PSID from eBRA before making payment.', style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+        pw.Text(AppStrings.t('Payment channels, CPR and payment confirmation are not connected to this application. Obtain the official BSTS-04/PSID from eBRA before making payment.'), style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
       ],
     )));
     await _exportPdf(await doc.save(), 'tax-challan-${item['id']}.pdf');
@@ -236,14 +236,14 @@ class TaxDocuments {
   static pw.Widget _notice(String text) => pw.Container(
     padding: const pw.EdgeInsets.all(7),
     color: PdfColors.amber100,
-    child: pw.Text(text, style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
+    child: pw.Text(AppStrings.t(text), style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
   );
 
   static pw.Widget _line(String label, Object? value, {bool bold = false}) =>
     pw.Padding(padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
-        pw.Expanded(child: pw.Text(label, style: pw.TextStyle(fontSize: 8, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal))),
+        pw.Expanded(child: pw.Text(AppStrings.t(label), style: pw.TextStyle(fontSize: 8, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal))),
         pw.Expanded(child: pw.Text(value?.toString() ?? '', textAlign: pw.TextAlign.right, style: pw.TextStyle(fontSize: 8, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal))),
       ],
     ));
