@@ -432,10 +432,14 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
           final matching = yearRecords.where((r) => r['period'] == period).toList();
           return {'period': period, 'records': matching, 'status': _annualMonthStatus(matching)};
         });
+        final viewport = MediaQuery.sizeOf(dialogContext);
         return AlertDialog(
           title: Text(taxpayer['business_name']?.toString().isNotEmpty == true
               ? taxpayer['business_name'].toString() : taxpayer['name'].toString()),
-          content: SizedBox(width: 720, height: 620, child: Column(
+          content: SizedBox(
+            width: (viewport.width - 64).clamp(240.0, 720.0).toDouble(),
+            height: (viewport.height - 240).clamp(200.0, 560.0).toDouble(),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('NTN: ${taxpayer['ntn']} • ${taxpayer['email']}'),
