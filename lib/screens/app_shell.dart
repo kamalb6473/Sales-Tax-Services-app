@@ -184,6 +184,31 @@ class _ReturnsScreenState extends State<ReturnsScreen>{
    await load();if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(action=='Draft'?'Return saved as a local draft.':'Return saved locally as submitted.')));
   }
   
+
+  @override
+  Widget build(BuildContext context)=>Scaffold(
+    backgroundColor:Colors.transparent,
+    floatingActionButton:FloatingActionButton.extended(
+      onPressed:create,icon:const Icon(Icons.add),label:const Text('New return')),
+    body:loading
+      ? const Center(child:CircularProgressIndicator())
+      : items.isEmpty
+        ? const Center(child:Text('No returns yet. Tap New return to begin.'))
+        : ListView(padding:const EdgeInsets.all(12),children:items.map((r)=>Card(child:ListTile(
+          leading:const Icon(Icons.receipt_long),
+          title:Text('Tax period ${r['period']}'),
+          subtitle:Text('Payable: Rs. ${(r['payable'] as num).toStringAsFixed(2)} • ${r['status']}'),
+          trailing:PopupMenuButton<String>(
+            onSelected:(action){if(action=='pdf')TaxDocuments.shareReturn(r,widget.user);else _showReturnDetails(r);},
+            itemBuilder:(_)=>const [
+              PopupMenuItem(value:'details',child:Text('View details')),
+              PopupMenuItem(value:'pdf',child:Text('Export PDF')),
+            ]),
+          onTap:()=>_showReturnDetails(r),
+        ))).toList()),
+  );
+}
+
 class NoticesScreen extends StatefulWidget{const NoticesScreen({super.key,required this.user});final Map<String,dynamic> user;@override State<NoticesScreen> createState()=>_NoticesScreenState();}
 class _NoticesScreenState extends State<NoticesScreen>{
  List<Map<String,dynamic>> items=[];bool loading=true;
