@@ -48,7 +48,7 @@ class _AppShellState extends State<AppShell> {
     );
     if (currentUser['account_type'] == 'staff') return Directionality(
       textDirection: urdu ? TextDirection.rtl : TextDirection.ltr,
-      child: StaffDashboardScreen(user: currentUser, onSignOut: signOut),
+      child: StaffDashboardScreen(user: currentUser, onSignOut: signOut, onToggleLanguage: toggleLanguage),
     );
 
     final pages = <Widget>[
