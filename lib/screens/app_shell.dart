@@ -126,7 +126,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (mounted) widget.onSignedIn(result);
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))));
+        SnackBar(content: Text(AppStrings.t(error.toString().replaceFirst('Exception: ', '')))));
     } finally { if (mounted) setState(() => busy = false); }
   }
 
@@ -562,7 +562,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(AppStrings.t('Taxpayer status'), style: TextStyle(color: Colors.grey)),
-                        Text(widget.user['status'], style: TextStyle(
+                        Text(AppStrings.t(widget.user['status'].toString()), style: TextStyle(
                           fontSize: 20, fontWeight: FontWeight.bold,
                           color: active ? Colors.green : Colors.red,
                         )),
