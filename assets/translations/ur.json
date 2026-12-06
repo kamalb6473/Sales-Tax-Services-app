@@ -682,5 +682,10 @@
   "Bank transfer (demo)": "بینک ٹرانسفر (نمونہ)",
   "Mobile wallet (demo)": "موبائل والیٹ (نمونہ)",
   "Cash counter (demo)": "کیش کاؤنٹر (نمونہ)",
-  "Demo taxpayer: demo@taxpayer.pk  •  Demo@123": "نمونہ ٹیکس دہندہ: demo@taxpayer.pk  •  Demo@123"
+  "Demo taxpayer: demo@taxpayer.pk  •  Demo@123": "نمونہ ٹیکس دہندہ: demo@taxpayer.pk  •  Demo@123",
+  "BRA-confirmed credit carried forward": "BRA سے تصدیق شدہ اگلے مہینے منتقل ہونے والا کریڈٹ",
+  "The prescribed BSTS-03 form says this amount is determined by the department where applicable. It is not automatically copied from an offline return.": "مقررہ BSTS-03 فارم کے مطابق جہاں لاگو ہو، اس رقم کا تعین محکمہ کرتا ہے۔ اسے آف لائن گوشوارے سے خودکار طور پر سرکاری طور پر تصدیق شدہ رقم نہیں سمجھا جا سکتا۔",
+  "The prescribed BSTS-03 form places the closing credit in the end-of-year refund claim line. This is a claim entry subject to BRA determination and verification; it is not confirmation that a refund has been approved.": "مقررہ BSTS-03 فارم میں سال کے اختتام پر باقی کریڈٹ کو سالانہ رقم واپسی کے دعوے کی مد میں درج کیا جاتا ہے۔ یہ BRA کے تعین اور تصدیق سے مشروط دعویٰ ہے؛ اس کا مطلب رقم واپسی کی منظوری نہیں۔",
+  "Input tax not claimed in its original period may, subject to rule 26 and the Act, be claimed in any of the six succeeding tax periods. The prior-period credit in line 6 must be the amount determined by BRA where applicable. June closing credit is reported in line 20 as an end-of-year refund claim and line 21 becomes zero, as prescribed in BSTS-03; neither entry by itself means BRA has sanctioned payment.": "اصل ٹیکس مدت میں دعویٰ نہ کیا گیا خریداری ٹیکس، قانون اور رول 26 کی شرائط کے تحت، اگلی چھ ٹیکس مدتوں میں سے کسی میں دعویٰ کیا جا سکتا ہے۔ مد 6 میں پچھلی مدت کا کریڈٹ جہاں ضروری ہو، BRA کی مقرر کردہ رقم ہونا چاہیے۔ جون کے اختتام پر باقی کریڈٹ کو BSTS-03 کے مطابق مد 20 میں سالانہ رقم واپسی کے دعوے کے طور پر درج کیا جاتا ہے اور مد 21 صفر ہو جاتی ہے۔ ان میں سے کوئی اندراج بذاتِ خود BRA کی جانب سے ادائیگی کی منظوری نہیں ہے۔",
+  "Submitting…": "جمع کیا جا رہا ہے۔۔۔"
 }
