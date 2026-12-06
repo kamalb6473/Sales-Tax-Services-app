@@ -113,7 +113,7 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
           Divider(),
           for (final entry in (data['answers'] as Map? ?? {}).entries)
             Padding(padding: const EdgeInsets.only(bottom: 8),
-              child: Text(AppStrings.t('${entry.key}: ${entry.value}'))),
+              child: Text('${AppStrings.t(entry.key)}: ${entry.value}')),
           Text(AppStrings.t('Declaration captured as an applicant acknowledgement; no legally binding signature or BRA filing is created.')),
         ],
       ))),
