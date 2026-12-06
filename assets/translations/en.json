@@ -790,5 +790,7 @@
   "Previous credit": "Previous credit",
   "No services were reported. Any BRA-approved previous credit will be preserved in the return calculation.": "No services were reported. Any BRA-approved previous credit will be preserved in the return calculation.",
   "You chose No purchases. No purchase-tax deduction has been included.": "You chose No purchases. No purchase-tax deduction has been included.",
-  "Tax credit applied": "Tax credit applied"
+  "Tax credit applied": "Tax credit applied",
+  "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts only through POS. No input-tax credit or adjustment.": "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts only through POS. No input-tax credit or adjustment.",
+  "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts through that POS. No input-tax adjustment.": "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts through that POS. No input-tax adjustment."
 }
