@@ -7,6 +7,7 @@ import 'challans_screen.dart';
 import 'notices_screen.dart';
 import 'profile_screen.dart';
 import 'deregistration_screen.dart';
+import '../widgets/bra_brand.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -47,7 +48,7 @@ class _AppShellState extends State<AppShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sales Tax Services'),
+        title: const BraBrand(compact: true, onDark: true),
         actions: [IconButton(onPressed: signOut, tooltip: 'Sign out', icon: const Icon(Icons.logout))],
       ),
       body: IndexedStack(index: tab, children: pages),
@@ -117,12 +118,12 @@ class _AuthScreenState extends State<AuthScreen> {
       padding: const EdgeInsets.all(24),
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Icon(Icons.account_balance, size: 64, color: Color(0xFF087E8B)),
-          const SizedBox(height: 12),
-          Text('Taxpayer Portal', textAlign: TextAlign.center,
+          const BraBrand(centered: true, showDisclaimer: true),
+          const SizedBox(height: 22),
+          Text('Taxpayer Services', textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Public Taxpayer Services', textAlign: TextAlign.center),
+          const Text('Prepare and organize your provincial tax records', textAlign: TextAlign.center),
           const SizedBox(height: 28),
           TextField(controller: email, keyboardType: TextInputType.emailAddress,
             decoration: const InputDecoration(labelText: 'Email address')),
@@ -137,7 +138,7 @@ class _AuthScreenState extends State<AuthScreen> {
           const Text('Demo: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey)),
           const SizedBox(height: 12),
-          const Text('Offline demonstration only. Registration is stored locally and is not submitted to BRA.',
+          const Text('Offline demonstration only. This independent app is not operated by BRA. Registration is stored locally and is not submitted to BRA.',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
         ]),
       ),
@@ -503,6 +504,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const BraBrand(compact: false),
+          const SizedBox(height: 18),
           Text('Assalam-o-Alaikum, ${widget.user['name']}',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
