@@ -7,6 +7,7 @@ class GuidelinesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    String tr(String source) => AppStrings.tFor(source, languageCode: urdu ? 'ur' : 'en');
     final sections = <(String, IconData, List<String>)>[
       ('Taxpayer registration', Icons.person_add_alt_1, [
         'First determine whether your services are taxable under the Balochistan Sales Tax on Services Act. Confirm the nature of your service and the applicable legal schedule.',
@@ -49,10 +50,10 @@ class GuidelinesScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppStrings.t('Taxpayer guidance'),
+                Text(tr('Taxpayer guidance'),
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
-                Text(AppStrings.t('Practical, step-by-step guidance for registration, returns, payments and notices.')),
+                Text(tr('Practical, step-by-step guidance for registration, returns, payments and notices.')),
               ],
             ),
           ),
@@ -63,7 +64,7 @@ class GuidelinesScreen extends StatelessWidget {
             child: ExpansionTile(
               leading: Icon(section.$2),
               initiallyExpanded: false,
-              title: Text(AppStrings.t(section.$1), style: const TextStyle(fontWeight: FontWeight.w700)),
+              title: Text(tr(section.$1), style: const TextStyle(fontWeight: FontWeight.w700)),
               childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
               children: [
                 for (var i = 0; i < section.$3.length; i++)
@@ -73,7 +74,7 @@ class GuidelinesScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('${i + 1}. ', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        Expanded(child: Text(AppStrings.t(section.$3[i]), textAlign: TextAlign.start)),
+                        Expanded(child: Text(tr(section.$3[i]), textAlign: TextAlign.start)),
                       ],
                     ),
                   ),
@@ -85,7 +86,7 @@ class GuidelinesScreen extends StatelessWidget {
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           child: Padding(
             padding: const EdgeInsets.all(14),
-            child: Text(AppStrings.t('Important: This is an independent offline prototype, not an official BRA system. Applications, returns, challans, payments and notice actions saved here are not transmitted to or verified by BRA. Confirm current legal requirements, rates and deadlines against the applicable law, rules and official BRA sources.')),
+            child: Text(tr('Important: This is an independent offline prototype, not an official BRA system. Applications, returns, challans, payments and notice actions saved here are not transmitted to or verified by BRA. Confirm current legal requirements, rates and deadlines against the applicable law, rules and official BRA sources.')),
           ),
         ),
       ],
