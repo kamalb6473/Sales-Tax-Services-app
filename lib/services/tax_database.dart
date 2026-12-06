@@ -98,6 +98,11 @@ class TaxDatabase {
   Future<int> saveReturn(Map<String,dynamic> data) async =>
     (await database).insert('returns', data);
 
+  Future<bool> returnPeriodExists(int taxpayerId, String period) async {
+    final found = await (await database).query('returns', columns:['id'], where:'taxpayer_id = ? AND period = ?', whereArgs:[taxpayerId, period], limit:1);
+    return found.isNotEmpty;
+  }
+
   Future<void> updateReturnStatus(int id, String status) async {
     if (status != 'Draft' && status != 'Submitted') {
       throw ArgumentError('Unsupported return status');
