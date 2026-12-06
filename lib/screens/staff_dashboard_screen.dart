@@ -99,8 +99,10 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   List<String> get periods => List.generate(12, (i) => '${selectedYear}-${(i + 1).toString().padLeft(2, '0')}');
   String money(Object? value) => 'Rs. ${((value as num?) ?? 0).toStringAsFixed(2)}';
   String taxpayerName(Object? id) {
-    final row = taxpayers.where((t) => t['id'] == id).firstOrNull;
-    return row?['business_name']?.toString().isNotEmpty == true ? row!['business_name'].toString() : row?['name']?.toString() ?? 'Unknown taxpayer';
+    Map<String, dynamic>? row;
+    for (final taxpayer in taxpayers) { if (taxpayer['id'] == id) { row = taxpayer; break; } }
+    if (row == null) return 'Unknown taxpayer';
+    return row['business_name']?.toString().isNotEmpty == true ? row['business_name'].toString() : row['name']?.toString() ?? 'Unknown taxpayer';
   }
 
   Color statusColor(String value) => switch (value) {
@@ -358,7 +360,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         SizedBox(height: 190, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           for (int i = 0; i < 12; i++) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
             Text(values[i] == 0 ? '—' : (values[i] / 1000).toStringAsFixed(0) + 'k', style: const TextStyle(fontSize: 8)),
-            Container(height: maxValue == 0 ? 2 : (values[i] / maxValue * 130).clamp(2, 130), decoration: BoxDecoration(color: const Color(0xFF16834A), borderRadius: BorderRadius.circular(4))),
+            Container(height: maxValue == 0 ? 2 : (values[i] / maxValue * 130).clamp(2, 130).toDouble(), decoration: BoxDecoration(color: const Color(0xFF16834A), borderRadius: BorderRadius.circular(4))),
             const SizedBox(height: 5),
             Text(['J','F','M','A','M','J','J','A','S','O','N','D'][i], style: const TextStyle(fontSize: 10)),
           ]))),
