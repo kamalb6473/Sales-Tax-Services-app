@@ -416,7 +416,15 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           return;
         }
       }
-      setState(() => _annexureRows[key]!.add(row));
+      setState(() {
+        _annexureRows[key]!.add(row);
+        if (key == 'C') {
+          _outputTax.text = _annexureRows['C']!.fold<double>(
+            0,
+            (total, item) => total + (double.tryParse(item['tax'] ?? '') ?? 0),
+          ).toStringAsFixed(2);
+        }
+      });
     }
     for (final c in fields.values) { c.dispose(); }
   }
@@ -715,7 +723,15 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
                   Card(child: ListTile(
                     title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!),
                     subtitle: Text('${row['documentNumber']} • ${row['documentDate']} • Value ${row['value']} • Tax ${row['tax']}'),
-                    trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed:()=>setState(()=>_annexureRows[entry.key]!.remove(row))),
+                    trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() {
+                      _annexureRows[entry.key]!.remove(row);
+                      if (entry.key == 'C') {
+                        _outputTax.text = _annexureRows['C']!.fold<double>(
+                          0,
+                          (total, item) => total + (double.tryParse(item['tax'] ?? '') ?? 0),
+                        ).toStringAsFixed(2);
+                      }
+                    })),
                   )),
                 OutlinedButton.icon(onPressed:()=>_addAnnexureRow(entry.key), icon: const Icon(Icons.add), label: const Text('Add annexure entry')),
               ],
