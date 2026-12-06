@@ -1220,6 +1220,18 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           _registryValue('Principal service', _cpcService['description'] ?? ''),
           _registryValue('Registered address', _officeAddress.text),
           _registryValue('Tax office', _taxOffice.text),
+          ExpansionTile(title: Text(AppStrings.t('View all registered details')), children: [
+            _registryValue('Taxpayer type', _taxpayerType),
+            _registryValue('Residency / status', _residency),
+            _registryValue('Country', _country.text),
+            _registryValue('CNIC / Passport', _cnic.text),
+            _registryValue('Date of birth', _dob.text),
+            _registryValue('Incorporation number', _incorporation.text),
+            _registryValue('CPC category / subcategory', '${_cpcService['category'] ?? ''} / ${_cpcService['subcategory'] ?? ''}'),
+            _registryValue('CPC service code', _cpcService['code'] ?? ''),
+            _registryValue('Place of business', _place.text),
+            _registryValue('Registered bank account', _bankAccount.text),
+          ]),
           TextFormField(controller: _period, decoration: InputDecoration(labelText: AppStrings.t('Tax period (YYYY-MM)'))),
         ]);
       case 'template':
