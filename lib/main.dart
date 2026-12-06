@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'services/tax_database.dart';
+import 'app_strings.dart';
 import 'screens/app_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppStrings.load();
   await TaxDatabase.instance.database;
   runApp(const SalesTaxApp());
 }
