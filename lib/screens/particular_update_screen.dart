@@ -89,7 +89,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
           _labels[entry.key]!: entry.value.text.trim(),
     };
     if (changes.isEmpty || _reason.text.trim().length < 10) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Enter at least one changed particular and a reason of at least 10 characters.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter at least one changed particular and a reason of at least 10 characters.'))));
       return;
     }
     setState(() => _saving = true);
@@ -102,7 +102,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
       for (final controller in _requested.values) { controller.clear(); }
       _reason.clear();
       await _load();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Particular Update Form submitted. Your registered details remain unchanged until staff review and approval.'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Particular Update Form submitted. Your registered details remain unchanged until staff review and approval.'))));
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not submit update request: $error'))));
     } finally {
@@ -114,38 +114,38 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
     padding: const EdgeInsets.only(bottom: 12),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(_labels[key]!, style: const TextStyle(fontWeight: FontWeight.w700)),
-      const SizedBox(height: 4),
+      SizedBox(height: 4),
       Text('Current: ${_current(key)}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
-      const SizedBox(height: 6),
+      SizedBox(height: 6),
       TextFormField(controller: _requested[key], decoration: InputDecoration(labelText: AppStrings.t('Requested new value for ${_labels[key]}'))),
     ]),
   );
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Particular Update Form')),
-    body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
+    appBar: AppBar(title: Text(AppStrings.t('Particular Update Form'))),
+    body: _loading ? Center(child: CircularProgressIndicator()) : ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [Icon(Icons.verified_user_outlined), SizedBox(width: 8), Expanded(child: Text('Registered particulars are read-only', style: TextStyle(fontWeight: FontWeight.w800)))]),
-          const SizedBox(height: 8),
-          const Text('Your return and profile use the particulars held in the taxpayer register. You cannot change them directly. Submit this form with the corrected information and supporting reason. The register is updated only after an authorised staff decision.'),
-          const SizedBox(height: 8),
+          Row(children: [Icon(Icons.verified_user_outlined), SizedBox(width: 8), Expanded(child: Text('Registered particulars are read-only', style: TextStyle(fontWeight: FontWeight.w800)))]),
+          SizedBox(height: 8),
+          Text(AppStrings.t('Your return and profile use the particulars held in the taxpayer register. You cannot change them directly. Submit this form with the corrected information and supporting reason. The register is updated only after an authorised staff decision.')),
+          SizedBox(height: 8),
           Text('Taxpayer reference: ${widget.user['ntn'] ?? '—'}'),
         ]))),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('Requested changes', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           for (final key in _requested.keys) _field(key),
-          TextField(controller: _reason, maxLines: 4, decoration: const InputDecoration(labelText: AppStrings.t('Reason for amendment'), hintText: AppStrings.t('Explain why the registered particular needs correction or change.'))),
-          const SizedBox(height: 14),
+          TextField(controller: _reason, maxLines: 4, decoration: InputDecoration(labelText: AppStrings.t('Reason for amendment'), hintText: AppStrings.t('Explain why the registered particular needs correction or change.'))),
+          SizedBox(height: 14),
           FilledButton.icon(onPressed: _saving ? null : _submit, icon: const Icon(Icons.send), label: Text(_saving ? 'Submitting…' : 'Submit Particular Update Form')),
         ]))),
-        const SizedBox(height: 18),
+        SizedBox(height: 18),
         Text('Previous applications', style: Theme.of(context).textTheme.titleLarge),
-        if (_applications.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text(AppStrings.t('No particular update applications submitted.'))),
+        if (_applications.isEmpty) Padding(padding: EdgeInsets.all(12), child: Text(AppStrings.t('No particular update applications submitted.'))),
         for (final item in _applications)
           Card(child: ExpansionTile(
             title: Text(item['application_number'].toString()),
@@ -153,10 +153,10 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
               Text('Reason: ${item['reason']}'),
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               Text('Requested particulars: ${item['requested_particulars']}'),
-              const SizedBox(height: 6),
-              const Text('This local prototype stores the request for staff review; it does not submit it to BRA.'),
+              SizedBox(height: 6),
+              Text(AppStrings.t('This local prototype stores the request for staff review; it does not submit it to BRA.')),
             ],
           )),
       ],
