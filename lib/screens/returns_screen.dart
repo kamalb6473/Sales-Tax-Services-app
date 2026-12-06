@@ -328,6 +328,28 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   Map<int, double> _calculate() {
     final v = <int, double>{for (final n in _editable) n: _v(n)};
     final template = _selectedTaxTemplate;
+    final domesticRows = _annexureRows['A']!;
+    final importRows = _annexureRows['B']!;
+    final salesRows = _annexureRows['C']!;
+    final serviceSales = salesRows.where((row) {
+      final type = (row['saleType'] ?? '').toLowerCase();
+      return type.isEmpty || type == 'services';
+    }).toList();
+
+    if (domesticRows.isNotEmpty) {
+      v[1] = domesticRows.fold<double>(0, (total, row) => total + (double.tryParse(row['tax'] ?? '') ?? 0));
+      v[4] = domesticRows.fold<double>(0, (total, row) => total + (double.tryParse(row['nonCreditable'] ?? '') ?? 0));
+      v[15] = domesticRows.fold<double>(0, (total, row) => total + (double.tryParse(row['withheld'] ?? '') ?? 0));
+    }
+    if (importRows.isNotEmpty) {
+      v[2] = importRows.fold<double>(0, (total, row) => total + (double.tryParse(row['tax'] ?? '') ?? 0));
+      v[4] = v[4]! + importRows.fold<double>(0, (total, row) => total + (double.tryParse(row['nonCreditable'] ?? '') ?? 0));
+    }
+    if (salesRows.isNotEmpty) {
+      v[9] = serviceSales.fold<double>(0, (total, row) => total + (double.tryParse(row['value'] ?? '') ?? 0));
+      v[7] = serviceSales.fold<double>(0, (total, row) => total + (double.tryParse(row['withheld'] ?? '') ?? 0));
+    }
+
     final treatmentAllowsCredit = template == null && (
         _taxTreatment == 'standard' ||
         (_taxTreatment == 'reduced_elected_standard' && _section16DConfirmed) ||
@@ -352,21 +374,22 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       v[14] = 0;
       v[6] = 0;
     }
+
     v[5] = v[1]! + v[2]! + v[3]! - v[4]!;
     v[8] = v[5]! + v[6]! + v[7]!;
-    final annexureOutputTax = _annexureRows['C']!.fold<double>(
+
+    final annexureOutputTax = serviceSales.fold<double>(
       0,
       (total, row) => total + (double.tryParse(row['tax'] ?? '') ?? 0),
     );
     v[11] = template != null
         ? _templateTax
-        : (_annexureRows['C']!.isNotEmpty
+        : (salesRows.isNotEmpty
             ? annexureOutputTax
             : (double.tryParse(_outputTax.text.trim()) ?? 0));
 
     // BSTS-03 line 12: current eligible input (line 5) plus credit
     // carried forward as determined by BRA (line 6), limited by s.16CC.
-    // Reduced/fixed-rate templates expressly disallow input adjustment.
     final otherServiceValue = double.tryParse(_otherServiceValue.text.trim()) ?? 0.0;
     final taxableServiceValue = v[9]!;
     final apportionmentRatio = _taxTreatment == 'mixed'
@@ -374,30 +397,20 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             ? (taxableServiceValue / (taxableServiceValue + otherServiceValue + v[10]!)).clamp(0, 1).toDouble()
             : 0.0
         : 1.0;
-    final availableInput = template == null && treatmentAllowsCredit
+    final availableInput = treatmentAllowsCredit
         ? (v[6]! + (v[5]! * apportionmentRatio)).clamp(0, double.infinity).toDouble()
         : 0.0;
     final periodAdjustmentCeiling = (v[11]! * 0.90).clamp(0, double.infinity).toDouble();
     v[12] = availableInput < periodAdjustmentCeiling ? availableInput : periodAdjustmentCeiling;
 
-    // BSTS-03 line 13: output tax less tax withheld by the buyer and
-    // admissible input adjustment.
     v[13] = v[11]! - (v[7]! + v[12]!);
-
-    // Line 17: positive balance, if any, plus withholding-agent and
-    // reverse-charge liabilities.
     v[17] = (v[13]! > 0 ? v[13]! : 0) + v[15]! + v[16]!;
 
-    // Line 18: capital/fixed-asset refund claim is only available when
-    // the Annex-E capital-goods input-credit balance (line 14) is zero.
-    // Never allow the requested claim to exceed the available credit balance.
     final availableRefundBalance = v[13]! < 0 ? -v[13]! : 0.0;
     v[18] = treatmentAllowsCredit && v[14]! == 0
         ? (_v(18) < availableRefundBalance ? _v(18) : availableRefundBalance)
         : 0.0;
 
-    // BSTS-03 lines 19-21: credit left after any capital/fixed-asset claim;
-    // June is treated specially by the prescribed return form.
     v[19] = v[13]! < 0 && (v[13]! + v[18]!) < 0
         ? -(v[13]! + v[18]!)
         : 0.0;
@@ -503,6 +516,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'documentDate':TextEditingController(),'category':TextEditingController(),'rate':TextEditingController(),'value':TextEditingController(),'tax':TextEditingController(),'withheld':TextEditingController(),'notes':TextEditingController(),
       'taxAuthority':TextEditingController(),'paidFromRegisteredBank':TextEditingController(),'supplierActiveRegistration':TextEditingController(),
       'adjustableTax':TextEditingController(),'instalmentNo':TextEditingController(),'previousCreditClaimed':TextEditingController(),
+      'nonCreditable':TextEditingController(),'saleType':TextEditingController(),
     };
     final labels = <String, String>{
       'party':'Supplier / buyer / importer name','identifier':'NTN or CNIC',
@@ -517,6 +531,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'adjustableTax':'Adjustable input tax for this asset (PKR, after disallowed amounts)',
       'instalmentNo':'Current instalment number (1 to 12)',
       'previousCreditClaimed':'Input tax credit already claimed in earlier instalments (PKR)',
+      'nonCreditable':'Non-creditable input tax for this purchase (PKR)',
+      'saleType':'Sale type (enter Services or Goods)',
     };
     Map<String, String> annexureCpc = {};
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
@@ -524,7 +540,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final entry in fields.entries.where((entry) => key == 'E' || !['adjustableTax','instalmentNo','previousCreditClaimed'].contains(entry.key))) Padding(
+          for (final entry in fields.entries.where((entry) {
+            const capitalFields = ['adjustableTax','instalmentNo','previousCreditClaimed'];
+            if (key == 'E') return !['nonCreditable','saleType'].contains(entry.key);
+            if (key == 'C') return !capitalFields.contains(entry.key) && entry.key != 'nonCreditable';
+            if (key == 'A' || key == 'B') return !capitalFields.contains(entry.key) && entry.key != 'saleType';
+            return !capitalFields.contains(entry.key) && entry.key != 'nonCreditable' && entry.key != 'saleType';
+          })) Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: TextField(
               controller: entry.value,
@@ -554,7 +576,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'cpcCode':annexureCpc['code'] ?? fields['category']!.text.trim(),
         'cpcDescription':annexureCpc['description'] ?? '',
       };
-      final numberKeys = ['rate','value','tax','withheld','adjustableTax','previousCreditClaimed'];
+      final numberKeys = ['rate','value','tax','withheld','adjustableTax','previousCreditClaimed','nonCreditable'];
       for (final k in numberKeys.where((k) => row[k]!.isNotEmpty)) {
         if (row[k]!.isNotEmpty && (double.tryParse(row[k]!) == null || double.parse(row[k]!) < 0)) {
           for (final c in fields.values) { c.dispose(); }
@@ -1379,6 +1401,11 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             return;
           }
         }
+      }
+      if (key == 'C' && !['services','goods'].contains((row['saleType'] ?? '').toLowerCase())) {
+        for (final c in fields.values) { c.dispose(); }
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('For Annex-C, identify each row as Services or Goods. Split mixed invoices into separate rows.'))));
+        return;
       }
       if (key == 'E') {
         final instalment = int.tryParse(row['instalmentNo'] ?? '');
