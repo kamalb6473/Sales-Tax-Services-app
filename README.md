@@ -41,7 +41,7 @@ Official UNSD structure download: https://unstats.un.org/unsd/classifications/Ec
 
 Official CPC chronology and downloads: https://unstats.un.org/unsd/classifications/Econ/cpc
 
-To fetch and normalize the **complete** official CPC 1.1 hierarchy (goods and services) into `assets/data/cpc_v1_1_full.json`, run `python3 scripts/import_cpc_v1_1.py` from the repository root. The picker automatically loads all five-digit service subclasses from this generated asset when it is present. Until the full import has been generated, it falls back to the bundled 214-code service-sector quick index.
+To fetch and normalize the **complete** official CPC 1.1 hierarchy (goods and services) into `assets/data/cpc_v1_1_full.json`, run `python3 scripts/import_cpc_v1_1.py` from the repository root. The picker automatically loads all five-digit service subclasses from this generated asset when it is present. Until the full import has been generated, it falls back to the bundled 214-code service-sector quick index. A separate `Import UN CPC 1.1 master catalog` GitHub Actions workflow is available through manual dispatch; it has not been run.
 
 ## Demo account
 - Email: `demo@taxpayer.pk`
