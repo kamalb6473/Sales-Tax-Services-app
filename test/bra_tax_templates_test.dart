@@ -23,6 +23,22 @@ void main() {
       expect(template.calculate(grossReceipts: 100000), 2000);
     });
 
+    test('marriage hall uses higher of per-event minimum or percentage', () {
+      final template = braTaxTemplateById('marriage_hall_event')!;
+      expect(template.calculate(grossReceipts: 100000, units: 1), 10000);
+      expect(template.calculate(grossReceipts: 300000, units: 1), 12000);
+    });
+
+    test('customs agent fixed amount is calculated per goods declaration', () {
+      final template = braTaxTemplateById('customs_agent_gd')!;
+      expect(template.calculate(grossReceipts: 0, units: 3), 3000);
+    });
+
+    test('travel agent fixed amount is calculated per air ticket', () {
+      final template = braTaxTemplateById('travel_agent_ticket')!;
+      expect(template.calculate(grossReceipts: 0, units: 4), 400);
+    });
+
     test('templates with special statutory conditions are flagged', () {
       expect(braTaxTemplateById('software_it_election')!.requiresConfirmation, isTrue);
       expect(braTaxTemplateById('beauty_pos')!.requiresConfirmation, isTrue);
