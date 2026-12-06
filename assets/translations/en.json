@@ -787,5 +787,8 @@
   "Standard sales tax rate: {rate}%": "Standard sales tax rate: {rate}%",
   "Does your official BRA account show approved unused tax credit from an earlier month?": "Does your official BRA account show approved unused tax credit from an earlier month?",
   "Approved previous credit (PKR)": "Approved previous credit (PKR)",
-  "Previous credit": "Previous credit"
+  "Previous credit": "Previous credit",
+  "No services were reported. Any BRA-approved previous credit will be preserved in the return calculation.": "No services were reported. Any BRA-approved previous credit will be preserved in the return calculation.",
+  "You chose No purchases. No purchase-tax deduction has been included.": "You chose No purchases. No purchase-tax deduction has been included.",
+  "Tax credit applied": "Tax credit applied"
 }
