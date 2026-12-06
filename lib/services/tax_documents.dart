@@ -40,8 +40,34 @@ class TaxDocuments {
     doc.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(28),
-      header: (_) => pw.Text('GOVERNMENT OF BALOCHISTAN • BALOCHISTAN REVENUE AUTHORITY',
-        style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
+      header: (_) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              pw.Text('BRA', style: pw.TextStyle(
+                color: PdfColor.fromInt(0xFF087044),
+                fontSize: 22,
+                fontWeight: pw.FontWeight.bold,
+              )),
+              pw.SizedBox(width: 8),
+              pw.Container(width: 1.2, height: 28, color: PdfColor.fromInt(0xFFD6B45B)),
+              pw.SizedBox(width: 8),
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text('BALOCHISTAN REVENUE AUTHORITY',
+                    style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
+                  pw.Text('Generating Revenue for People of Balochistan',
+                    style: const pw.TextStyle(fontSize: 7)),
+                ],
+              ),
+            ],
+          ),
+          pw.Container(height: 1, color: PdfColor.fromInt(0xFF087044)),
+        ],
+      ),
       build: (_) => [
         pw.SizedBox(height: 12),
         pw.Center(child: pw.Text('SALES TAX ON SERVICES RETURN',
