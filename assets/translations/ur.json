@@ -867,5 +867,6 @@
   "I confirm that I did not provide any taxable service during this month.": "میں تصدیق کرتا/کرتی ہوں کہ اس ماہ کوئی قابلِ ٹیکس سروس فراہم نہیں کی۔",
   "Sales tax payable under the registered service rate": "رجسٹرڈ سروس کی شرح کے مطابق قابلِ ادائیگی سیلز ٹیکس",
   "The app applies the statutory monthly minimum or percentage amount, whichever is higher.": "ایپ قانون کے مطابق ماہانہ کم از کم رقم یا فیصدی ٹیکس، جو زیادہ ہو، لاگو کرتی ہے۔",
-  "Confirm that no taxable service was provided before continuing with zero sales.": "صفر فروخت کے ساتھ آگے بڑھنے سے پہلے تصدیق کریں کہ کوئی قابلِ ٹیکس سروس فراہم نہیں کی گئی۔"
+  "Confirm that no taxable service was provided before continuing with zero sales.": "صفر فروخت کے ساتھ آگے بڑھنے سے پہلے تصدیق کریں کہ کوئی قابلِ ٹیکس سروس فراہم نہیں کی گئی۔",
+  "Enter this month’s sales total. The app uses the service and tax treatment already recorded in your BRA profile.": "اس ماہ کی کل فروخت درج کریں۔ ایپ آپ کے BRA پروفائل میں پہلے سے درج سروس اور ٹیکس طریقۂ کار استعمال کرے گی۔"
 }
