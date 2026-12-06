@@ -23,9 +23,11 @@ class _AppShellState extends State<AppShell> {
   int tab = 0;
   bool get urdu => AppStrings.isUrdu;
 
-  void toggleLanguage() => setState(() {
-    AppStrings.languageCode = urdu ? 'en' : 'ur';
-  });
+  void toggleLanguage() {
+    final next = urdu ? 'en' : 'ur';
+    setState(() => AppStrings.languageCode = next);
+    TaxDatabase.instance.setLanguage(next);
+  }
 
   void signedIn(Map<String, dynamic> value) => setState(() {
     user = value;
