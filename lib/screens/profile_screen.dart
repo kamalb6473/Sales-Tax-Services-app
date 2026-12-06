@@ -41,8 +41,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   String _address() {
     final value = _registration['address'];
-    if (value is Map) return [value['officeNo'], value['street'], value['block'], value['area'], value['city'], value['district'], value['province']]
-      .where((v) => v != null && v.toString().trim().isNotEmpty).join(', ');
+    if (value is Map) { if (value['line'] != null) return value['line'].toString(); return [value['officeNo'], value['street'], value['block'], value['area'], value['city'], value['district'], value['province']]
+      .where((v) => v != null && v.toString().trim().isNotEmpty).join(', '); }
     return (_record ?? widget.user)['address']?.toString() ?? '';
   }
 
