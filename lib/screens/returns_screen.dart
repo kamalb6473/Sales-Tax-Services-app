@@ -311,10 +311,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     ));
     if (saved == true) {
       final row = <String, String>{for (final e in fields.entries) e.key: e.value.text.trim(),
-        'cpcVersion':annexureCpc['cpcVersion'] ?? '',
+        'cpcVersion':annexureCpc['cpcVersion'] ?? 'UN CPC Version 1.1',
         'cpcCategory':annexureCpc['category'] ?? '',
         'cpcSubcategory':annexureCpc['subcategory'] ?? '',
-        'cpcCode':annexureCpc['code'] ?? '',
+        'cpcCode':annexureCpc['code'] ?? fields['category']!.text.trim(),
         'cpcDescription':annexureCpc['description'] ?? '',
       };
       final numberKeys = ['rate','value','tax','withheld'];
