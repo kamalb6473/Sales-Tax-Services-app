@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/tax_database.dart';
+import '../app_strings.dart';
 import 'returns_screen.dart';
 import '../widgets/cpc_service_picker.dart';
 import 'challans_screen.dart';
@@ -20,7 +21,11 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   Map<String, dynamic>? user;
   int tab = 0;
-  bool urdu = false;
+  bool get urdu => AppStrings.isUrdu;
+
+  void toggleLanguage() => setState(() {
+    AppStrings.languageCode = urdu ? 'en' : 'ur';
+  });
 
   void signedIn(Map<String, dynamic> value) => setState(() {
     user = value;
@@ -35,8 +40,14 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final currentUser = user;
-    if (currentUser == null) return AuthScreen(onSignedIn: signedIn);
-    if (currentUser['account_type'] == 'staff') return StaffDashboardScreen(user: currentUser, onSignOut: signOut);
+    if (currentUser == null) return Directionality(
+      textDirection: urdu ? TextDirection.rtl : TextDirection.ltr,
+      child: AuthScreen(onSignedIn: signedIn, urdu: urdu, onToggleLanguage: toggleLanguage),
+    );
+    if (currentUser['account_type'] == 'staff') return Directionality(
+      textDirection: urdu ? TextDirection.rtl : TextDirection.ltr,
+      child: StaffDashboardScreen(user: currentUser, onSignOut: signOut),
+    );
 
     final pages = <Widget>[
       DashboardScreen(user: currentUser, onNavigate: (value) => setState(() => tab = value)),
@@ -57,7 +68,7 @@ class _AppShellState extends State<AppShell> {
       appBar: AppBar(
         title: const BraBrand(compact: true, onDark: true),
         actions: [
-          TextButton(onPressed: () => setState(() => urdu = !urdu),
+          TextButton(onPressed: toggleLanguage,
             child: Text(urdu ? 'English' : 'اردو', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
           IconButton(onPressed: signOut, tooltip: urdu ? 'لاگ آؤٹ' : 'Sign out', icon: const Icon(Icons.logout)),
         ],
@@ -72,12 +83,12 @@ class _AppShellState extends State<AppShell> {
         selectedIndex: tab,
         onDestinationSelected: (value) => setState(() => tab = value),
         destinations: [
-          NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: urdu ? 'ہوم' : 'Home'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), label: urdu ? 'ریٹرن' : 'Returns'),
-          NavigationDestination(icon: Icon(Icons.payments_outlined), label: urdu ? 'چالان' : 'Challans'),
-          NavigationDestination(icon: Icon(Icons.notifications_outlined), label: urdu ? 'نوٹس' : 'Notices'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: urdu ? 'پروفائل' : 'Profile'),
-          NavigationDestination(icon: Icon(Icons.menu_book_outlined), label: urdu ? 'رہنمائی' : 'Guides'),
+          NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: AppStrings.t('Home')),
+          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), label: AppStrings.t('Returns')),
+          NavigationDestination(icon: Icon(Icons.payments_outlined), label: AppStrings.t('Challans')),
+          NavigationDestination(icon: Icon(Icons.notifications_outlined), label: AppStrings.t('Notices')),
+          NavigationDestination(icon: Icon(Icons.person_outline), label: AppStrings.t('Profile')),
+          NavigationDestination(icon: Icon(Icons.menu_book_outlined), label: AppStrings.t('Guides')),
         ],
       ),
       ),
@@ -86,8 +97,10 @@ class _AppShellState extends State<AppShell> {
 }
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key, required this.onSignedIn});
+  const AuthScreen({super.key, required this.onSignedIn, required this.urdu, required this.onToggleLanguage});
   final ValueChanged<Map<String, dynamic>> onSignedIn;
+  final bool urdu;
+  final VoidCallback onToggleLanguage;
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
@@ -137,23 +150,24 @@ class _AuthScreenState extends State<AuthScreen> {
       padding: const EdgeInsets.all(24),
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Align(alignment: AlignmentDirectional.topEnd, child: TextButton(onPressed: widget.onToggleLanguage, child: Text(urdu ? 'English' : 'اردو'))),
           const BraBrand(centered: true, showDisclaimer: true),
           const SizedBox(height: 22),
-          Text('Taxpayer Services', textAlign: TextAlign.center,
+          Text(AppStrings.t('Taxpayer Services'), textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Prepare and organize your provincial tax records', textAlign: TextAlign.center),
+          Text(AppStrings.t('Prepare and organize your provincial tax records'), textAlign: TextAlign.center),
           const SizedBox(height: 28),
           TextField(controller: email, keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Email address')),
+            decoration: const InputDecoration(labelText: AppStrings.t('Email address'))),
           const SizedBox(height: 12),
           TextField(controller: password, obscureText: true,
-            decoration: const InputDecoration(labelText: 'Password')),
+            decoration: const InputDecoration(labelText: AppStrings.t('Password'))),
           const SizedBox(height: 20),
-          FilledButton(onPressed: busy ? null : login, child: Text(busy ? 'Please wait...' : staffMode ? 'Staff / Admin login' : 'Taxpayer login')),
-          TextButton.icon(onPressed: busy ? null : () => setState(() { staffMode = !staffMode; email.clear(); password.clear(); }), icon: Icon(staffMode ? Icons.person_outline : Icons.admin_panel_settings_outlined), label: Text(staffMode ? 'Switch to taxpayer login' : 'Admin / Staff access')),
+          FilledButton(onPressed: busy ? null : login, child: Text(AppStrings.t(busy ? 'Please wait...' : staffMode ? 'Staff / Admin login' : 'Taxpayer login'))),
+          TextButton.icon(onPressed: busy ? null : () => setState(() { staffMode = !staffMode; email.clear(); password.clear(); }), icon: Icon(staffMode ? Icons.person_outline : Icons.admin_panel_settings_outlined), label: Text(AppStrings.t(staffMode ? 'Switch to taxpayer login' : 'Admin / Staff access'))),
           if (!staffMode) OutlinedButton.icon(onPressed: busy ? null : openRegistration,
-            icon: const Icon(Icons.person_add_alt_1), label: const Text('New taxpayer? Register using BRA BSTS-01')),
+            icon: const Icon(Icons.person_add_alt_1), label: Text(AppStrings.t('New taxpayer? Register using BRA BSTS-01'))),
           const SizedBox(height: 12),
           Text(staffMode ? 'First-run administrator setup • Change the temporary password at sign-in' : 'Demo taxpayer: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey)),
