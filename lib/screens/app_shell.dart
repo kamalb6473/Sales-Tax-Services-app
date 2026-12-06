@@ -197,6 +197,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
   String residency = 'Resident';
   String representative = 'Self';
   String premises = 'Owned';
+  String bankChoice = 'No';
   bool authorizeTransfer = false;
   bool declarationAccepted = false;
   final Map<String, TextEditingController> c = {
@@ -410,15 +411,22 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           ['Action Add / Change / Close','Branch type (HQ / factory / office etc.)','Branch name','Trade name','Full address','Premises Owned / Rented / Other','Owner name / CNIC / NTN','Electricity reference','Gas consumer no.','Phone','Start date','Close date'],banks),
           icon:const Icon(Icons.add),label:Text(AppStrings.t('Add branch'))),
       ]));
-    ask('bank','Would you like to add a bank account?','Add the account details if available. You can add more than one.',
-      Column(children:[
-        field('bankAccount','Account number'),field('bankTitle','Account title'),field('bankType','Account type'),
-        field('bankName','Bank name'),field('bankCity','City'),field('bankBranch','Branch'),
-        field('bankOpen','Account opening date'),field('bankClose','Account closing date (if closing)'),
-        recordList('Additional bank accounts',bankAccounts,()=>addRecord('Add bank account',
-          ['account','title','type','bank','city','branch','open','close'],
-          ['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],bankAccounts)),
-      ]));
+    ask('bank','Would you like to provide a bank account?','This is optional here. Choose Yes if you want to enter the account details now.',
+      choice('Add bank account',bankChoice,['Yes','No'],(v)=>setState(()=>bankChoice=v!)));
+    if(bankChoice=='Yes'){
+      ask('bank-number','What is the bank account number?','Enter the account number.',field('bankAccount','Account number'));
+      ask('bank-title','What is the account title?','Enter the name on the bank account.',field('bankTitle','Account title'));
+      ask('bank-type','What type of bank account is it?','For example, current or savings.',field('bankType','Account type'));
+      ask('bank-name','Which bank holds this account?','Enter the bank name.',field('bankName','Bank name'));
+      ask('bank-city','In which city is the bank branch?','Enter the branch city.',field('bankCity','City'));
+      ask('bank-branch','Which bank branch is it?','Enter the branch name or number.',field('bankBranch','Branch'));
+      ask('bank-open','When was the account opened?','Enter the opening date if known.',field('bankOpen','Account opening date'));
+      ask('bank-close','Is the account being closed?','If applicable, enter the closing date. Otherwise leave blank.',field('bankClose','Account closing date (if closing)'));
+    }
+    ask('additional-bank','Do you have another bank account to add?','Add additional accounts if applicable. Otherwise continue.',
+      recordList('Additional bank accounts',bankAccounts,()=>addRecord('Add bank account',
+        ['account','title','type','bank','city','branch','open','close'],
+        ['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],bankAccounts)));
     ask('declaration','Please confirm your declaration','You confirm that the information provided is correct and complete, and understand that notices may be sent to the email, e-portal or address in the registry.',
       CheckboxListTile(contentPadding:EdgeInsets.zero,value:declarationAccepted,
         onChanged:(v)=>setState(()=>declarationAccepted=v??false),
