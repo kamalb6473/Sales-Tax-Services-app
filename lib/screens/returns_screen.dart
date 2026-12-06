@@ -343,7 +343,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     // Section 16CC: input-tax adjustment in a tax period cannot exceed
     // 90% of that period's output tax. Also never adjust more than the
     // eligible input credit available (current period plus brought forward).
-    final eligibleInputAvailable = v[5]! + v[6]!;
+    final eligibleInputAvailable = _selectedTaxTemplate == null ? v[5]! + v[6]! : 0.0;
     final statutoryInputCap = v[11]! * 0.90;
     v[12] = [v[12]!, eligibleInputAvailable, statutoryInputCap]
         .reduce((a, b) => a < b ? a : b);
@@ -699,11 +699,11 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Card(child: ListTile(title: Text(AppStrings.t('Calculated output tax • BSTS-03 line 11')), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
         ],
         Divider(height: 28),
-        Text(AppStrings.t('Additional input tax figures'), style: TextStyle(fontWeight: FontWeight.w700)),
-        Text(AppStrings.t('The selected template calculates the service tax only. Enter any separately claimable input-tax figures that apply.'), style: TextStyle(fontSize: 12, color: Colors.black54)),
-        for (final n in [1,2,3,4,6,7]) _amountField(n),
-        _computedLine(5, _calculate()),
-        _computedLine(8, _calculate()),
+        Card(child: ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(AppStrings.t('No input-tax adjustment under this reduced/fixed-rate template')),
+          subtitle: Text(AppStrings.t('The selected statutory template expressly disallows input-tax credit or adjustment. Do not enter purchase tax as an adjustment or carry it forward under this template.')),
+        )),
       ]);
     }
     final easy = _filingMode == 'easy';
