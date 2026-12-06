@@ -752,7 +752,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'purchases': ((lines['1'] as num) + (lines['2'] as num) + (lines['3'] as num)).toDouble(),
         'output_tax': values[11], 'input_tax': values[5], 'payable': values[29],
         'status': 'Draft', 'created_at': DateTime.now().toIso8601String(),
-        'form_data': jsonEncode(result),
+        'form_data': jsonEncode(result), 'filing_method': result['filingMode'] ?? 'easy',
       }, draftId: _draftId);
       _draftId = id;
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${AppStrings.t('Draft saved after step')} ${_step}. ${AppStrings.t('You can continue or leave and resume later.')}')));
