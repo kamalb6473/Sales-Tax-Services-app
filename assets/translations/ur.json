@@ -803,5 +803,8 @@
   "Your registered rate is below 15%, so purchases are recorded but no input-tax credit or carry-forward is allowed.": "آپ کی رجسٹرڈ ٹیکس شرح 15 فیصد سے کم ہے، اس لیے خریداری درج ہوگی لیکن ان پٹ ٹیکس کریڈٹ یا اگلی مدت میں منتقل نہیں کیا جا سکے گا۔",
   "Your registered rate is below 15%, so input tax cannot be claimed or carried forward.": "آپ کی رجسٹرڈ ٹیکس شرح 15 فیصد سے کم ہے، اس لیے ان پٹ ٹیکس کا دعویٰ یا اسے اگلی مدت میں منتقل نہیں کیا جا سکتا۔",
   "Enter your purchase amounts in Annexure A. You do not need to calculate or enter input tax in Easy Filing.": "اپنی خریداری کی رقوم ضمیمہ A میں درج کریں۔ آسان طریقۂ فائلنگ میں ان پٹ ٹیکس کا حساب لگانے یا درج کرنے کی ضرورت نہیں۔",
-  "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax.": "خریداری کی رقم اور سپلائر کی تفصیلات درج کریں۔ آسان طریقۂ فائلنگ میں ان پٹ ٹیکس کا حساب نہیں پوچھا جاتا۔"
+  "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax.": "خریداری کی رقم اور سپلائر کی تفصیلات درج کریں۔ آسان طریقۂ فائلنگ میں ان پٹ ٹیکس کا حساب نہیں پوچھا جاتا۔",
+  "Did you buy any goods or services this month that you used to provide your own services? Add each purchase in Annexure A so its supplier, invoice and purchase amount can be recorded.": "کیا آپ نے اس ماہ اپنی خدمات فراہم کرنے کے لیے کوئی سامان یا خدمات خریدیں؟ ہر خریداری کا نام، رسید اور رقم ضمیمہ A میں درج کریں۔",
+  "What was the total amount you spent on purchases in Pakistan this month? Enter the purchase amount, not the tax.": "اس ماہ پاکستان میں خریداری پر آپ نے کل کتنی رقم خرچ کی؟ ٹیکس نہیں بلکہ خریداری کی اصل رقم درج کریں۔",
+  "What was the total value of goods you imported this month?": "اس ماہ درآمد کردہ سامان کی کل مالیت کتنی تھی؟"
 }
