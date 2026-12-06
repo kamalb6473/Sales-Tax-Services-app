@@ -71,7 +71,7 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (value) => setState(() => tab = value),
-        destinations: const [
+        destinations: [
           NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: urdu ? 'ہوم' : 'Home'),
           NavigationDestination(icon: Icon(Icons.receipt_long_outlined), label: urdu ? 'ریٹرن' : 'Returns'),
           NavigationDestination(icon: Icon(Icons.payments_outlined), label: urdu ? 'چالان' : 'Challans'),
