@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/tax_database.dart';
 import 'returns_screen.dart';
@@ -173,6 +174,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
   final List<Map<String, String>> owners = [];
   final List<Map<String, String>> branches = [];
   final List<Map<String, String>> banks = [];
+  final List<Map<String, String>> bankAccounts = [];
   final List<String> services = [
     'Telecommunication Services','Hotels, Clubs and Restaurants etc.','Advertisement Services',
     'Transportation Services','Authorised Agents and Operators','Renting of Movable and Immovable property',
@@ -325,7 +327,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           field('bankOpen','Account opening date'),
           field('bankClose','Account closing date (if closing)'),
           const Text('Use Add account below to record additional accounts.'),
-          OutlinedButton.icon(onPressed:()=>addRecord('Add bank account',['account','title','type','bank','city','branch','open','close'],['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],banks),icon:const Icon(Icons.add),label:const Text('Add another account')),
+          recordList('Additional bank accounts',bankAccounts,()=>addRecord('Add bank account',['account','title','type','bank','city','branch','open','close'],['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],bankAccounts)),
         ]),
       ])),
     Step(title: const Text('Declaration'), isActive: step >= 5, state: step == 5 ? StepState.indexed : StepState.indexed,
@@ -379,7 +381,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
       'representative':representative,'agent':{for (final key in ['capacity','agentCnicNtn','agentName','agentAddress','agentPhone','agentMobile','agentFax','agentEmail']) key:value(key)},
       'contact':{'phone':value('phone'),'email':value('email')},
       'directorsPartnersShareholders':owners,'otherActivities':branches,'branches':banks,
-      'bankAccounts':[if (value('bankAccount').isNotEmpty) {
+      'bankAccounts':[...bankAccounts, if (value('bankAccount').isNotEmpty) {
         'account':value('bankAccount'),'title':value('bankTitle'),'type':value('bankType'),
         'bank':value('bankName'),'city':value('bankCity'),'branch':value('bankBranch'),
         'open':value('bankOpen'),'close':value('bankClose'),
