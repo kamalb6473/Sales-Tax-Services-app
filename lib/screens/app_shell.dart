@@ -344,6 +344,11 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           field('district','District',required:true),
           field('city','City / Tehsil (with ZIP code)',required:true),
           field('area','Area / town'),
+          Text(
+            AppStrings.t('Choose the service that best describes the work you do. You can search the service chapters below; goods chapters are not shown here.'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 10),
           CpcServicePicker(
             onChanged: (selection) => setState(() => serviceSelection = selection),
           ),
