@@ -249,7 +249,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     try {
       registration = jsonDecode(widget.user['registration_data'] as String? ?? '{}') as Map<String, dynamic>;
     } catch (_) {}
-    final explicitRate = double.tryParse((registration['taxRate'] ?? registration['ratePercent'] ?? '').toString());
+    final explicitRate = double.tryParse((registration['taxRate'] ?? registration['ratePercent'] ?? registration['rate'] ?? '').toString().replaceAll('%', '').trim());
     if (explicitRate != null && explicitRate > 0) return explicitRate;
     final description = (_cpcService['description'] ?? '').toLowerCase();
     if (description.contains('telecommunication') || description.contains('telephone') ||
@@ -1142,16 +1142,18 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             TextField(controller: controllers['date'], decoration: InputDecoration(labelText: AppStrings.t('Invoice date (YYYY-MM-DD)'))),
           ],
           TextField(controller: controllers['value'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Service amount (PKR)' : 'Purchase amount (PKR)'))),
+            decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Service amount before sales tax (PKR)' : 'Purchase amount (PKR)'))),
           if (!isSale)
             TextField(controller: controllers['tax'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(labelText: AppStrings.t('Sales tax on purchase (PKR)'))),
-          if (isSale && !unregistered) ...[
-            CheckboxListTile(contentPadding: EdgeInsets.zero, value: withholding,
-              onChanged: (v) => refresh(() => withholding = v ?? false),
-              title: Text(AppStrings.t('Did you withhold tax from this customer?'))),
-            if (withholding) TextField(controller: controllers['withheld'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: AppStrings.t('Tax withheld (PKR)'))),
+          if (isSale) ...[
+            if (!unregistered) ...[
+              CheckboxListTile(contentPadding: EdgeInsets.zero, value: withholding,
+                onChanged: (v) => refresh(() => withholding = v ?? false),
+                title: Text(AppStrings.t('Did you withhold tax from this customer?'))),
+              if (withholding) TextField(controller: controllers['withheld'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: AppStrings.t('Tax withheld (PKR)'))),
+            ],
           ] else
             CheckboxListTile(contentPadding: EdgeInsets.zero, value: eligible,
               onChanged: (v) => refresh(() => eligible = v ?? false),
