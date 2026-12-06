@@ -108,6 +108,7 @@ class AnnualReturnExportService {
     summary.appendRow([TextCellValue('Business'), TextCellValue(_display(taxpayer['business_name']))]);
     summary.appendRow([TextCellValue('NTN'), TextCellValue(_display(taxpayer['ntn']))]);
     summary.appendRow([TextCellValue('Tax year'), IntCellValue(year)]);
+    summary.appendRow([TextCellValue('LOCAL PROTOTYPE EXPORT - NOT AN OFFICIAL BRA FILING OR RECEIPT')]);
     summary.appendRow([]);
     summary.appendRow([
       for (final h in ['Tax period', 'Filing status', 'Submitted returns', 'Sales', 'Purchases', 'Output tax', 'Input tax', 'Payable'])
@@ -242,6 +243,8 @@ class AnnualReturnExportService {
         pw.Text('Taxpayer: ${_display(taxpayer['name'])}'),
         pw.Text('Business: ${_display(taxpayer['business_name'])}'),
         pw.Text('NTN: ${_display(taxpayer['ntn'])}'),
+        pw.Text('LOCAL PROTOTYPE EXPORT - NOT AN OFFICIAL BRA FILING OR RECEIPT',
+            style: pw.TextStyle(fontSize: 8, color: PdfColors.red)),
         pw.SizedBox(height: 14),
         pw.Text('Monthly filing summary',
             style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
