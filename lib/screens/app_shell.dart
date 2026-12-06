@@ -266,7 +266,10 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           choice('Taxpayer type',taxpayerType,['Individual','AOP','Company'],(v)=>setState(()=>taxpayerType=v!)),
           choice('Status',residency,['Resident','Non-Resident'],(v)=>setState(()=>residency=v!)),
           if (residency == 'Non-Resident') field('country','Country',required:true),
-          if (residency == 'Resident' && taxpayerType == 'Individual') field('cnic','CNIC number',required:true),
+          if (residency == 'Resident' && taxpayerType == 'Individual') ...[
+            field('cnic','CNIC number',required:true),
+            field('dob','Date of birth',required:true),
+          ],
           if (residency == 'Non-Resident') field('passport','Passport number',required:true),
           if (taxpayerType != 'Individual') ...[
             field('incorporation','Registration / incorporation number',required:true),
