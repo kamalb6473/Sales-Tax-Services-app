@@ -1017,11 +1017,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         _computedLine(9, _calculate()),
         _amountField(10),
         _computedLine(11, _calculate()),
-        _amountField(12),
-        _amountField(14),
+        _computedLine(12, _calculate()),
         _amountField(15),
         _amountField(16),
-        _amountField(18),
       ] else ...[
         if (easy) _questionAmountField(9, 'What is the value of services you provided in Balochistan?') else _amountField(9),
         if (easy) _questionAmountField(10, 'What is the value of services exported, if any?') else _amountField(10),
