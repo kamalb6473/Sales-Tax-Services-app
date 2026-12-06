@@ -718,5 +718,7 @@
   "This will mark the local application as rejected.": "اس سے مقامی درخواست مسترد شدہ نشان زد ہو جائے گی۔",
   "Enter a valid document date and invoice or goods-declaration number.": "دستاویز کی درست تاریخ اور انوائس یا گڈز ڈیکلریشن نمبر درج کریں۔",
   "This purchase invoice or import declaration is outside the current period and six succeeding tax-period claim window under Rule 26(1).": "یہ خریداری کی انوائس یا درآمدی ڈیکلریشن موجودہ مدت اور رول 26(1) کے تحت اگلی چھ ٹیکس مدتوں کی دعویٰ کرنے کی مدت سے باہر ہے۔",
-  "For Annex-C, identify each row as Services or Goods. Split mixed invoices into separate rows.": "ضمیمہ C میں ہر اندراج کی قسم خدمات یا اشیا منتخب کریں۔ مخلوط انوائس کو الگ الگ اندراجات میں تقسیم کریں۔"
+  "For Annex-C, identify each row as Services or Goods. Split mixed invoices into separate rows.": "Annex-C کے لیے ہر اندراج کی قسم Services یا Goods درج کریں۔ مخلوط انوائسز کو الگ الگ اندراجات میں تقسیم کریں۔",
+  "Non-creditable input tax for this purchase (PKR)": "اس خریداری کا ناقابلِ کلیم ان پٹ ٹیکس (روپے)",
+  "Sale type (enter Services or Goods)": "فروخت کی قسم (Services یا Goods درج کریں)"
 }
