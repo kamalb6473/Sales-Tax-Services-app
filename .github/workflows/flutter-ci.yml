@@ -15,7 +15,7 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Generate platform projects
+      - name: Generate Android and iOS platform projects
         run: flutter create . --platforms=android,ios
       - run: flutter pub get
       - run: flutter analyze
@@ -25,3 +25,17 @@ jobs:
         with:
           name: sales-tax-services-android
           path: build/app/outputs/flutter-apk/app-release.apk
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android and iOS platform projects
+        run: flutter create . --platforms=android,ios
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter build ios --release --no-codesign
