@@ -147,6 +147,8 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final sourceLabel = loadedFullMaster
+        ? 'full service subclass hierarchy' : 'service-sector quick index';
     final groups = category == null ? const <String>[] : catalog[category!]!.keys.toList();
     final options = category == null || subcategory == null
         ? const <String, String>{} : catalog[category!]![subcategory!]!;
@@ -192,7 +194,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
           onChanged: options.isEmpty ? null : _selectCode,
         ),
         const SizedBox(height: 6),
-        Text('Classification source: $cpcVersion • ${loadedFullMaster ? 'full service subclass hierarchy' : 'service-sector quick index'}',
+        Text('Classification source: $cpcVersion • $sourceLabel',
           style: Theme.of(context).textTheme.bodySmall),
       ],
     );
