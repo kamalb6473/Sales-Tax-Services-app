@@ -318,7 +318,7 @@ class TaxDatabase {
           switch (entry.key) {
             case 'Registered person name': registration['registeredName'] = entry.value; updates['name'] = entry.value; break;
             case 'Business / trade name': registration['tradeName'] = entry.value; updates['business_name'] = entry.value; break;
-            case 'NTN / CNIC / incorporation number': updates['ntn'] = entry.value; break;
+            case 'NTN / CNIC / incorporation number': registration['cnic'] = entry.value; updates['ntn'] = entry.value; break;
             case 'Contact phone': contact['phone'] = entry.value; updates['phone'] = entry.value; break;
             case 'Registered business address': address
               ..clear()
@@ -355,7 +355,4 @@ class TaxDatabase {
     await (await database).update('notices', {'status':status}, where:'id = ?', whereArgs:[id]);
   }
 
-  Future<void> updateProfile(int id, Map<String,Object?> values) async {
-    await (await database).update('taxpayers', values, where:'id = ?', whereArgs:[id]);
-  }
 }
