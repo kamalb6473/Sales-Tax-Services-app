@@ -702,9 +702,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Map<String, dynamic> _makeResult(String status) {
     final values = _calculate();
-    // A 1 Click Filing template represents the monthly service-tax summary
-    // in Annexure C. The identifier is deliberately marked as dummy and is
-    // never presented as a real registered taxpayer NTN.
+    // A statutory template summary uses the prescribed unregistered end-consumer
+    // NTN from the BSTS-03 Annexure-C note; it is not a taxpayer identity.
     final annexures = <String, dynamic>{
       for (final entry in _annexureRows.entries)
         entry.key: entry.value
@@ -722,7 +721,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         ...(annexures['C'] as List<Map<String, String>>),
         {
           'party': 'Unregistered Taxpayer',
-          'identifier': 'Dummy NTN: 0000000-0',
+          'identifier': '9999999-1',
           'district': '',
           'documentType': 'BRA tax template summary',
           'documentNumber': 'TEMPLATE-${_period.text.trim()}-${template.id}',
@@ -734,7 +733,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           'tax': _templateTax.toStringAsFixed(2),
           'withheld': '0',
           'saleType': 'Services',
-          'notes': 'Automatically generated from the selected 1 Click Filing tax template; Dummy NTN used for Annexure C identification only.',
+          'notes': 'Automatically generated summary for an unregistered end-consumer using the prescribed Annexure-C identifier.',
           'templateGenerated': 'true',
         },
       ];
