@@ -809,5 +809,6 @@
   "What was the total value of goods you imported this month?": "اس ماہ درآمد کردہ سامان کی کل مالیت کتنی تھی؟",
   "Enter a valid non-negative quantity.": "درست صفر یا اس سے زیادہ مقدار درج کریں۔",
   "Unregistered": "غیر رجسٹرڈ",
-  "Enter a valid positive amount": "درست مثبت رقم درج کریں"
+  "Enter a valid positive amount": "درست مثبت رقم درج کریں",
+  "Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment.": "خریداری کا اندراج محفوظ ہے، لیکن اس فائلنگ طریقے یا ٹیکس کے اطلاق میں ان پٹ ٹیکس کریڈٹ یا اگلی مدت میں منتقلی دستیاب نہیں۔"
 }
