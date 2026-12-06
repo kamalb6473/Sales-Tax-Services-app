@@ -61,6 +61,10 @@ Official rule text: https://ebra.com.pk/storage/uploads/downloads/1715239876.pdf
 Official BSTS-04 form (Rule 165): https://ebra.com.pk/storage/uploads/downloads/1715240057.pdf
 Official eBRA portal: https://ebra.com.pk/
 
+BRA's published taxpayer payment guide also describes the portal sequence: log in, open e-Payments → Sales Tax on Services, retrieve taxpayer particulars using FTN/NTN/BSTN, select the tax year, open the Sales Tax link under Create Payment Slip, enter payment details and payment instrument particulars, create and confirm the slip, then use the displayed PSID for payment at a designated NBP branch. The bank issues the CPR as proof of payment. This guide describes portal operations; it does not disclose a locally reproducible PSID algorithm.
+
+Official BRA payment guide: https://www.ebra.com.pk/public/assets/pdfs/HOWTOPAYTAXES.pdf
+
 **Important technical limitation:** the public rules and form specify the workflow and challan fields, but do not publish the PSID numbering algorithm, signing key, issuance endpoint/API contract, or payment-gateway credentials. A PSID is a server-issued payment identifier, not a value that can be safely reverse-engineered from the taxpayer number, period, or amount. This app therefore must not fabricate a PSID or barcode and must not present a local reference as payable.
 
 The app's challan feature creates a clearly labelled LOCAL-DRAFT reference and a BSTS-04-layout preview for record keeping only. It shows the B02387 head of account and the rule-based due-date reference, but explicitly states that no PSID has been issued. The local reference is not accepted by banks and does not prove payment. Actual PSID generation, payment status, CPR reconciliation and final e-filing require an authorised BRA integration or the official eBRA portal. No private API, credential, or cryptographic format has been guessed.
