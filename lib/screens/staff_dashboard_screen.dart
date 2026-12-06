@@ -21,10 +21,11 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   List<Map<String, dynamic>> payments = [];
   List<Map<String, dynamic>> notices = [];
   List<Map<String, dynamic>> users = [];
+  List<Map<String, dynamic>> updateRequests = [];
   Map<String, int> counts = {};
 
   bool get isAdmin => widget.user['role'] == 'admin';
-  static const labels = ['Overview', 'Return mega register', 'All returns', 'Issue notices', 'Payments', 'Search payments', 'Users', 'Taxpayers', 'Revenue monitoring'];
+  static const labels = ['Overview', 'Return mega register', 'All returns', 'Issue notices', 'Payments', 'Search payments', 'Users', 'Taxpayers', 'Revenue monitoring', 'Particular Update Requests'];
 
   @override
   void initState() {
@@ -80,6 +81,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         db.query('staff_users', orderBy: 'created_at DESC'),
         TaxDatabase.instance.staffCounts(),
       ]);
+      final requests = await TaxDatabase.instance.allParticularUpdateApplications();
       if (!mounted) return;
       setState(() {
         taxpayers = (result[0] as List).cast<Map<String, dynamic>>();
@@ -88,6 +90,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         notices = (result[3] as List).cast<Map<String, dynamic>>();
         users = (result[4] as List).cast<Map<String, dynamic>>();
         counts = result[5] as Map<String, int>;
+        updateRequests = requests;
         loading = false;
       });
     } catch (error) {
@@ -407,6 +410,55 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     ]);
   }
 
+  Widget particularUpdateRequestsPage() => ListView(
+    padding: const EdgeInsets.all(14),
+    children: [
+      Text('Particular Update Requests', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      const Text('Review taxpayer requests to amend the local taxpayer register. Approval updates this prototype’s local record only; it does not amend BRA/eBRA records.'),
+      const SizedBox(height: 10),
+      if (updateRequests.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('No update applications have been submitted.'))),
+      for (final request in updateRequests) Card(child: ExpansionTile(
+        leading: Icon(request['status'] == 'Pending' ? Icons.pending_actions : request['status'] == 'Approved' ? Icons.check_circle_outline : Icons.cancel_outlined),
+        title: Text('${request['taxpayer_name']} • ${request['application_number']}'),
+        subtitle: Text('${request['taxpayer_ntn']} • ${request['status']} • ${request['created_at']}'),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
+          Text('Reason: ${request['reason']}'),
+          const SizedBox(height: 8),
+          Text('Requested changes: ${request['requested_particulars']}'),
+          if (request['status'] == 'Pending') ...[
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, children: [
+              OutlinedButton.icon(onPressed: () => _reviewParticularUpdate(request, 'Rejected'), icon: const Icon(Icons.close), label: const Text('Reject')),
+              FilledButton.icon(onPressed: () => _reviewParticularUpdate(request, 'Approved'), icon: const Icon(Icons.check), label: const Text('Approve')),
+            ]),
+          ],
+        ],
+      )),
+    ],
+  );
+
+  Future<void> _reviewParticularUpdate(Map<String, dynamic> request, String decision) async {
+    final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: Text('$decision particular update?'),
+      content: Text(decision == 'Approved'
+        ? 'This will update the taxpayer details in this app’s local register. It will not change any official BRA record.'
+        : 'This will mark the local application as rejected.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(decision)),
+      ],
+    ));
+    if (confirmed != true) return;
+    try {
+      await TaxDatabase.instance.reviewParticularUpdate(request['id'] as int, decision);
+      await refresh();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Particular update request $decision.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not review request: $error')));
+    }
+  }
+
   Widget currentPage() {
     switch (section) {
       case 0: return overview();
@@ -418,15 +470,16 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       case 6: return isAdmin ? usersPage() : overview();
       case 7: return isAdmin ? taxpayersPage() : overview();
       case 8: return isAdmin ? revenuePage() : overview();
+      case 9: return particularUpdateRequestsPage();
       default: return overview();
     }
   }
 
-  List<int> get visibleSections => isAdmin ? List.generate(labels.length, (i) => i) : [0,1,2,3,4,5];
+  List<int> get visibleSections => isAdmin ? List.generate(labels.length, (i) => i) : [0,1,2,3,4,5,9];
   IconData sectionIcon(int index) => switch (index) {
     0 => Icons.dashboard_outlined, 1 => Icons.table_chart_outlined, 2 => Icons.receipt_long_outlined,
     3 => Icons.notifications_active_outlined, 4 => Icons.payments_outlined, 5 => Icons.search,
-    6 => Icons.manage_accounts_outlined, 7 => Icons.groups_outlined, _ => Icons.query_stats_outlined,
+    6 => Icons.manage_accounts_outlined, 7 => Icons.groups_outlined, 8 => Icons.query_stats_outlined, _ => Icons.assignment_outlined,
   };
 
   @override
