@@ -55,7 +55,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
     final existing = await TaxDatabase.instance.challanForReturn(selected['id'] as int);
     if (existing != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Challan ${existing['number']} already exists for this return.')),
+        SnackBar(content: Text('${AppStrings.t('Challan')} ${existing['number']} ${AppStrings.t('already exists for this return.')}')),
       );
       return;
     }
