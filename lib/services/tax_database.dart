@@ -10,11 +10,24 @@ class TaxDatabase {
 
   String hash(String value) => sha256.convert(utf8.encode(value)).toString();
 
+  Future<String> getLanguage() async {
+    final rows = await (await database).query('app_settings',
+      columns: ['setting_value'], where: 'setting_key = ?', whereArgs: ['language'], limit: 1);
+    return rows.isEmpty ? 'en' : rows.first['setting_value'] as String;
+  }
+
+  Future<void> setLanguage(String language) async {
+    if (language != 'en' && language != 'ur') throw ArgumentError('Unsupported language');
+    await (await database).insert('app_settings', {
+      'setting_key': 'language', 'setting_value': language,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
   Future<Database> get database async {
     if (_db != null) return _db!;
     final root = await getDatabasesPath();
     _db = await openDatabase(join(root, 'sales_tax_services.db'),
-      version: 9, onUpgrade: (db, oldVersion, newVersion) async {
+      version: 10, onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 3) { await db.execute("ALTER TABLE taxpayers ADD COLUMN registration_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 4) {
@@ -37,6 +50,10 @@ class TaxDatabase {
         if (oldVersion < 8) {
           await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL)''');
         }
+        if (oldVersion < 10) {
+          await db.execute('CREATE TABLE app_settings(setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
+          await db.insert('app_settings', {'setting_key':'language','setting_value':'en'});
+        }
         if (oldVersion < 9) {
           await db.execute('ALTER TABLE tax_credit_balances RENAME TO tax_credit_balances_old');
           await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER NOT NULL, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL, PRIMARY KEY(taxpayer_id, period))''');
@@ -57,6 +74,8 @@ class TaxDatabase {
       }, onCreate: (db, version) async {
         await db.execute('''CREATE TABLE staff_users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,must_change_password INTEGER NOT NULL DEFAULT 1)''');
         await db.insert('staff_users', {'name':'System Administrator','email':'admin@taxpayer.pk','password_hash':hash('Admin@123'),'role':'admin','active':1,'created_at':DateTime.now().toIso8601String(),'must_change_password':1});
+        await db.execute('CREATE TABLE app_settings(setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
+        await db.insert('app_settings', {'setting_key':'language','setting_value':'en'});
         await db.execute('''CREATE TABLE taxpayers(
           id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
           email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
