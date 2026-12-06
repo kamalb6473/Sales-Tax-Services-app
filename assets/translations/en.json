@@ -848,5 +848,6 @@
   "Draft only - not filed": "Draft only - not filed",
   "Not filed - no return record": "Not filed - no return record",
   "Annual return archive saved successfully.": "Annual return archive saved successfully.",
-  "Could not export annual returns:": "Could not export annual returns:"
+  "Could not export annual returns:": "Could not export annual returns:",
+  "entries": "entries"
 }
