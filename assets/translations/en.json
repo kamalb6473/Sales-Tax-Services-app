@@ -721,5 +721,10 @@
   "For Annex-C, identify each row as Services or Goods. Split mixed invoices into separate rows.": "For Annex-C, identify each row as Services or Goods. Split mixed invoices into separate rows.",
   "Non-creditable input tax for this purchase (PKR)": "Non-creditable input tax for this purchase (PKR)",
   "Sale type (enter Services or Goods)": "Sale type (enter Services or Goods)",
-  "The document date cannot be after the selected tax period.": "The document date cannot be after the selected tax period."
+  "The document date cannot be after the selected tax period.": "The document date cannot be after the selected tax period.",
+  "Return filing methods (submitted returns)": "Return filing methods (submitted returns)",
+  "Easy": "Easy",
+  "Manual": "Manual",
+  "Template / 1 Click": "Template / 1 Click",
+  "All methods create the same BSTS-03 return record and have equal filing status. Method counts are for internal organization only.": "All methods create the same BSTS-03 return record and have equal filing status. Method counts are for internal organization only."
 }
