@@ -99,3 +99,12 @@ All taxpayer records are stored in the app's local SQLite database. There are no
 
 ## CI
 The GitHub Actions workflow is manual-only while development continues. It runs Flutter analysis and widget tests, builds an Android release APK, and compiles the iOS release target without code signing when dispatched.
+
+
+## Important independence and connectivity notice
+
+This repository contains an independent, offline-first taxpayer-services prototype. It is **not developed, operated, endorsed, sponsored, or authorised by the Balochistan Revenue Authority (BRA)** or the Government of Balochistan.
+
+The app is **not connected to the official eBRA website or BRA systems**. Registration details, returns, notices, challans, taxpayer statuses, and payment records are stored or simulated locally for demonstration and are not transmitted to BRA. A locally generated PDF or displayed status is not an official filing, assessment, challan, receipt, or confirmation of payment.
+
+For official services, users must visit [https://ebra.com.pk/](https://ebra.com.pk/). Always verify current forms, rates, deadlines, and filing requirements with BRA before relying on a calculation or document.
