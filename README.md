@@ -13,6 +13,14 @@ Offline-first Flutter taxpayer application for Android and iOS, backed by a devi
 - Notices with read/resolved status
 - Demo-only Active/Blocked status switch for testing
 
+## Official BRA return template
+
+The return-entry workflow follows the Government of Balochistan / Balochistan Revenue Authority BSTS-03 Sales Tax on Services Return (Balochistan Sales Tax on Services Rules, 2018). It includes the taxpayer registry, the 30 numbered main-return fields, and local entry sections for Annexures A–E (domestic purchases, imports, domestic sales, exports, and capital goods / fixed assets).
+
+Official source template: https://www.ebra.com.pk/storage/uploads/downloads/1715240041.pdf
+
+The offline PDF export includes the BSTS-03 heading, registry, numbered computation and annexure pages. Annexure capture is currently a prototype common transaction-detail layout, not a field-for-field replica of every BRA annexure column. The tax rates and legal admissibility rules are not inferred or hardcoded; the taxpayer enters amounts and the app computes only the printed arithmetic relationships. The official form's legal rules, line descriptions and annexure-specific requirements must be checked before production use.
+
 ## Demo account
 - Email: `demo@taxpayer.pk`
 - Password: `Demo@123`
