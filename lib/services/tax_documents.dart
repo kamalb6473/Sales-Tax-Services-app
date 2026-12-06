@@ -32,23 +32,21 @@ const Map<String, String> _annexureTitles = {
 };
 
 class TaxDocuments {
-  /// Android exports are written to the public Downloads collection with an
-  /// explicit PDF MIME type, then opened through ACTION_VIEW so Android can
-  /// route the content URI to the user's default PDF reader.
+  /// Android exports are saved as real .pdf files with the PDF MIME type,
+  /// then opened through ACTION_VIEW so Android routes them to a PDF reader.
   /// Other platforms retain the native share/export flow.
   static Future<void> _exportPdf(Uint8List bytes, String filename) async {
     if (Platform.isAndroid) {
       final name = filename.toLowerCase().endsWith('.pdf')
           ? filename.substring(0, filename.length - 4)
           : filename;
-      final uri = await FileSaver.instance.saveToDownloads(
+      final path = await FileSaver.instance.saveFile(
         name: name,
         bytes: bytes,
         fileExtension: 'pdf',
         mimeType: MimeType.pdf,
-        subfolder: 'Sales Tax Services',
       );
-      await OpenFilex.open(uri, type: 'application/pdf');
+      await OpenFilex.open(path, type: 'application/pdf');
       return;
     }
     await Printing.sharePdf(bytes: bytes, filename: filename);
