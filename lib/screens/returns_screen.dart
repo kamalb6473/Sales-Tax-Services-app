@@ -1289,7 +1289,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             decoration: InputDecoration(labelText: AppStrings.t('Registered service')),
             items: [
               DropdownMenuItem(value: '', child: Text(AppStrings.t('Select your registered service'))),
-              DropdownMenuItem(value: '__exempt__', child: Text(AppStrings.t('Exempt / non-taxable service'))),
+              if (_filingMode == 'easy') DropdownMenuItem(value: '__exempt__', child: Text(AppStrings.t('Exempt / non-taxable service'))),
               for (final t in braTaxTemplates) DropdownMenuItem(value: t.id, child: Text(AppStrings.t(t.title))),
             ],
             onChanged: (v) => setState(() {
@@ -1313,7 +1313,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           ],
         ]);
       case 'specialRateQuestion':
-        return _yesNo('Does your BRA registration or official tax record mention a reduced rate or a fixed monthly / per-service tax amount?', _guidedSpecialRate, (v) => setState(() {
+        return _yesNo('Does your BRA registration or official tax record show an exempt service, reduced rate or fixed monthly / per-service tax amount?', _guidedSpecialRate, (v) => setState(() {
           _guidedSpecialRate = v;
           _guidedExempt = false;
           _selectedTaxTemplateId = null;
@@ -1379,6 +1379,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             Text(AppStrings.t('No services were reported. Any BRA-approved previous credit will be preserved in the return calculation.')),
           if (_guidedServices == false && _selectedTaxTemplate != null)
             Text(AppStrings.t('A monthly minimum or fixed statutory charge may still apply under your selected service template.')),
+          if (_guidedExempt) Text(AppStrings.t('Your service is exempt. No output tax or purchase-tax deduction is included.')),
           if (_guidedPurchases == false) Text(AppStrings.t('You chose No purchases. No purchase-tax deduction has been included.')),
           Card(child: ListTile(title: Text(AppStrings.t('Total services provided')), trailing: Text(_fmt(v[9] ?? 0)))),
           Card(child: ListTile(title: Text(AppStrings.t('Sales tax calculated')), trailing: Text(_fmt(v[11] ?? 0)))),
