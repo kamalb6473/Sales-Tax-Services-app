@@ -290,6 +290,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             padding: const EdgeInsets.only(bottom: 8),
             child: TextField(
               controller: entry.value,
+              onChanged: entry.key == 'category' ? (_) => annexureCpc = {} : null,
               keyboardType: ['rate','value','tax','withheld'].contains(entry.key) ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
               decoration: InputDecoration(labelText: labels[entry.key]),
             ),
