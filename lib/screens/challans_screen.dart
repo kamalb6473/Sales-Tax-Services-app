@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_strings.dart';
 import '../services/tax_database.dart';
 import '../services/tax_documents.dart';
 
@@ -45,7 +46,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
     final submitted = returns.where((item) => item['status'] == 'Submitted').toList();
     if (submitted.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Submit a return before generating a challan.')),
+        const SnackBar(content: Text(AppStrings.t('Submit a return before generating a challan.'))),
       );
       return;
     }
@@ -62,7 +63,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
     final amount = (selected['payable'] as num).toDouble();
     if (amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No payment is due for this return.')),
+        const SnackBar(content: Text(AppStrings.t('No payment is due for this return.'))),
       );
       return;
     }
@@ -100,7 +101,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
     await load();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Local demo payment recorded. This is not a BRA payment or CPR.')),
+        const SnackBar(content: Text(AppStrings.t('Local demo payment recorded. This is not a BRA payment or CPR.'))),
       );
     }
   }
@@ -152,7 +153,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
       body: loading
         ? const Center(child: CircularProgressIndicator())
         : (challans.isEmpty && payments.isEmpty)
-          ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('No challans or payments yet. Generate a local BSTS-04 draft for preview only. A valid PSID must be obtained from the official eBRA portal.')))
+          ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text(AppStrings.t('No challans or payments yet. Generate a local BSTS-04 draft for preview only. A valid PSID must be obtained from the official eBRA portal.'))))
           : ListView(
               padding: const EdgeInsets.all(12),
               children: [
@@ -168,8 +169,8 @@ class _ChallansScreenState extends State<ChallansScreen> {
                       },
                       itemBuilder: (_) => [
                         if (challan['status'] == 'Unpaid')
-                          const PopupMenuItem(value: 'pay', child: Text('Simulate payment')),
-                        const PopupMenuItem(value: 'pdf', child: Text('Export challan PDF')),
+                          const PopupMenuItem(value: 'pay', child: Text(AppStrings.t('Simulate payment'))),
+                        const PopupMenuItem(value: 'pdf', child: Text(AppStrings.t('Export challan PDF'))),
                       ],
                     ),
                     onTap: () => showChallan(challan),
