@@ -90,7 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         SizedBox(height: 8),
         OutlinedButton.icon(onPressed: widget.onSignOut, icon: const Icon(Icons.logout), label: Text(AppStrings.t('Sign out'))),
         SizedBox(height: 8),
-        Text('This app currently reads the taxpayer record from its device-local register. It is not connected to BRA/eBRA, so these particulars are not live authority records until an authorised BRA integration is configured.',
+        Text(AppStrings.t('This app currently reads the taxpayer record from its device-local register. It is not connected to BRA/eBRA, so these particulars are not live authority records until an authorised BRA integration is configured.'),
           style: TextStyle(fontSize: 12, color: Colors.black54)),
       ],
     ));
