@@ -361,12 +361,25 @@ class TaxDatabase {
   Future<void> saveCpcTaxRate({required String code, required String version,
       required String description, required double rate, int? adminId}) async {
     final normalized = code.trim();
-    if (!RegExp(r'^[0-9]{5}
-    if (status != 'Active' && status != 'Blocked') {
-      throw ArgumentError('Unsupported taxpayer status');
+    if (!RegExp(r'^[0-9]{5}$').hasMatch(normalized)) {
+      throw ArgumentError('CPC code must be a five-digit service subclass');
     }
-    await (await database).update('taxpayers', {'status':status},
-      where:'id = ?', whereArgs:[id]);
+    if (!rate.isFinite || rate < 0 || rate > 100 || rate == 15) {
+      throw ArgumentError('Configure only rates below or above 15%; exactly 15% is the default');
+    }
+    await (await database).insert('cpc_tax_rates', {
+      'cpc_code': normalized,
+      'cpc_version': version.trim().isEmpty ? 'UN CPC Version 1.1' : version.trim(),
+      'description': description.trim(),
+      'rate_percent': rate,
+      'updated_at': DateTime.now().toIso8601String(),
+      'updated_by': adminId,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteCpcTaxRate(String code) async {
+    await (await database).delete('cpc_tax_rates',
+      where: 'cpc_code = ?', whereArgs: [code.trim()]);
   }
 
   Future<void> payChallan(Map<String,dynamic> challan, int taxpayerId, String method) async {
