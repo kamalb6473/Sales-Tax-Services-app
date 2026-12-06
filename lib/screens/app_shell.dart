@@ -51,7 +51,12 @@ class _AppShellState extends State<AppShell> {
         title: const BraBrand(compact: true, onDark: true),
         actions: [IconButton(onPressed: signOut, tooltip: 'Sign out', icon: const Icon(Icons.logout))],
       ),
-      body: IndexedStack(index: tab, children: pages),
+      body: Column(
+        children: [
+          Expanded(child: IndexedStack(index: tab, children: pages)),
+          const _IndependentAppNotice(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (value) => setState(() => tab = value),
@@ -578,4 +583,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
+}
+
+
+/// Persistent notice shown on every authenticated screen so local records,
+/// simulated statuses and generated documents cannot be mistaken for BRA data.
+class _IndependentAppNotice extends StatelessWidget {
+  const _IndependentAppNotice();
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFFFFF4D6),
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.info_outline, size: 18, color: Color(0xFF795500)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Independent prototype — not developed, operated, endorsed or authorised by BRA. '
+                'This app is NOT connected to the official eBRA website; registrations, returns '
+                'and payments are not submitted to BRA.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: const Color(0xFF604900),
+                  height: 1.25,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
