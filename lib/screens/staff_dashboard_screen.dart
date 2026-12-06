@@ -81,11 +81,11 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       ]);
       if (!mounted) return;
       setState(() {
-        taxpayers = result[0];
-        returns = result[1];
-        payments = result[2];
-        notices = result[3];
-        users = result[4];
+        taxpayers = (result[0] as List).cast<Map<String, dynamic>>();
+        returns = (result[1] as List).cast<Map<String, dynamic>>();
+        payments = (result[2] as List).cast<Map<String, dynamic>>();
+        notices = (result[3] as List).cast<Map<String, dynamic>>();
+        users = (result[4] as List).cast<Map<String, dynamic>>();
         counts = result[5] as Map<String, int>;
         loading = false;
       });
