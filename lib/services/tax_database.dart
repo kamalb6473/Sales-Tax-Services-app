@@ -171,6 +171,27 @@ class TaxDatabase {
   Future<int> saveReturn(Map<String,dynamic> data) async =>
     (await database).insert('returns', data);
 
+  Future<int> saveReturnDraft(Map<String, dynamic> data, {int? draftId}) async {
+    final db = await database;
+    if (draftId != null) {
+      await db.update('returns', data, where: 'id = ? AND status = ?', whereArgs: [draftId, 'Draft']);
+      return draftId;
+    }
+    final existing = await db.query('returns', columns: ['id'],
+      where: 'taxpayer_id = ? AND period = ? AND status = ?',
+      whereArgs: [data['taxpayer_id'], data['period'], 'Draft'], limit: 1);
+    if (existing.isNotEmpty) {
+      final id = existing.first['id'] as int;
+      await db.update('returns', data, where: 'id = ?', whereArgs: [id]);
+      return id;
+    }
+    return db.insert('returns', data);
+  }
+
+  Future<void> updateReturnRecord(int id, Map<String, dynamic> data) async {
+    await (await database).update('returns', data, where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<bool> returnPeriodExists(int taxpayerId, String period) async {
     final found = await (await database).query('returns', columns:['id'], where:'taxpayer_id = ? AND period = ?', whereArgs:[taxpayerId, period], limit:1);
     return found.isNotEmpty;
