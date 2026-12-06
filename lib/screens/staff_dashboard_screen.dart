@@ -245,7 +245,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
           if (visible.isEmpty && snapshot.connectionState == ConnectionState.done) Padding(padding: EdgeInsets.all(20), child: Text(AppStrings.t('No taxpayers match this filter.'))),
           if (visible.isNotEmpty) Card(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: DataTable(
             headingRowHeight: 48, dataRowMinHeight: 54, dataRowMaxHeight: 62,
-            columns: [DataColumn(label: Text(AppStrings.t('Taxpayer'))), for (int month = 1; month <= 12; month++) DataColumn(label: Text(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1]))],
+            columns: [DataColumn(label: Text(AppStrings.t('Taxpayer'))), for (int month = 1; month <= 12; month++) DataColumn(label: Text(AppStrings.t(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1])))],
             rows: [for (final t in visible) DataRow(cells: [
               DataCell(SizedBox(width: 180, child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text((t['business_name']?.toString().isNotEmpty == true ? t['business_name'] : t['name']).toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -261,7 +261,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     );
   }
 
-  Widget _legend(String label, String status) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(statusIcon(status), color: statusColor(status), size: 16), SizedBox(width: 4), Text(label, style: const TextStyle(fontSize: 11))]);
+  Widget _legend(String label, String status) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(statusIcon(status), color: statusColor(status), size: 16), SizedBox(width: 4), Text(AppStrings.t(label), style: const TextStyle(fontSize: 11))]);
 
   void showReturnDetails(Map<String, dynamic> record) {
     Map<String, dynamic> data = {};
@@ -312,7 +312,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       return !searchOnly || query.isEmpty || text.toLowerCase().contains(query.toLowerCase());
     }).toList();
     return ListView(padding: const EdgeInsets.all(14), children: [
-      Text(searchOnly ? 'Search payments' : 'Payments register', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      Text(AppStrings.t(searchOnly ? 'Search payments' : 'Payments register'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       Text('${filtered.length} ${AppStrings.t('local payment records')}'),
       TextField(decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, payment reference, method, amount or date')), onChanged: (v) => setState(() => query = v)),
       SizedBox(height: 8),
@@ -356,7 +356,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       leading: Icon(u['role'] == 'admin' ? Icons.admin_panel_settings_outlined : Icons.badge_outlined),
       title: Text(u['name'].toString()),
       subtitle: Text('${u['email']} • ${AppStrings.t(u['role'].toString())} • ${AppStrings.t(u['active'] == 1 ? 'Active' : 'Disabled')}'),
-      trailing: Text(u['must_change_password'] == 1 ? 'Password reset required' : 'Ready', style: const TextStyle(fontSize: 10)),
+      trailing: Text(AppStrings.t(u['must_change_password'] == 1 ? 'Password reset required' : 'Ready'), style: const TextStyle(fontSize: 10)),
     )),
   ]);
 
