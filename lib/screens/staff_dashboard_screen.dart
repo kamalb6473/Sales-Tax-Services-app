@@ -189,6 +189,14 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     ]),
   ));
 
+  Widget _methodCount(String label, int value, IconData icon) => Row(mainAxisSize: MainAxisSize.min, children: [
+    Icon(icon, size: 18, color: const Color(0xFF315D7D)),
+    SizedBox(width: 5),
+    Text(AppStrings.t(label)),
+    SizedBox(width: 4),
+    Text(value.toString(), style: const TextStyle(fontWeight: FontWeight.w800)),
+  ]);
+
   Widget overview() => ListView(padding: const EdgeInsets.all(16), children: [
     const BraBrand(compact: true),
     SizedBox(height: 10),
@@ -201,6 +209,18 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       metric('Nil returns', '${counts['nil'] ?? 0}', Icons.do_not_disturb_on_outlined, const Color(0xFFB7791F)),
       metric('Payments recorded', '${counts['paid'] ?? 0}', Icons.payments_outlined, const Color(0xFF16834A)),
     ]),
+    SizedBox(height: 12),
+    Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(AppStrings.t('Return filing methods (submitted returns)'), style: const TextStyle(fontWeight: FontWeight.w800)),
+      SizedBox(height: 8),
+      Wrap(spacing: 14, runSpacing: 8, children: [
+        _methodCount('Easy', counts['method_easy'] ?? 0, Icons.chat_bubble_outline),
+        _methodCount('Manual', counts['method_manual'] ?? 0, Icons.edit_note),
+        _methodCount('Template / 1 Click', counts['method_template'] ?? 0, Icons.flash_on_outlined),
+      ]),
+      SizedBox(height: 4),
+      Text(AppStrings.t('All methods create the same BSTS-03 return record and have equal filing status. Method counts are for internal organization only.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+    ]))),
     SizedBox(height: 12),
     Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(AppStrings.t('Quick actions'), style: TextStyle(fontWeight: FontWeight.w800)),
