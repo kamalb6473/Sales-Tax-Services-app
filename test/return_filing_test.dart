@@ -111,6 +111,7 @@ void main() {
     expect(find.text('BNTN / NTN / FTN'), findsOneWidget);
     expect(find.text('Registered address'), findsOneWidget);
     await tester.ensureVisible(find.text('View all registered details'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('View all registered details'));
     await tester.pumpAndSettle();
     expect(find.text('Registered bank account'), findsOneWidget);
