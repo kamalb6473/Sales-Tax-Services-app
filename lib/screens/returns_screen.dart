@@ -772,8 +772,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   }
 
   Future<void> _save(String status) async {
-    if (_busy || !_formKey.currentState!.validate()) return;
-    final hasCpcService = (_cpcService['code'] ?? '').isNotEmpty;
+    if (_busy || (_formKey.currentState != null && !_formKey.currentState!.validate())) return;
+    final hasCpcService = (_cpcService['code'] ?? '').isNotEmpty || (_cpcService['description'] ?? '').isNotEmpty;
     if (_name.text.trim().isEmpty || _registration.text.trim().isEmpty ||
         (!hasCpcService && _selectedTaxTemplate == null)) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Registered person name and BNTN/NTN/FTN are required. Select a CPC service or an eligible 1 Click Filing template.'))));
@@ -1249,7 +1249,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Widget _simpleWizard() {
     final stages = _simpleStages;
-    final index = (_step - 1).clamp(0, stages.length - 1);
+    final index = (_step - 1).clamp(0, stages.length - 1).toInt();
     final stage = stages[index];
     const names = {'welcome':'Welcome', 'profile':'Your profile', 'template':'Registered service',
       'activity':'Services this month', 'customers':'Your customers', 'purchaseQuestion':'Purchases',
