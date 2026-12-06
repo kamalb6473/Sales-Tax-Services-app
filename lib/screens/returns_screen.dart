@@ -1018,7 +1018,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (_annexureRows['B']!.isNotEmpty) _computedLine(2, _calculate()) else _amountField(2),
           if (_annexureRows['E']!.isNotEmpty) _computedLine(3, _calculate()) else _amountField(3),
           if (_annexureRows['A']!.isNotEmpty || _annexureRows['B']!.isNotEmpty || _taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(4, _calculate()) else _amountField(4),
-        ] else Card(child: ListTile(leading: const Icon(Icons.info_outline), title: Text(AppStrings.t('Purchases recorded; input tax not claimable')), subtitle: Text(AppStrings.t('Your registered rate is below 15%, so input tax cannot be claimed or carried forward.')))),
+        ] else Card(child: ListTile(leading: const Icon(Icons.info_outline), title: Text(AppStrings.t('Purchases recorded; input tax not claimable')), subtitle: Text(AppStrings.t('Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment.')))),
       ],
       _computedLine(5, _calculate()),
       if (easy) Card(child: ListTile(
@@ -1144,10 +1144,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     result.add('activity');
     if (_guidedServices == true) {
       result.add('customers');
-      if (_selectedTaxTemplate == null && !_guidedExempt) {
-        result.add('purchaseQuestion');
-        if (_guidedPurchases == true) result.add('purchases');
-      }
+      result.add('purchaseQuestion');
+      if (_guidedPurchases == true) result.add('purchases');
     }
     result.add('review');
     return result;
@@ -1399,7 +1397,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Card(child: ListTile(title: Text(AppStrings.t('Sales tax calculated')), trailing: Text(_fmt(v[11] ?? 0)))),
           if (_inputTaxClaimAllowed && _selectedTaxTemplate == null && (_guidedPurchases == true || _guidedCarryForward == true))
             Card(child: ListTile(title: Text(AppStrings.t('Tax credit applied')), trailing: Text(_fmt(v[12] ?? 0)))),
-          if (!_inputTaxClaimAllowed) Card(child: ListTile(leading: const Icon(Icons.info_outline), title: Text(AppStrings.t('Purchases recorded; input tax not claimable')), subtitle: Text(AppStrings.t('Your registered rate is below 15%, so purchases are recorded but no input-tax credit or carry-forward is allowed.')))),
+          if (!_inputTaxClaimAllowed) Card(child: ListTile(leading: const Icon(Icons.info_outline), title: Text(AppStrings.t('Purchases recorded; input tax not claimable')), subtitle: Text(AppStrings.t('Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment.')))),
           Card(child: ListTile(title: Text(AppStrings.t('Final amount to pay or claim')), trailing: Text(_fmt(v[29] ?? 0), style: const TextStyle(fontWeight: FontWeight.bold)))),
           const SizedBox(height: 12), _text('Authorized person name', _declarant), _text('Authorized person CNIC', _declarantCnic),
         ]);
