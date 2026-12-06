@@ -810,5 +810,18 @@
   "Enter a valid non-negative quantity.": "Enter a valid non-negative quantity.",
   "Unregistered": "Unregistered",
   "Enter a valid positive amount": "Enter a valid positive amount",
-  "Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment.": "Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment."
+  "Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment.": "Purchases are recorded, but input-tax credit and carry-forward are unavailable in this filing mode or tax treatment.",
+  "Choose the exact five-digit UN CPC service subclass. The configured rate is applied to every taxpayer filing against this CPC code.": "Choose the exact five-digit UN CPC service subclass. The configured rate is applied to every taxpayer filing against this CPC code.",
+  "Administrator tax rate (%)": "Administrator tax rate (%)",
+  "Enter a rate from 0 to 100.": "Enter a rate from 0 to 100.",
+  "Rates below 15% automatically prohibit input-tax claims and carry-forward in Professional and Template filing. Easy Filing never asks for input tax.": "Rates below 15% automatically prohibit input-tax claims and carry-forward in Professional and Template filing. Easy Filing never asks for input tax.",
+  "Save CPC rate": "Save CPC rate",
+  "Could not save CPC rate:": "Could not save CPC rate:",
+  "Administrator CPC tax rates": "Administrator CPC tax rates",
+  "Add CPC rate": "Add CPC rate",
+  "Tax rates are configured against CPC codes, not individual taxpayer accounts. When a taxpayer return loads its registered CPC code, the app retrieves the matching configured rate.": "Tax rates are configured against CPC codes, not individual taxpayer accounts. When a taxpayer return loads its registered CPC code, the app retrieves the matching configured rate.",
+  "A configured rate below 15% disables input-tax credit and carry-forward for that CPC code in Professional and Template filing. Easy Filing records purchases only.": "A configured rate below 15% disables input-tax credit and carry-forward for that CPC code in Professional and Template filing. Easy Filing records purchases only.",
+  "No CPC-specific rates configured yet. The app uses its standard default rate until an administrator adds a CPC override.": "No CPC-specific rates configured yet. The app uses its standard default rate until an administrator adds a CPC override.",
+  "Edit": "Edit",
+  "Delete": "Delete"
 }
