@@ -1377,7 +1377,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         }));
       case 'purchases':
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(AppStrings.t('Only purchases that meet BRA invoice, seller-registration, business-use and payment rules can reduce your tax.')),
+          Text(AppStrings.t('Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax.')),
           for (final r in _annexureRows['A']!) ListTile(title: Text(r['category'] ?? ''),
             subtitle: Text('${r['party']} • Rs. ${r['value']}' + (_inputTaxClaimAllowed ? ' • Tax Rs. ${r['tax']}' : '')),
             trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows['A']!.remove(r)))),
