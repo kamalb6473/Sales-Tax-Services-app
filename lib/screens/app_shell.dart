@@ -105,15 +105,16 @@ class _DashboardScreenState extends State<DashboardScreen>{
   Future<void> load()async{final t=await TaxDatabase.instance.totals(widget.user['id'] as int);if(mounted)setState(() { totals=t; loading=false; });}
   @override Widget build(BuildContext context){
     final u=widget.user;
+    final active = u['status'] == 'Active';
     return RefreshIndicator(onRefresh:load,child:ListView(padding:const EdgeInsets.all(16),children:[
       Text('Assalam-o-Alaikum, ${u['name']}',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.bold)),
       const SizedBox(height:4),Text('NTN: ${u['ntn']}  •  ${u['business_name']}'),
       const SizedBox(height:18),
       Card(child:Padding(padding:const EdgeInsets.all(18),child:Row(children:[
-        const CircleAvatar(backgroundColor:Color(0xFFE1F4ED),child:Icon(Icons.verified,color:Colors.green)),
+        CircleAvatar(backgroundColor:active?const Color(0xFFE1F4ED):const Color(0xFFFCE8E8),child:Icon(active?Icons.verified:Icons.block,color:active?Colors.green:Colors.red)),
         const SizedBox(width:14),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           const Text('Taxpayer status',style:TextStyle(color:Colors.grey)),
-          Text(u['status'] as String,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold,color:Colors.green)),
+          Text(u['status'] as String,style:TextStyle(fontSize:20,fontWeight:FontWeight.bold,color:active?Colors.green:Colors.red)),
           const Text('Local demo status • not authority verified',style:TextStyle(fontSize:11,color:Colors.grey)),
         ]))
       ]))),
