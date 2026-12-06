@@ -62,6 +62,10 @@ class TaxDatabase {
           period TEXT NOT NULL, sales REAL NOT NULL, purchases REAL NOT NULL,
           output_tax REAL NOT NULL, input_tax REAL NOT NULL, payable REAL NOT NULL,
           status TEXT NOT NULL, created_at TEXT NOT NULL, form_data TEXT NOT NULL DEFAULT '{}')''');
+        await db.execute('''CREATE TABLE tax_credit_balances(
+          taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL,
+          amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER,
+          updated_at TEXT NOT NULL)''');
         await db.execute('''CREATE TABLE challans(
           id INTEGER PRIMARY KEY AUTOINCREMENT, taxpayer_id INTEGER NOT NULL,
           return_id INTEGER, number TEXT NOT NULL UNIQUE, amount REAL NOT NULL,
