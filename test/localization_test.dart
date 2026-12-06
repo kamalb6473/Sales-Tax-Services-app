@@ -10,7 +10,7 @@ void main() {
 
   test('English and Urdu catalogues contain exactly the same keys', () {
     expect(AppStrings.missingUrduKeys, isEmpty);
-    expect(AppStrings.englishKeys, AppStrings.urduKeys);
+    expect(AppStrings.urduKeys.difference(AppStrings.englishKeys), isEmpty);
   });
 
   test('language switch resolves the same filing terms in both languages', () {
