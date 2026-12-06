@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../app_strings.dart';
 import 'package:flutter/services.dart';
 import '../services/cpc_catalog.dart';
 
@@ -159,7 +160,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
           value: category,
           isExpanded: true,
           decoration: const InputDecoration(
-            labelText: 'Business / service category',
+            labelText: AppStrings.t('Business / service category'),
             border: OutlineInputBorder(),
           ),
           items: catalog.keys.map((item) =>
@@ -171,7 +172,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
           value: subcategory,
           isExpanded: true,
           decoration: const InputDecoration(
-            labelText: 'Service subcategory',
+            labelText: AppStrings.t('Service subcategory'),
             border: OutlineInputBorder(),
           ),
           items: groups.map((item) =>
@@ -183,9 +184,9 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
           value: code,
           isExpanded: true,
           decoration: const InputDecoration(
-            labelText: 'Suggested UN CPC code',
+            labelText: AppStrings.t('Suggested UN CPC code'),
             border: OutlineInputBorder(),
-            helperText: 'Choose the closest description; confirm the code before filing.',
+            helperText: AppStrings.t('Choose the closest description; confirm the code before filing.'),
           ),
           items: options.entries.map((entry) => DropdownMenuItem(
             value: entry.key,
