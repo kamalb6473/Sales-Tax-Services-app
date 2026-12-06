@@ -13,15 +13,28 @@ Brand references: https://ebra.com.pk/ and https://www.psw.gov.pk/our-partners (
 - Local taxpayer profile editing
 - Dashboard with taxpayer status, return count, outstanding amount and notice count
 - Sales tax return preparation, calculation, draft saving and submission
-- Easy Mode question-and-answer return entry mapped to BSTS-03 lines, with a separate detailed-line mode
-- Optional reduced-rate / fixed-amount BRA tax templates; presets never replace ordinary Easy Mode questions
+- Separate BSTS-03 filing paths: Easy Filing (question-and-answer), 1 Click Filing (dedicated tax-template flow), and Manual Filing (numbered BSTS-03 lines)
+- Six-stage return wizard with explicit Back / Next navigation, progress indicator, step-by-step draft autosave, and ability to reopen and continue saved drafts
+- Reduced-rate / fixed-amount tax templates are available only in the separate 1 Click Filing path; they do not alter Easy Filing or Manual Filing
 - Return history, detail view and PDF export/share
 - Challan generation from submitted returns, challan detail view and PDF export/share
 - Simulated payment methods and local payment history
 - Notices with read/resolved status
 - Demo-only Active/Blocked status switch for testing
-- Separate local administrator/staff sign-in and a 12-month taxpayer filing register with not-filed, nil-filed, filed-unpaid and locally-paid indicators
-- Administrator-created local staff accounts; staff register is read-only
+- Separate local administrator/staff sign-in with a drawer-style staff workspace
+- Staff tools to issue local notices, view all returns, view payments and search payment references
+- Year-selectable taxpayer filing mega register, including historical years from 2018 onward, with not-filed, nil-filed, filed-unpaid and locally-paid indicators
+- Administrator tools to view staff users, all taxpayers and month-on-month revenue / taxpayer tax-dip monitoring
+
+## Interface and staff workspace
+
+The app uses a restrained navy and revenue-green palette with a soft green-grey page background, outlined form controls, bordered cards and a dark navigation bar. The taxpayer BSTS-03 workflow begins by asking the user to choose one filing mode. Easy Filing, 1 Click Filing and Manual Filing are separate paths and are not combined in a shared toggle-based form.
+
+Each return stage can be saved locally as a draft. Drafts are keyed to taxpayer and tax period, updated as the user progresses, and can be reopened from return history to continue editing. The final action stores the return as a local submitted demonstration record only.
+
+The staff drawer provides Overview, Return mega register, All returns, Issue notices, Payments and Search payments. Administrators additionally have Users, Taxpayers and Revenue monitoring. The mega register can select historical years from 2018 onward. Revenue monitoring compares adjacent months where both submitted-return records exist; it flags a reported decline of 20% or more and does not treat missing filing months as zero revenue.
+
+All staff and administrator functions operate on the same device-local SQLite data. Notices are local records, payment records are simulated, and revenue charts are based on locally saved returns. None of these screens are connected to BRA or a bank.
 
 ## Official BRA registration form
 
