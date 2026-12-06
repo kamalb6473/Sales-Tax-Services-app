@@ -277,7 +277,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       final registry = Map<String, dynamic>.from(saved['registry'] as Map? ?? {});
       final lines = Map<String, dynamic>.from(saved['lines'] as Map? ?? {});
       _filingMode = saved['filingMode']?.toString() ?? 'easy';
-      _step = ((saved['step'] as num?)?.toInt() ?? 1).clamp(1, 5);
+      _step = ((saved['step'] as num?)?.toInt() ?? 1).clamp(1, 5).toInt();
       _period.text = saved['period']?.toString() ?? _period.text;
       _name.text = registry['name']?.toString() ?? _name.text;
       _registration.text = registry['registration']?.toString() ?? _registration.text;
