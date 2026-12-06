@@ -9,25 +9,52 @@ permissions:
 jobs:
   import-cpc:
     runs-on: ubuntu-latest
+    # Serialize imports for a branch. The push step below still handles commits
+    # made by other workflows or humans while this job is running.
+    concurrency:
+      group: cpc-catalog-import-${{ github.ref }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Download and validate the official UN CPC 1.1 structure
         run: python scripts/import_cpc_v1_1.py
-      - name: Commit the complete CPC master asset
+      - name: Commit and safely push the complete CPC master asset
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/data/cpc_v1_1_full.json
+
           if git diff --cached --quiet; then
             echo "CPC master asset is already up to date."
-          else
-            git commit -m "Import complete UN CPC 1.1 master data"
-            git push origin "HEAD:${TARGET_BRANCH}"
+            exit 0
           fi
+
+          git commit -m "Import complete UN CPC 1.1 master data"
+
+          # Do not force-push: integrate newer main commits and retry if the
+          # branch advances between fetch and push.
+          for attempt in 1 2 3 4 5; do
+            echo "Synchronizing with origin/${TARGET_BRANCH} (attempt ${attempt}/5)"
+            git fetch origin "${TARGET_BRANCH}"
+            git rebase "origin/${TARGET_BRANCH}"
+
+            if git push origin "HEAD:refs/heads/${TARGET_BRANCH}"; then
+              echo "CPC master asset pushed successfully."
+              exit 0
+            fi
+
+            echo "Push raced with another branch update; retrying."
+            sleep 2
+          done
+
+          echo "::error::Could not push CPC asset after five synchronization attempts."
+          exit 1
