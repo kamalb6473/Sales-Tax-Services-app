@@ -164,7 +164,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
             border: OutlineInputBorder(),
           ),
           items: catalog.keys.map((item) =>
-            DropdownMenuItem(value: item, child: Text(item, overflow: TextOverflow.ellipsis))).toList(),
+            DropdownMenuItem(value: item, child: Text(AppStrings.t(item), overflow: TextOverflow.ellipsis))).toList(),
           onChanged: _selectCategory,
         ),
         SizedBox(height: 12),
@@ -190,12 +190,12 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
           ),
           items: options.entries.map((entry) => DropdownMenuItem(
             value: entry.key,
-            child: Text('${entry.key} — ${entry.value}', overflow: TextOverflow.ellipsis),
+            child: Text('${entry.key} — ${AppStrings.t(entry.value)}', overflow: TextOverflow.ellipsis),
           )).toList(),
           onChanged: options.isEmpty ? null : _selectCode,
         ),
         SizedBox(height: 6),
-        Text('Classification source: $cpcVersion • $sourceLabel',
+        Text('${AppStrings.t('Classification source')}: $cpcVersion • ${AppStrings.t(sourceLabel)}',
           style: Theme.of(context).textTheme.bodySmall),
       ],
     );
