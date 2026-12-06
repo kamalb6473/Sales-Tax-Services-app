@@ -544,7 +544,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       FilledButton.icon(onPressed: () => editCpcTaxRate(), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add CPC rate'))),
     ]),
     SizedBox(height: 8),
-    Text(AppStrings.t('Tax rates are configured against CPC codes, not individual taxpayer accounts. When a return loads its registered CPC code, the app retrieves the matching configured rate from this device's local database.')),
+    Text(AppStrings.t('Tax rates are configured against CPC codes, not individual taxpayer accounts. When a return loads its registered CPC code, the app retrieves the matching configured rate from the local database on this device.')),
     Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(AppStrings.t('A configured rate below 15% disables input-tax credit and carry-forward for that CPC code in Professional and Template filing. Easy Filing records purchases only.')))),
     if (cpcRates.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(AppStrings.t('No CPC-specific rates configured yet. This device uses its standard default rate until an administrator adds a CPC override. Rates do not synchronize to other devices in this offline prototype.')))),
     for (final item in cpcRates) Card(child: ListTile(
