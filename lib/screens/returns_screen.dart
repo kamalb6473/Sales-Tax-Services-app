@@ -243,8 +243,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     v[5] = v[1]! + v[2]! + v[3]! - v[4]!;
     v[8] = v[5]! + v[6]! + v[7]!;
     final template = _selectedTaxTemplate;
-    final templateIsUsable = template != null && (!template.requiresConfirmation || _eligibilityConfirmed);
-    v[11] = _easyMode && templateIsUsable ? _templateTax : v[9]! + v[10]!;
+    v[11] = _easyMode && template != null ? _templateTax : v[9]! + v[10]!;
     v[13] = v[11]! - (v[7]! + v[12]!);
     v[17] = (v[13]! > 0 ? v[13]! : 0) + v[15]! + v[16]!;
     v[19] = v[13]! < 0 && (v[13]! + v[18]!) < 0 ? -(v[13]! + v[18]!) : 0;
