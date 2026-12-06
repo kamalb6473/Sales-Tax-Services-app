@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/tax_database.dart';
+import '../services/tax_documents.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -144,6 +145,23 @@ class _ReturnsScreenState extends State<ReturnsScreen>{
  List<Map<String,dynamic>> items=[];bool loading=true;
  @override void initState(){super.initState();load();}
  Future<void> load()async{final v=await TaxDatabase.instance.rows('returns',widget.user['id']);if(mounted)setState(() { items=v; loading=false; });}
+ void _showReturnDetails(Map<String,dynamic> r){
+  showModalBottomSheet(context:context,isScrollControlled:true,builder:(ctx)=>Padding(
+   padding:const EdgeInsets.all(20),child:Wrap(spacing:10,runSpacing:8,children:[
+    Text('Return ${r['period']}',style:Theme.of(context).textTheme.titleLarge),
+    _detailRow('Reference','RET-${r['id']}'),
+    _detailRow('Status',r['status']),
+    _detailRow('Taxable sales','Rs. ${(r['sales'] as num).toStringAsFixed(2)}'),
+    _detailRow('Eligible purchases','Rs. ${(r['purchases'] as num).toStringAsFixed(2)}'),
+    _detailRow('Output tax','Rs. ${(r['output_tax'] as num).toStringAsFixed(2)}'),
+    _detailRow('Input tax','Rs. ${(r['input_tax'] as num).toStringAsFixed(2)}'),
+    _detailRow('Net payable','Rs. ${(r['payable'] as num).toStringAsFixed(2)}'),
+    FilledButton.icon(onPressed:()=>TaxDocuments.shareReturn(r,widget.user),icon:const Icon(Icons.picture_as_pdf),label:const Text('Export PDF')),
+   ]),
+  ));
+ }
+ Widget _detailRow(String label,String value)=>Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text(label),Text(value,style:const TextStyle(fontWeight:FontWeight.w600))]);
+
  Future<void> create()async{
   final period=TextEditingController(text:'${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2,'0')}');
   final sales=TextEditingController(),purchases=TextEditingController();
@@ -160,7 +178,18 @@ class _ReturnsScreenState extends State<ReturnsScreen>{
   await TaxDatabase.instance.saveReturn({'taxpayer_id':widget.user['id'],'period':period.text.trim(),'sales':s,'purchases':p,'output_tax':output,'input_tax':input,'payable':payable,'status':'Submitted','created_at':DateTime.now().toIso8601String()});
   await load();if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Return saved locally as submitted.')));
  }
- @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.transparent,floatingActionButton:FloatingActionButton.extended(onPressed:create,icon:const Icon(Icons.add),label:const Text('New return')),body:loading?const Center(child:CircularProgressIndicator()):items.isEmpty?const Center(child:Text('No returns yet. Tap New return to begin.')):ListView(padding:const EdgeInsets.all(12),children:items.map((r)=>Card(child:ListTile(leading:const Icon(Icons.receipt_long),title:Text('Tax period ${r['period']}'),subtitle:Text('Payable: Rs. ${(r['payable'] as num).toStringAsFixed(2)} • ${r['status']}'),trailing:Text('#${r['id']}')))).toList());
+ @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.transparent,floatingActionButton:FloatingActionButton.extended(onPressed:create,icon:const Icon(Icons.add),label:const Text('New return')),body:loading?const Center(child:CircularProgressIndicator()):items.isEmpty?const Center(child:Text('No returns yet. Tap New return to begin.')):ListView(padding:const EdgeInsets.all(12),children:items.map((r)=>Card(child:ListTile(
+  leading:const Icon(Icons.receipt_long),
+  title:Text('Tax period ${r['period']}'),
+  subtitle:Text('Payable: Rs. ${(r['payable'] as num).toStringAsFixed(2)} • ${r['status']}'),
+  trailing:PopupMenuButton<String>(
+    onSelected:(action){if(action=='pdf')TaxDocuments.shareReturn(r,widget.user);else _showReturnDetails(r);},
+    itemBuilder:(_)=>const [
+      PopupMenuItem(value:'details',child:Text('View details')),
+      PopupMenuItem(value:'pdf',child:Text('Export PDF')),
+    ]),
+  onTap:()=>_showReturnDetails(r),
+))).toList());
 }
 
 class ChallansScreen extends StatefulWidget{const ChallansScreen({super.key,required this.user});final Map<String,dynamic> user;@override State<ChallansScreen> createState()=>_ChallansScreenState();}
@@ -168,6 +197,7 @@ class _ChallansScreenState extends State<ChallansScreen>{
  List<Map<String,dynamic>> items=[];bool loading=true;
  @override void initState(){super.initState();load();}
  Future<void> load()async{final v=await TaxDatabase.instance.rows('challans',widget.user['id']);if(mounted)setState(() { items=v; loading=false; });}
+ Widget _challanLine(String label,String value)=>Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text(label),Text(value,style:const TextStyle(fontWeight:FontWeight.w600))]);
  Future<void> generate()async{
   final returns=await TaxDatabase.instance.rows('returns',widget.user['id']);
   if(returns.isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Submit a return before generating a challan.')));return;}
@@ -184,7 +214,25 @@ class _ChallansScreenState extends State<ChallansScreen>{
   await TaxDatabase.instance.payChallan(c,widget.user['id'],method);await load();
   if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Demo payment recorded locally. No money was transferred.')));
  }
- @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.transparent,floatingActionButton:FloatingActionButton.extended(onPressed:generate,icon:const Icon(Icons.add),label:const Text('Generate challan')),body:loading?const Center(child:CircularProgressIndicator()):items.isEmpty?const Center(child:Text('No challans generated yet.')):ListView(padding:const EdgeInsets.all(12),children:items.map((c)=>Card(child:ListTile(leading:const Icon(Icons.receipt),title:Text(c['number']),subtitle:Text('Rs. ${(c['amount'] as num).toStringAsFixed(2)} • ${c['status']}'),trailing:c['status']=='Unpaid'?TextButton(onPressed:()=>pay(c),child:const Text('Pay')):const Icon(Icons.check_circle,color:Colors.green)))).toList());
+ @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.transparent,floatingActionButton:FloatingActionButton.extended(onPressed:generate,icon:const Icon(Icons.add),label:const Text('Generate challan')),body:loading?const Center(child:CircularProgressIndicator()):items.isEmpty?const Center(child:Text('No challans generated yet.')):ListView(padding:const EdgeInsets.all(12),children:items.map((c)=>Card(child:ListTile(
+  leading:const Icon(Icons.receipt),
+  title:Text(c['number']),
+  subtitle:Text('Rs. ${(c['amount'] as num).toStringAsFixed(2)} • ${c['status']}'),
+  trailing:PopupMenuButton<String>(
+   onSelected:(action){if(action=='pdf')TaxDocuments.shareChallan(c,widget.user);else if(c['status']=='Unpaid')pay(c);},
+   itemBuilder:(_)=>[
+    if(c['status']=='Unpaid')const PopupMenuItem(value:'pay',child:Text('Simulate payment')),
+    const PopupMenuItem(value:'pdf',child:Text('Export challan PDF')),
+   ]),
+  onTap:()=>showModalBottomSheet(context:context,builder:(ctx)=>Padding(padding:const EdgeInsets.all(20),child:Wrap(spacing:12,runSpacing:10,children:[
+   Text('Challan ${c['number']}',style:Theme.of(context).textTheme.titleLarge),
+   _challanLine('Amount','Rs. ${(c['amount'] as num).toStringAsFixed(2)}'),
+   _challanLine('Status',c['status']),
+   _challanLine('Due date',(c['due_date'] as String).split('T').first),
+   FilledButton.icon(onPressed:()=>TaxDocuments.shareChallan(c,widget.user),icon:const Icon(Icons.picture_as_pdf),label:const Text('Export PDF')),
+   if(c['status']=='Unpaid')FilledButton(onPressed:()=>pay(c),child:const Text('Simulate payment')),
+  ]))),
+))).toList());
 }
 
 class NoticesScreen extends StatefulWidget{const NoticesScreen({super.key,required this.user});final Map<String,dynamic> user;@override State<NoticesScreen> createState()=>_NoticesScreenState();}
