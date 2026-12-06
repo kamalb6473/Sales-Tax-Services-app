@@ -37,5 +37,9 @@ class AppStrings {
     return result;
   }
 
+  static Set<String> get englishKeys => _english.keys.toSet();
+  static Set<String> get urduKeys => _urdu.keys.toSet();
+  static List<String> get missingUrduKeys => _english.keys.where((key) => !_urdu.containsKey(key)).toList();
+
   static bool get isUrdu => languageCode == 'ur';
 }
