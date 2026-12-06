@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sales_tax_services/screens/guidelines_screen.dart';
+import 'package:sales_tax_services/app_strings.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    await AppStrings.load();
+  });
+
   testWidgets('English taxpayer guidance renders registration and notice sections', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: GuidelinesScreen(urdu: false)));
     expect(find.text('Taxpayer guidance'), findsOneWidget);
