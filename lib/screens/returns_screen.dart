@@ -807,6 +807,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Future<bool> _persistDraftStep() async {
     if (_busy) return false;
+    await _loadConfiguredCpcRate();
+    if (!mounted) return false;
     if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(_period.text.trim())) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter the tax period as YYYY-MM before saving this draft.'))));
       return false;
@@ -837,7 +839,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   }
 
   Future<void> _save(String status) async {
-    if (_busy || (_formKey.currentState != null && !_formKey.currentState!.validate())) return;
+    if (_busy) return;
+    await _loadConfiguredCpcRate();
+    if (!mounted || (_formKey.currentState != null && !_formKey.currentState!.validate())) return;
     final hasCpcService = (_cpcService['code'] ?? '').isNotEmpty || (_cpcService['description'] ?? '').isNotEmpty;
     if (_name.text.trim().isEmpty || _registration.text.trim().isEmpty ||
         (!hasCpcService && _selectedTaxTemplate == null)) {
