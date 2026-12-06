@@ -27,7 +27,7 @@ class TaxDatabase {
     if (_db != null) return _db!;
     final root = await getDatabasesPath();
     _db = await openDatabase(join(root, 'sales_tax_services.db'),
-      version: 11, onUpgrade: (db, oldVersion, newVersion) async {
+      version: 12, onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 3) { await db.execute("ALTER TABLE taxpayers ADD COLUMN registration_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 4) {
@@ -49,6 +49,13 @@ class TaxDatabase {
         }
         if (oldVersion < 8) {
           await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL)''');
+        }
+        if (oldVersion < 12) {
+          await db.execute('''CREATE TABLE cpc_tax_rates(
+            cpc_code TEXT PRIMARY KEY, cpc_version TEXT NOT NULL,
+            description TEXT NOT NULL,
+            rate_percent REAL NOT NULL CHECK(rate_percent >= 0 AND rate_percent <= 100),
+            updated_at TEXT NOT NULL, updated_by INTEGER)''');
         }
         if (oldVersion < 11) {
           await db.execute("ALTER TABLE returns ADD COLUMN filing_method TEXT NOT NULL DEFAULT 'easy'");
@@ -90,6 +97,11 @@ class TaxDatabase {
             reviewed_at TEXT)''');
         }
       }, onCreate: (db, version) async {
+        await db.execute('''CREATE TABLE cpc_tax_rates(
+          cpc_code TEXT PRIMARY KEY, cpc_version TEXT NOT NULL,
+          description TEXT NOT NULL,
+          rate_percent REAL NOT NULL CHECK(rate_percent >= 0 AND rate_percent <= 100),
+          updated_at TEXT NOT NULL, updated_by INTEGER)''');
         await db.execute('''CREATE TABLE staff_users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,must_change_password INTEGER NOT NULL DEFAULT 1)''');
         await db.insert('staff_users', {'name':'System Administrator','email':'admin@taxpayer.pk','password_hash':hash('Admin@123'),'role':'admin','active':1,'created_at':DateTime.now().toIso8601String(),'must_change_password':1});
         await db.execute('CREATE TABLE app_settings(setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
@@ -333,6 +345,149 @@ class TaxDatabase {
       where:'return_id = ?', whereArgs:[returnId], limit:1);
     return found.isEmpty ? null : found.first;
   }
+
+  /// Gets only the administrator-configured rate for this CPC code.
+  Future<double?> cpcTaxRate(String cpcCode) async {
+    final code = cpcCode.trim();
+    if (code.isEmpty) return null;
+    final rows = await (await database).query('cpc_tax_rates', columns: ['rate_percent'],
+      where: 'cpc_code = ?', whereArgs: [code], limit: 1);
+    return rows.isEmpty ? null : (rows.first['rate_percent'] as num).toDouble();
+  }
+
+  Future<List<Map<String, dynamic>>> allCpcTaxRates() async =>
+      (await database).query('cpc_tax_rates', orderBy: 'cpc_code COLLATE NOCASE');
+
+  Future<void> saveCpcTaxRate({required String code, required String version,
+      required String description, required double rate, int? adminId}) async {
+    final normalized = code.trim();
+    if (!RegExp(r'^[0-9]{5}
+    if (status != 'Active' && status != 'Blocked') {
+      throw ArgumentError('Unsupported taxpayer status');
+    }
+    await (await database).update('taxpayers', {'status':status},
+      where:'id = ?', whereArgs:[id]);
+  }
+
+  Future<void> payChallan(Map<String,dynamic> challan, int taxpayerId, String method) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final reference = 'DEMO-${DateTime.now().millisecondsSinceEpoch}';
+      await txn.insert('payments', {
+        'taxpayer_id':taxpayerId,'challan_id':challan['id'],
+        'amount':challan['amount'],'method':method,'reference':reference,
+        'paid_at':DateTime.now().toIso8601String(),
+      });
+      await txn.update('challans', {'status':'Paid'},
+        where:'id = ?', whereArgs:[challan['id']]);
+    });
+  }
+
+  Future<int> saveDeregistrationApplication(Map<String, dynamic> data) async =>
+    (await database).insert('deregistration_applications', data);
+
+  Future<List<Map<String, dynamic>>> deregistrationApplications(int taxpayerId) async =>
+    (await database).query('deregistration_applications',
+      where: 'taxpayer_id = ?', whereArgs: [taxpayerId], orderBy: 'id DESC');
+
+  Future<Map<String, dynamic>?> taxpayerById(int id) async {
+    final rows = await (await database).query('taxpayers', where: 'id = ?', whereArgs: [id], limit: 1);
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<int> submitParticularUpdate({required int taxpayerId, required Map<String, String> requestedParticulars, required String reason}) async {
+    final db = await database;
+    final reference = 'PU-' + DateTime.now().millisecondsSinceEpoch.toString();
+    return db.insert('particular_update_applications', {
+      'taxpayer_id': taxpayerId, 'application_number': reference,
+      'requested_particulars': jsonEncode(requestedParticulars), 'reason': reason.trim(),
+      'status': 'Pending', 'created_at': DateTime.now().toIso8601String(),
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> particularUpdateApplications(int taxpayerId) async =>
+      (await database).query('particular_update_applications', where: 'taxpayer_id = ?', whereArgs: [taxpayerId], orderBy: 'id DESC');
+
+  Future<List<Map<String, dynamic>>> allParticularUpdateApplications() async {
+    final db = await database;
+    final requests = await db.query('particular_update_applications', orderBy: 'id DESC');
+    final result = <Map<String, dynamic>>[];
+    for (final request in requests) {
+      final taxpayer = await taxpayerById(request['taxpayer_id'] as int);
+      result.add({...request, 'taxpayer_name': taxpayer?['name'] ?? 'Unknown', 'taxpayer_ntn': taxpayer?['ntn'] ?? ''});
+    }
+    return result;
+  }
+
+  Future<void> reviewParticularUpdate(int id, String decision) async {
+    if (!['Approved', 'Rejected'].contains(decision)) throw ArgumentError('Invalid decision');
+    final db = await database;
+    await db.transaction((txn) async {
+      final rows = await txn.query('particular_update_applications', where: 'id = ?', whereArgs: [id], limit: 1);
+      if (rows.isEmpty || rows.first['status'] != 'Pending') throw StateError('This application is no longer pending.');
+      if (decision == 'Approved') {
+        final request = rows.first;
+        final requested = Map<String, dynamic>.from(jsonDecode(request['requested_particulars'] as String) as Map);
+        final taxpayerRows = await txn.query('taxpayers', where: 'id = ?', whereArgs: [request['taxpayer_id']], limit: 1);
+        if (taxpayerRows.isEmpty) throw StateError('Taxpayer record not found.');
+        final taxpayer = taxpayerRows.first;
+        final registration = Map<String, dynamic>.from(jsonDecode(taxpayer['registration_data'] as String? ?? '{}') as Map);
+        final address = Map<String, dynamic>.from(registration['address'] as Map? ?? {});
+        final contact = Map<String, dynamic>.from(registration['contact'] as Map? ?? {});
+        final updates = <String, Object?>{};
+        for (final entry in requested.entries) {
+          switch (entry.key) {
+            case 'Registered person name': registration['registeredName'] = entry.value; updates['name'] = entry.value; break;
+            case 'Business / trade name': registration['tradeName'] = entry.value; updates['business_name'] = entry.value; break;
+            case 'NTN / CNIC / incorporation number': registration['cnic'] = entry.value; updates['ntn'] = entry.value; break;
+            case 'Contact phone': contact['phone'] = entry.value; updates['phone'] = entry.value; break;
+            case 'Registered business address': {
+              address..clear()..['line'] = entry.value;
+              updates['address'] = entry.value;
+              break;
+            }
+            case 'Principal taxable service': registration['principalService'] = entry.value; break;
+            case 'CPC service code': registration['serviceCode'] = entry.value; break;
+            case 'Bank account number':
+              final accounts = (registration['bankAccounts'] as List? ?? []).map((v) => Map<String, dynamic>.from(v as Map)).toList();
+              if (accounts.isEmpty) accounts.add({'account': entry.value}); else accounts.first['account'] = entry.value;
+              registration['bankAccounts'] = accounts; break;
+            case 'Bank account title':
+              final accounts = (registration['bankAccounts'] as List? ?? []).map((v) => Map<String, dynamic>.from(v as Map)).toList();
+              if (accounts.isEmpty) accounts.add({'title': entry.value}); else accounts.first['title'] = entry.value;
+              registration['bankAccounts'] = accounts; break;
+            case 'Bank name':
+              final accounts = (registration['bankAccounts'] as List? ?? []).map((v) => Map<String, dynamic>.from(v as Map)).toList();
+              if (accounts.isEmpty) accounts.add({'bank': entry.value}); else accounts.first['bank'] = entry.value;
+              registration['bankAccounts'] = accounts; break;
+          }
+        }
+        registration['address'] = address;
+        registration['contact'] = contact;
+        updates['registration_data'] = jsonEncode(registration);
+        if (updates.isNotEmpty) await txn.update('taxpayers', updates, where: 'id = ?', whereArgs: [request['taxpayer_id']]);
+      }
+      await txn.update('particular_update_applications', {
+        'status': decision, 'reviewed_at': DateTime.now().toIso8601String(),
+      }, where: 'id = ?', whereArgs: [id]);
+    });
+  }
+
+  Future<void> updateNotice(int id, String status) async {
+    await (await database).update('notices', {'status':status}, where:'id = ?', whereArgs:[id]);
+  }
+
+}
+).hasMatch(normalized)) throw ArgumentError('A five-digit CPC subclass code is required.');
+    if (!rate.isFinite || rate < 0 || rate > 100) throw ArgumentError('Tax rate must be between 0 and 100 percent.');
+    await (await database).insert('cpc_tax_rates', {
+      'cpc_code': normalized, 'cpc_version': version.trim(), 'description': description.trim(),
+      'rate_percent': rate, 'updated_at': DateTime.now().toIso8601String(), 'updated_by': adminId,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> deleteCpcTaxRate(String code) async =>
+      (await database).delete('cpc_tax_rates', where: 'cpc_code = ?', whereArgs: [code.trim()]);
 
   Future<void> updateTaxpayerStatus(int id, String status) async {
     if (status != 'Active' && status != 'Blocked') {
