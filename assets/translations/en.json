@@ -779,5 +779,7 @@
   "Your tax rate": "Your tax rate",
   "Select the matching special-rate service template.": "Select the matching special-rate service template.",
   "Open profile to update particulars": "Open profile to update particulars",
-  "View all registered details": "View all registered details"
+  "View all registered details": "View all registered details",
+  "Only purchases that meet BRA invoice, seller-registration, business-use and payment rules can reduce your tax.": "Only purchases that meet BRA invoice, seller-registration, business-use and payment rules can reduce your tax.",
+  "I confirm this is a valid BRA tax invoice from an active registered seller, for my taxable business service, and paid within the permitted time": "I confirm this is a valid BRA tax invoice from an active registered seller, for my taxable business service, and paid within the permitted time"
 }
