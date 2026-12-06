@@ -10,8 +10,9 @@ void main() {
       for (final subcategory in category.value.entries) {
         expect(subcategory.value, isNotEmpty);
         for (final code in subcategory.value.entries) {
-          expect(code.key, matches(RegExp(r'^[0-9]{5}));
+          expect(code.key, matches(RegExp(r'^[0-9]{5}$')));
           expect(code.value, isNotEmpty);
+          allCodes.add(code.key);
         }
       }
     }
@@ -19,35 +20,25 @@ void main() {
   });
 
   test('common BRA service activities have relevant CPC suggestions', () {
-    expect(cpcCodes('Hotels, restaurants and catering', 'Accommodation and lodging'),
-        .containsKey('63110'), isTrue);
-    expect(cpcCodes('Transport, courier and logistics', 'Cargo, warehousing, travel and courier'),
-        .containsKey('68120'), isTrue);
-    expect(cpcCodes('Professional, legal, accounting and advertising', 'Advertising, research and technical services'),
-        .containsKey('83610'), isTrue);
-    expect(cpcCodes('Telecommunications, IT and information', 'Telephony, mobile, internet and data'),
-        .containsKey('84220'), isTrue);
-    expect(cpcCodes('Education, healthcare and personal services', 'Beauty, laundry and personal services'),
-        .containsKey('97220'), isTrue);
-  });
-}
-)));
-          expect(code.value, isNotEmpty);
-        }
-      }
-    }
-  });
-
-  test('common BRA service activities have relevant CPC suggestions', () {
-    expect(cpcCodes('Hotels, restaurants and catering', 'Accommodation and lodging'),
-        contains('63110'));
-    expect(cpcCodes('Transport, courier and logistics', 'Cargo, warehousing, travel and courier'),
-        contains('68120'));
-    expect(cpcCodes('Professional, legal, accounting and advertising', 'Advertising, research and technical services'),
-        contains('83610'));
-    expect(cpcCodes('Telecommunications, IT and information', 'Telephony, mobile, internet and data'),
-        contains('84220'));
-    expect(cpcCodes('Education, healthcare and personal services', 'Beauty, laundry and personal services'),
-        contains('97220'));
+    expect(
+      cpcCodes('Hotels, restaurants and catering', 'Accommodation and lodging').containsKey('63110'),
+      isTrue,
+    );
+    expect(
+      cpcCodes('Transport, courier and logistics', 'Cargo, warehousing, travel and courier').containsKey('68120'),
+      isTrue,
+    );
+    expect(
+      cpcCodes('Professional, legal, accounting and advertising', 'Advertising, research and technical services').containsKey('83610'),
+      isTrue,
+    );
+    expect(
+      cpcCodes('Telecommunications, IT and information', 'Telephony, mobile, internet and data').containsKey('84220'),
+      isTrue,
+    );
+    expect(
+      cpcCodes('Education, healthcare and personal services', 'Beauty, laundry and personal services').containsKey('97220'),
+      isTrue,
+    );
   });
 }
