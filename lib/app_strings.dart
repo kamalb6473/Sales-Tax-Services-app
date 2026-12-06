@@ -24,7 +24,9 @@ class AppStrings {
     _urdu = ur.map((key, value) => MapEntry(key, value.toString()));
   }
 
-  static String t(String source) {
+  static String t(String source) => tFor(source, languageCode: languageCode);
+
+  static String tFor(String source, {required String languageCode}) {
     if (languageCode != 'ur') return _english[source] ?? source;
     return _urdu[source] ?? _english[source] ?? source;
   }
