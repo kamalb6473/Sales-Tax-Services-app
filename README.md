@@ -102,6 +102,14 @@ Official CPC chronology and downloads: https://unstats.un.org/unsd/classificatio
 
 To fetch and normalize the **complete** official CPC 1.1 hierarchy (goods and services) into `assets/data/cpc_v1_1_full.json`, run `python3 scripts/import_cpc_v1_1.py` from the repository root. The picker automatically loads all five-digit service subclasses from this generated asset when it is present. Until the full import has been generated, it falls back to the bundled 214-code service-sector quick index. A separate `Import UN CPC 1.1 master catalog` GitHub Actions workflow is available through manual dispatch; it has not been run.
 
+### Administrator-configured CPC tax rates
+
+The administrator workspace includes a CPC tax-rate register. Administrators select a five-digit UN CPC service subclass and configure its applicable rate; the rate is stored by CPC code, not on an individual taxpayer record. When BSTS-03 loads the taxpayer's registered CPC code, the return retrieves that code's configured rate. Taxpayer-supplied legacy `taxRate` / `ratePercent` registration fields are not used as the authority for the rate.
+
+A configured CPC rate below 15% disables input-tax claims and carry-forward in Professional Filing. Template Filing continues to apply the selected statutory template's own treatment and does not expose input-tax claims. Easy Filing asks only for purchase amounts and does not ask the taxpayer to calculate or enter input tax. The restriction is applied in return calculations as well as the input screens.
+
+**Offline limitation:** CPC rate settings are stored in the device-local SQLite database, like the rest of this prototype. They apply to users and returns on that same device only; they do not synchronize to other phones or installations. Central administration and enforcement for all taxpayers requires a shared authenticated backend/API and server-side validation. Until that integration exists, do not treat local settings as an official BRA rate feed or centrally enforced rate schedule.
+
 ## Demonstration accounts
 - Taxpayer: `demo@taxpayer.pk` / `Demo@123`
 - Local administrator: `admin@taxpayer.pk` / `Admin@123`
