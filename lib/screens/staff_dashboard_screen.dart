@@ -192,7 +192,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   Widget overview() => ListView(padding: const EdgeInsets.all(16), children: [
     const BraBrand(compact: true),
     SizedBox(height: 10),
-    Text('Welcome, ${widget.user['name']}', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+    Text('${AppStrings.t('Welcome')}, ${widget.user['name']}', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
     Text(isAdmin ? 'Administrator workspace' : 'Staff workspace', style: const TextStyle(color: Colors.black54)),
     SizedBox(height: 14),
     GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 2, childAspectRatio: 2.1, crossAxisSpacing: 8, mainAxisSpacing: 8, children: [
@@ -274,7 +274,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(taxpayerName(record['taxpayer_id']), style: const TextStyle(fontWeight: FontWeight.w800)),
-          Text('Status: ${record['status']} • Filing mode: ${data['filingMode'] ?? 'Legacy'}'),
+          Text('${AppStrings.t('Status:')} ${AppStrings.t(record['status'].toString())} • ${AppStrings.t('Filing mode:')} ${AppStrings.t((data['filingMode'] ?? 'Legacy').toString())}'),
           Divider(),
           for (final n in [5,8,11,13,17,22,26,29])
             Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [
@@ -282,7 +282,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
               Text(money(lines['$n']), style: const TextStyle(fontWeight: FontWeight.w700)),
             ])),
           Divider(),
-          Text('Annexure A–E entries: ${(data['annexures'] as Map? ?? {}).values.fold<int>(0, (sum, rows) => sum + ((rows as List?)?.length ?? 0))}'),
+          Text('${AppStrings.t('Annexure A–E entries:')} ${(data['annexures'] as Map? ?? {}).values.fold<int>(0, (sum, rows) => sum + ((rows as List?)?.length ?? 0))}'),
         ],
       ))),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Close')))],
@@ -299,7 +299,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       for (final r in filtered) Card(child: ListTile(
         leading: const Icon(Icons.receipt_long_outlined),
         title: Text('${taxpayerName(r['taxpayer_id'])} • ${r['period']}'),
-        subtitle: Text('Status: ${r['status']} • Payable: ${money(r['payable'])}'),
+        subtitle: Text('${AppStrings.t('Status:')} ${AppStrings.t(r['status'].toString())} • ${AppStrings.t('Payable:')} ${money(r['payable'])}'),
         trailing: Text('#${r['id']}'),
         onTap: () => showReturnDetails(r),
       )),
@@ -425,9 +425,9 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         subtitle: Text('${request['taxpayer_ntn']} • ${request['status']} • ${request['created_at']}'),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          Text('Reason: ${request['reason']}'),
+          Text('${AppStrings.t('Reason:')} ${request['reason']}'),
           SizedBox(height: 8),
-          Text('Requested changes: ${request['requested_particulars']}'),
+          Text('${AppStrings.t('Requested changes:')} ${request['requested_particulars']}'),
           if (request['status'] == 'Pending') ...[
             SizedBox(height: 12),
             Wrap(spacing: 8, children: [
