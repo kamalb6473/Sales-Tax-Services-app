@@ -108,8 +108,8 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Reference: ${item['application_number']}'),
-          Text('Reasons: ${(data['reasons'] as List? ?? []).join(', ')}'),
+          Text('${AppStrings.t('Reference:')} ${item['application_number']}'),
+          Text('${AppStrings.t('Reasons:')} ${(data['reasons'] as List? ?? []).map((x) => AppStrings.t(x.toString())).join(', ')}'),
           Divider(),
           for (final entry in (data['answers'] as Map? ?? {}).entries)
             Padding(padding: const EdgeInsets.only(bottom: 8),
