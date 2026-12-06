@@ -352,9 +352,12 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     // Keep unused eligible input credit separate from any excess withholding.
     // Capital-goods refunds are handled on their own BSTS-03 line.
     v[19] = (eligibleInputAvailable - v[12]!).clamp(0, double.infinity).toDouble();
-    final isJune = _period.text.trim().endsWith('-06');
-    v[20] = isJune && v[19]! > 0 ? v[19]! : 0;
-    v[21] = isJune ? 0 : v[19]!;
+    // A June closing balance is not an automatic refund. Section 16E
+    // requires a separate refund claim and BRA approval; preserve eligible
+    // unused credit as carried forward unless a separately approved claim
+    // is recorded through the prescribed BRA process.
+    v[20] = 0;
+    v[21] = v[19]!;
     v[22] = v[23]! + v[24]! + v[25]!;
     v[26] = v[17]! + v[22]!;
     v[29] = v[26]! - v[27]! - v[28]!;
@@ -804,6 +807,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       Divider(height: 28),
       _text('Authorized person name', _declarant),
       _text('Authorized person CNIC', _declarantCnic),
+      Text(AppStrings.t('Unused eligible input credit remains carried forward; it is not automatically refunded at year end. A refund requires a separate claim under section 16E, is subject to BRA approval and must meet the statutory time and incidence-of-tax conditions.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
       Text(AppStrings.t('I declare that, to the best of my knowledge and belief, the information in this return is correct and complete. This offline prototype does not submit the return to BRA.')),
     ]);
   }
