@@ -787,5 +787,8 @@
   "Standard sales tax rate: {rate}%": "معیاری سیلز ٹیکس کی شرح: {rate}%",
   "Does your official BRA account show approved unused tax credit from an earlier month?": "کیا آپ کے سرکاری BRA اکاؤنٹ میں پچھلے مہینے کا منظور شدہ غیر استعمال شدہ ٹیکس کریڈٹ موجود ہے؟",
   "Approved previous credit (PKR)": "پچھلے عرصے کا منظور شدہ کریڈٹ (روپے)",
-  "Previous credit": "پچھلا کریڈٹ"
+  "Previous credit": "پچھلا کریڈٹ",
+  "No services were reported. Any BRA-approved previous credit will be preserved in the return calculation.": "اس مہینے کوئی خدمات فراہم نہیں کی گئیں۔ BRA سے منظور شدہ پچھلا کریڈٹ گوشوارے کے حساب میں برقرار رکھا جائے گا۔",
+  "You chose No purchases. No purchase-tax deduction has been included.": "آپ نے کوئی خریداری نہ ہونے کا انتخاب کیا ہے۔ خریداری پر ادا شدہ ٹیکس کی کوئی رعایت شامل نہیں کی گئی۔",
+  "Tax credit applied": "استعمال شدہ ٹیکس کریڈٹ"
 }
