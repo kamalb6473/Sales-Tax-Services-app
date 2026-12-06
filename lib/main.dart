@@ -7,6 +7,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppStrings.load();
   await TaxDatabase.instance.database;
+  AppStrings.languageCode = await TaxDatabase.instance.getLanguage();
   runApp(const SalesTaxApp());
 }
 
