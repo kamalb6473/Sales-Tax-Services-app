@@ -13,15 +13,15 @@ class SalesTaxApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF102A43);
-    const teal = Color(0xFF087E8B);
+    const navy = Color(0xFF0B2340);
+    const teal = Color(0xFF087044);
     return MaterialApp(
-      title: 'Sales Tax Services',
+      title: 'Balochistan Taxpayer Services',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: teal, primary: navy),
-        scaffoldBackgroundColor: const Color(0xFFF4F7FA),
+        colorScheme: ColorScheme.fromSeed(seedColor: teal, primary: navy, secondary: const Color(0xFFD6B45B)),
+        scaffoldBackgroundColor: const Color(0xFFF5F8F6),
         appBarTheme: const AppBarTheme(
           backgroundColor: navy,
           foregroundColor: Colors.white,
