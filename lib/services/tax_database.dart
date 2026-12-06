@@ -1,0 +1,121 @@
+import 'package:crypto/crypto.dart';
+import 'dart:convert';
+import 'package:path/path.dart';
+import 'package:sqflite/sqflite.dart';
+
+class TaxDatabase {
+  TaxDatabase._();
+  static final TaxDatabase instance = TaxDatabase._();
+  Database? _db;
+
+  String hash(String value) => sha256.convert(utf8.encode(value)).toString();
+
+  Future<Database> get database async {
+    if (_db != null) return _db!;
+    final root = await getDatabasesPath();
+    _db = await openDatabase(join(root, 'sales_tax_services.db'),
+      version: 1, onCreate: (db, version) async {
+        await db.execute('''CREATE TABLE taxpayers(
+          id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+          email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
+          ntn TEXT NOT NULL UNIQUE, phone TEXT NOT NULL, business_name TEXT NOT NULL,
+          address TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Active',
+          created_at TEXT NOT NULL)''');
+        await db.execute('''CREATE TABLE returns(
+          id INTEGER PRIMARY KEY AUTOINCREMENT, taxpayer_id INTEGER NOT NULL,
+          period TEXT NOT NULL, sales REAL NOT NULL, purchases REAL NOT NULL,
+          output_tax REAL NOT NULL, input_tax REAL NOT NULL, payable REAL NOT NULL,
+          status TEXT NOT NULL, created_at TEXT NOT NULL)''');
+        await db.execute('''CREATE TABLE challans(
+          id INTEGER PRIMARY KEY AUTOINCREMENT, taxpayer_id INTEGER NOT NULL,
+          return_id INTEGER, number TEXT NOT NULL UNIQUE, amount REAL NOT NULL,
+          due_date TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL)''');
+        await db.execute('''CREATE TABLE payments(
+          id INTEGER PRIMARY KEY AUTOINCREMENT, taxpayer_id INTEGER NOT NULL,
+          challan_id INTEGER NOT NULL, amount REAL NOT NULL,
+          method TEXT NOT NULL, reference TEXT NOT NULL, paid_at TEXT NOT NULL)''');
+        await db.execute('''CREATE TABLE notices(
+          id INTEGER PRIMARY KEY AUTOINCREMENT, taxpayer_id INTEGER NOT NULL,
+          title TEXT NOT NULL, body TEXT NOT NULL, issued_at TEXT NOT NULL,
+          due_date TEXT NOT NULL, status TEXT NOT NULL)''');
+        await db.insert('taxpayers', {
+          'name':'Demo Taxpayer','email':'demo@taxpayer.pk',
+          'password_hash':hash('Demo@123'),'ntn':'1234567-8',
+          'phone':'03001234567','business_name':'Demo Traders',
+          'address':'Karachi, Sindh','status':'Active',
+          'created_at':DateTime.now().toIso8601String(),
+        });
+        await db.insert('notices', {
+          'taxpayer_id':1,'title':'Reminder: Monthly return filing',
+          'body':'Please review your monthly sales tax return and submit it before the due date. This is sample demonstration data.',
+          'issued_at':DateTime.now().subtract(const Duration(days:2)).toIso8601String(),
+          'due_date':DateTime.now().add(const Duration(days:10)).toIso8601String(),
+          'status':'Unread',
+        });
+      });
+    return _db!;
+  }
+
+  Future<Map<String,dynamic>?> login(String email, String password) async {
+    final db = await database;
+    final rows = await db.query('taxpayers',
+      where:'email = ? AND password_hash = ?',
+      whereArgs:[email.trim().toLowerCase(), hash(password)], limit:1);
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<int> register(Map<String,dynamic> data) async {
+    final db = await database;
+    return db.insert('taxpayers', {
+      ...data,
+      'email':(data['email'] as String).trim().toLowerCase(),
+      'password_hash':hash(data.remove('password') as String),
+      'status':'Active',
+      'created_at':DateTime.now().toIso8601String(),
+    });
+  }
+
+  Future<List<Map<String,dynamic>>> rows(String table, int taxpayerId) async {
+    final db = await database;
+    return db.query(table, where:'taxpayer_id = ?', whereArgs:[taxpayerId],
+      orderBy: table == 'returns' || table == 'challans' || table == 'payments'
+        ? 'id DESC' : 'id DESC');
+  }
+
+  Future<Map<String,Object?>> totals(int id) async {
+    final db = await database;
+    final result = await db.rawQuery('''
+      SELECT
+      (SELECT COUNT(*) FROM returns WHERE taxpayer_id=?) AS return_count,
+      (SELECT COALESCE(SUM(amount),0) FROM challans WHERE taxpayer_id=? AND status='Unpaid') AS outstanding,
+      (SELECT COUNT(*) FROM notices WHERE taxpayer_id=? AND status!='Resolved') AS notice_count
+    ''',[id,id,id]);
+    return result.first;
+  }
+
+  Future<int> saveReturn(Map<String,dynamic> data) async =>
+    (await database).insert('returns', data);
+
+  Future<int> saveChallan(Map<String,dynamic> data) async =>
+    (await database).insert('challans', data);
+
+  Future<void> payChallan(Map<String,dynamic> challan, int taxpayerId, String method) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final reference = 'DEMO-${DateTime.now().millisecondsSinceEpoch}';
+      await txn.insert('payments', {
+        'taxpayer_id':taxpayerId,'challan_id':challan['id'],
+        'amount':challan['amount'],'method':method,'reference':reference,
+        'paid_at':DateTime.now().toIso8601String(),
+      });
+      await txn.update('challans', {'status':'Paid'},
+        where:'id = ?', whereArgs:[challan['id']]);
+    });
+  }
+
+  Future<void> updateNotice(int id, String status) async =>
+    (await database).update('notices', {'status':status}, where:'id = ?', whereArgs:[id]);
+
+  Future<void> updateProfile(int id, Map<String,Object?> values) async =>
+    (await database).update('taxpayers', values, where:'id = ?', whereArgs:[id]);
+}
