@@ -128,7 +128,7 @@ class TaxDocuments {
         _line('30 • Refund bank account', data['refundBankAccount']),
         pw.SizedBox(height: 10),
         pw.Text(AppStrings.t('Declaration'), style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-        pw.Text('I, ${data['declaration']?['authorizedPerson'] ?? ''}, CNIC ${data['declaration']?['cnic'] ?? ''}, declare that the information is correct and complete to the best of my knowledge and belief. This declaration is recorded locally and is not an electronic signature accepted by BRA.'),
+        pw.Text('${AppStrings.t('I,')} ${data['declaration']?['authorizedPerson'] ?? ''}, ${AppStrings.t('CNIC')} ${data['declaration']?['cnic'] ?? ''}, ${AppStrings.t('declare that the information is correct and complete to the best of my knowledge and belief. This declaration is recorded locally and is not an electronic signature accepted by BRA.')}'),
         _line('Declaration date', data['declaration']?['date']),
       ],
     ));
@@ -140,7 +140,7 @@ class TaxDocuments {
       doc.addPage(pw.MultiPage(
         pageFormat: PdfPageFormat.a4.landscape,
         margin: const pw.EdgeInsets.all(24),
-        header: (_) => pw.Text('BSTS-03 • ${entry.value}',
+        header: (_) => pw.Text('BSTS-03 • ${AppStrings.t(entry.value)}',
           style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
         build: (_) => [
           pw.SizedBox(height: 8),
