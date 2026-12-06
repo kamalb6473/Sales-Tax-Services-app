@@ -4,7 +4,7 @@ import '../app_strings.dart';
 import 'package:flutter/services.dart';
 import '../services/cpc_catalog.dart';
 
-/// Three-level, offline CPC selector: category -> subcategory -> CPC code.
+/// Three-level, offline CPC selector: service chapter -> group -> CPC subclass.
 /// Uses the full imported CPC 1.1 asset when present and falls back to the
 /// bundled service-sector quick index otherwise.
 class CpcServicePicker extends StatefulWidget {
@@ -64,14 +64,21 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
       final entries = decoded['entries'] as List<dynamic>? ?? const [];
       if (entries.isEmpty) return;
 
-      final sections = <String, String>{};
-      final divisions = <String, String>{};
+      // Registration only needs CPC service chapters (50–99), not the
+      // goods chapters (00–49). Show the hierarchy as chapter -> group -> subclass.
+      final chapters = <String, String>{};
+      final groups = <String, String>{};
       for (final item in entries) {
         if (item is! Map) continue;
         final codeValue = item['code']?.toString() ?? '';
         final description = item['description']?.toString() ?? '';
-        if (codeValue.length == 1) sections[codeValue] = description;
-        if (codeValue.length == 2) divisions[codeValue] = description;
+        if (codeValue.length == 2 && int.tryParse(codeValue) != null &&
+            int.parse(codeValue) >= 50) {
+          chapters[codeValue] = description;
+        }
+        if (codeValue.length == 3 && codeValue.startsWith(RegExp(r'[5-9]'))) {
+          groups[codeValue] = description;
+        }
       }
 
       final imported = <String, Map<String, Map<String, String>>>{};
@@ -79,14 +86,15 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
         if (item is! Map || item['kind'] != 'service' || item['level'] != 5) continue;
         final itemCode = item['code']?.toString() ?? '';
         final description = item['description']?.toString() ?? '';
-        if (itemCode.length != 5 || description.isEmpty) continue;
-        final sectionCode = itemCode.substring(0, 1);
-        final divisionCode = itemCode.substring(0, 2);
-        final sectionName = '$sectionCode — ${sections[sectionCode] ?? 'CPC service section'}';
-        final divisionName = '$divisionCode — ${divisions[divisionCode] ?? 'Service division'}';
-        imported.putIfAbsent(sectionName, () => {});
-        imported[sectionName]!.putIfAbsent(divisionName, () => {});
-        imported[sectionName]![divisionName]![itemCode] = description;
+        if (itemCode.length != 5 || !itemCode.startsWith(RegExp(r'[5-9]')) ||
+            description.isEmpty) continue;
+        final chapterCode = itemCode.substring(0, 2);
+        final groupCode = itemCode.substring(0, 3);
+        final chapterName = '$chapterCode — ${chapters[chapterCode] ?? 'CPC service chapter'}';
+        final groupName = '$groupCode — ${groups[groupCode] ?? 'Service group'}';
+        imported.putIfAbsent(chapterName, () => {});
+        imported[chapterName]!.putIfAbsent(groupName, () => {});
+        imported[chapterName]![groupName]![itemCode] = description;
       }
 
       if (!mounted || imported.isEmpty) return;
@@ -171,7 +179,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
           value: category,
           isExpanded: true,
           decoration: InputDecoration(
-            labelText: AppStrings.t('Business / service category'),
+            labelText: AppStrings.t('CPC service chapter'),
             border: OutlineInputBorder(),
           ),
           items: catalog.keys.map((item) =>
@@ -183,7 +191,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
           value: subcategory,
           isExpanded: true,
           decoration: InputDecoration(
-            labelText: AppStrings.t('Service subcategory'),
+            labelText: AppStrings.t('Service group'),
             border: OutlineInputBorder(),
           ),
           items: groups.map((item) =>
