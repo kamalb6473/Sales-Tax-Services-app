@@ -40,6 +40,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
             _detail('Registered person', data['registry']?['name']?.toString() ?? widget.user['name'].toString()),
             _detail('BNTN / NTN / FTN', data['registry']?['registration']?.toString() ?? widget.user['ntn'].toString()),
             _detail('Principal service', data['registry']?['principalService']?.toString() ?? '—'),
+            _detail('CPC category', '${data['registry']?['serviceCategory'] ?? ''} / ${data['registry']?['serviceSubcategory'] ?? ''}'),
             _detail('CPC code', data['registry']?['serviceCode']?.toString() ?? '—'),
             _detail('Tax office', data['registry']?['taxOffice']?.toString() ?? '—'),
             const SizedBox(height: 8),
