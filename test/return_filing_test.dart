@@ -90,6 +90,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start filing'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
     expect(find.text('Registered person'), findsOneWidget);
     expect(find.text('1234567-8'), findsOneWidget);
     expect(find.text('Consultancy'), findsOneWidget);
@@ -97,15 +99,16 @@ void main() {
     expect(find.text('Name of registered person'), findsNothing);
     expect(find.text('BNTN / NTN / FTN'), findsOneWidget);
     expect(find.text('Registered address'), findsOneWidget);
+    await tester.tap(find.text('View all registered details'));
+    await tester.pumpAndSettle();
     expect(find.text('Registered bank account'), findsOneWidget);
-    expect(find.textContaining('Particular Update Form'), findsOneWidget);
+    expect(find.text('Open profile to update particulars'), findsOneWidget);
 
     // The only editable inputs at this stage are filing choices, not taxpayer
     // identity or registration particulars. Those come from the master record.
     final editableLabels = tester.widgetList<InputDecorator>(find.byType(InputDecorator))
         .map((field) => field.decoration.labelText ?? '')
         .toList();
-    expect(editableLabels, contains('Return type'));
     expect(editableLabels, contains('Tax period (YYYY-MM)'));
     expect(editableLabels, isNot(contains('Registered person')));
     expect(editableLabels, isNot(contains('BNTN / NTN / FTN')));
