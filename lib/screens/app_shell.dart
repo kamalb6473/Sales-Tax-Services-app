@@ -477,7 +477,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: const Color(0xFF087E8B)),
+          Icon(icon, color: const Color(0xFF087044)),
           const Spacer(),
           Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
           Text(title, style: const TextStyle(color: Colors.grey, fontSize: 12)),
@@ -488,7 +488,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget action(String title, String subtitle, IconData icon, int destination) => Card(
     child: ListTile(
-      leading: Icon(icon, color: const Color(0xFF087E8B)),
+      leading: Icon(icon, color: const Color(0xFF087044)),
       title: Text(title),
       subtitle: Text(subtitle),
       trailing: const Icon(Icons.chevron_right),
@@ -565,7 +565,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           action('Notices', 'View notices issued to your account', Icons.mark_email_unread, 3),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.assignment_return_outlined, color: Color(0xFF087E8B)),
+              leading: const Icon(Icons.assignment_return_outlined, color: Color(0xFF087044)),
               title: const Text('Apply for taxpayer deregistration'),
               subtitle: const Text('Complete BRA form BSTS-02 under Section 29'),
               trailing: const Icon(Icons.chevron_right),
