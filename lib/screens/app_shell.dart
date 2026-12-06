@@ -140,7 +140,7 @@ class _AuthScreenState extends State<AuthScreen> {
       await login();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Registration could not be saved: $error')));
+        SnackBar(content: Text(AppStrings.t('Registration could not be saved: $error'))));
     }
   }
 
@@ -397,19 +397,19 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
 
   void next() {
     if (step == 0 && (value('email').isEmpty || !value('email').contains('@') || value('password').length < 8)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid portal email and password of at least 8 characters.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Enter a valid portal email and password of at least 8 characters.'))));
       return;
     }
     if (step == 1 && (value('name').isEmpty || value('cnic').isEmpty && value('passport').isEmpty && value('incorporation').isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter the registered name and applicable identity / incorporation number.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Enter the registered name and applicable identity / incorporation number.'))));
       return;
     }
     if (step == 2 && (value('province').isEmpty || value('district').isEmpty || value('city').isEmpty || serviceSelection['code'] == null)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Complete province, district, city and principal service.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Complete province, district, city and principal service.'))));
       return;
     }
     if (step == 3 && value('phone').isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a contact phone number.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Enter a contact phone number.'))));
       return;
     }
     if (step < steps.length - 1) setState(()=>step++);
@@ -418,7 +418,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
 
   void submit() {
     if (value('declarantName').isEmpty || value('declarantCnic').isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Complete the applicant declaration before saving.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Complete the applicant declaration before saving.'))));
       return;
     }
     final registration = <String,dynamic>{
@@ -465,7 +465,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
         const Text('Taxpayer Registration Form • BRA',style:TextStyle(fontWeight:FontWeight.bold)),
         const SizedBox(height:4),
         LinearProgressIndicator(value:(step+1)/steps.length),
-        Align(alignment:Alignment.centerRight,child:Text('Step ${step+1} of ${steps.length}')),
+        Align(alignment:Alignment.centerRight,child:Text(AppStrings.t('Step ${step+1} of ${steps.length}'))),
       ])),
       Expanded(child: Stepper(
         currentStep:step, type:StepperType.vertical, steps:steps,
