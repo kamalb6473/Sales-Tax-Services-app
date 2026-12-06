@@ -156,6 +156,7 @@ class _ReturnsScreenState extends State<ReturnsScreen>{
     _detailRow('Output tax','Rs. ${(r['output_tax'] as num).toStringAsFixed(2)}'),
     _detailRow('Input tax','Rs. ${(r['input_tax'] as num).toStringAsFixed(2)}'),
     _detailRow('Net payable','Rs. ${(r['payable'] as num).toStringAsFixed(2)}'),
+    if(r['status']=='Draft')FilledButton(onPressed:()async{await TaxDatabase.instance.updateReturnStatus(r['id'] as int,'Submitted');if(mounted){Navigator.pop(ctx);await load();}},child:const Text('Submit this draft')),
     FilledButton.icon(onPressed:()=>TaxDocuments.shareReturn(r,widget.user),icon:const Icon(Icons.picture_as_pdf),label:const Text('Export PDF')),
    ]),
   ));
@@ -165,7 +166,7 @@ class _ReturnsScreenState extends State<ReturnsScreen>{
  Future<void> create()async{
   final period=TextEditingController(text:'${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2,'0')}');
   final sales=TextEditingController(),purchases=TextEditingController();
-  final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Prepare sales tax return'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+  final action=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Prepare sales tax return'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
    TextField(controller:period,decoration:const InputDecoration(labelText:'Tax period (YYYY-MM)')),
    TextField(controller:sales,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Taxable sales (Rs.)')),
    TextField(controller:purchases,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Eligible purchases (Rs.)')),
