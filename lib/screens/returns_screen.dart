@@ -253,7 +253,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     final explicitRate = double.tryParse((registration['taxRate'] ?? registration['ratePercent'] ?? registration['rate'] ?? '').toString().replaceAll('%', '').trim());
     if (explicitRate != null && explicitRate > 0) return explicitRate;
     final description = (_cpcService['description'] ?? '').toLowerCase();
-    if (description.contains('telecommunication') || description.contains('telephone') ||
+    if (description.contains('telecommunication') || description.contains('telecom') || description.contains('telephone') ||
         description.contains('cellular') || description.contains('mobile network')) return 19.5;
     return 15.0;
   }
