@@ -29,44 +29,31 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
   void showDetails(Map<String, dynamic> item) {
     Map<String, dynamic> data = {};
     try { data = jsonDecode(item['form_data'] as String? ?? '{}') as Map<String, dynamic>; } catch (_) {}
-    showModalBottomSheet(
-      context: context, isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: SingleChildScrollView(child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('BSTS-03 • ${item['period']}', style: Theme.of(context).textTheme.titleLarge),
-            Text('${AppStrings.t('Return reference')} RET-${item['id']} • ${AppStrings.t(item['status'].toString())}'),
-            Divider(),
-            _detail('Registered person', data['registry']?['name']?.toString() ?? widget.user['name'].toString()),
-            _detail('BNTN / NTN / FTN', data['registry']?['registration']?.toString() ?? widget.user['ntn'].toString()),
-            _detail('Principal service', data['registry']?['principalService']?.toString() ?? '—'),
-            _detail('CPC category', '${data['registry']?['serviceCategory'] ?? ''} / ${data['registry']?['serviceSubcategory'] ?? ''}'),
-            _detail('CPC code', data['registry']?['serviceCode']?.toString() ?? '—'),
-            _detail('Tax office', data['registry']?['taxOffice']?.toString() ?? '—'),
-            SizedBox(height: 8),
-            Text(AppStrings.t('Main return computation'), style: TextStyle(fontWeight: FontWeight.bold)),
-            for (final n in [5, 8, 11, 12, 13, 17, 19, 20, 21, 22, 26, 29])
-              _detail('Line $n • ${_labels[n]}', _money(data['lines']?['$n'] ?? 0)),
-            SizedBox(height: 8),
-            Text(AppStrings.t('Annexures'), style: TextStyle(fontWeight: FontWeight.bold)),
-            for (final a in _annexures.entries)
-              _detail(a.value, '${(data['annexures']?[a.key] as List? ?? []).length} entries'),
-            if (item['status'] == 'Draft')
-              FilledButton.icon(onPressed: () {
-                Navigator.pop(sheetContext);
-                resumeDraft(item, data);
-              }, icon: const Icon(Icons.edit_note), label: Text(AppStrings.t('Continue saved draft'))),
-            FilledButton.icon(
-              onPressed: () => TaxDocuments.shareReturn(item, widget.user),
-              icon: const Icon(Icons.picture_as_pdf), label: Text(AppStrings.t('Export PDF')),
-            ),
-          ],
-        )),
+    Navigator.push<void>(context, MaterialPageRoute(builder: (pageContext) => Scaffold(
+      appBar: AppBar(title: Text('BSTS-03 • ${item['period']}')),
+      body: SafeArea(child: Padding(padding: const EdgeInsets.all(20),
+        child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${AppStrings.t('Return reference')} RET-${item['id']} • ${AppStrings.t(item['status'].toString())}'),
+          const Divider(),
+          _detail('Registered person', data['registry']?['name']?.toString() ?? widget.user['name'].toString()),
+          _detail('BNTN / NTN / FTN', data['registry']?['registration']?.toString() ?? widget.user['ntn'].toString()),
+          _detail('Principal service', data['registry']?['principalService']?.toString() ?? '—'),
+          _detail('CPC category', '${data['registry']?['serviceCategory'] ?? ''} / ${data['registry']?['serviceSubcategory'] ?? ''}'),
+          _detail('CPC code', data['registry']?['serviceCode']?.toString() ?? '—'),
+          _detail('Tax office', data['registry']?['taxOffice']?.toString() ?? '—'),
+          const SizedBox(height: 8),
+          Text(AppStrings.t('Main return computation'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          for (final n in [5, 8, 11, 12, 13, 17, 19, 20, 21, 22, 26, 29]) _detail('Line $n • ${_labels[n]}', _money(data['lines']?['$n'] ?? 0)),
+          const SizedBox(height: 8),
+          Text(AppStrings.t('Annexures'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          for (final a in _annexures.entries) _detail(a.value, '${(data['annexures']?[a.key] as List? ?? []).length} entries'),
+          if (item['status'] == 'Draft') FilledButton.icon(onPressed: () { Navigator.pop(pageContext); resumeDraft(item, data); },
+            icon: const Icon(Icons.edit_note), label: Text(AppStrings.t('Continue saved draft'))),
+          FilledButton.icon(onPressed: () => TaxDocuments.shareReturn(item, widget.user),
+            icon: const Icon(Icons.picture_as_pdf), label: Text(AppStrings.t('Export PDF'))),
+        ])),
       )),
-    );
+    )));
   }
 
   Widget _detail(String label, String value) => Padding(
@@ -600,11 +587,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     };
     Map<String, String> annexureCpc = {};
     if (key == 'C') fields['saleType']!.text = 'services';
-    final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text('${AppStrings.t('Add')} ${AppStrings.t(_annexures[key] ?? '')} ${AppStrings.t('entry')}'),
-      content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+    final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (pageContext) => Scaffold(
+      appBar: AppBar(title: Text('${AppStrings.t('Add')} ${AppStrings.t(_annexures[key] ?? '')} ${AppStrings.t('entry')}')),
+      body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (final entry in fields.entries.where((entry) {
             const capitalFields = ['adjustableTax','instalmentNo','previousCreditClaimed'];
             if (key == 'E') return !['nonCreditable','saleType'].contains(entry.key) && (_inputTaxClaimAllowed || !capitalFields.contains(entry.key));
@@ -635,13 +620,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             annexureCpc = selection;
             fields['category']!.text = selection['code'] ?? '';
           }),
-        ],
-      ))),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppStrings.t('Cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppStrings.t('Add entry'))),
-      ],
-    ));
+        ]))),
+      bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [
+        Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(pageContext, false), child: Text(AppStrings.t('Cancel')))),
+        const SizedBox(width: 12),
+        Expanded(child: FilledButton(onPressed: () => Navigator.pop(pageContext, true), child: Text(AppStrings.t('Add entry')))),
+      ]))),
+    )));
     if (saved == true) {
       final row = <String, String>{for (final e in fields.entries) e.key: e.value.text.trim(),
         'cpcVersion':annexureCpc['cpcVersion'] ?? 'UN CPC Version 1.1',
@@ -1207,10 +1192,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     bool unregistered = false, withholding = false, eligible = false;
     Map<String, String> selectedSaleCpc = {};
     final isSale = kind == 'customer';
-    final result = await showDialog<Map<String,String>>(context: context, builder: (ctx) =>
-      StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
-        title: Text(AppStrings.t(isSale ? 'Add customer' : 'Add purchase')),
-        content: SingleChildScrollView(child: Form(key: entryFormKey, child: Column(mainAxisSize: MainAxisSize.min, children: [
+    final result = await Navigator.push<Map<String,String>>(context, MaterialPageRoute(builder: (pageContext) =>
+      StatefulBuilder(builder: (pageContext, refresh) => Scaffold(
+        appBar: AppBar(title: Text(AppStrings.t(isSale ? 'Add customer' : 'Add purchase'))),
+        body: SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Form(key: entryFormKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (!isSale) TextFormField(controller: controllers['description'], decoration: InputDecoration(labelText: AppStrings.t('What did you buy?')),
             validator: (value) => (value ?? '').trim().isEmpty ? AppStrings.t('Enter what you purchased.') : null),
           if (isSale) ...[
@@ -1262,15 +1247,16 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             CheckboxListTile(contentPadding: EdgeInsets.zero, value: eligible,
               onChanged: (v) => refresh(() => eligible = v ?? false),
               title: Text(AppStrings.t('I confirm the invoice is in my registered name, the seller is active and has declared the tax, the purchase is for taxable services, and BRA bank-payment and 180-day rules are met'))),
-        ]))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Cancel'))),
-          FilledButton(onPressed: () async {
+        ])))),
+        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [
+          Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(pageContext), child: Text(AppStrings.t('Cancel')))),
+          const SizedBox(width: 12),
+          Expanded(child: FilledButton(onPressed: () async {
             if (!(entryFormKey.currentState?.validate() ?? false)) return;
             if (isSale) {
               final code = selectedSaleCpc['code'] ?? '';
               if (code.length != 5 || int.tryParse(code) == null) {
-                ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(AppStrings.t('Select a valid five-digit CPC service code before adding this customer.'))));
+                ScaffoldMessenger.of(pageContext).showSnackBar(SnackBar(content: Text(AppStrings.t('Select a valid five-digit CPC service code before adding this customer.'))));
                 return;
               }
             }
@@ -1290,7 +1276,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
                 tax == null || !tax.isFinite || tax < 0 ||
                 wh == null || !wh.isFinite || wh < 0 ||
                 (!isSale && (documentDate == null || controllers['invoice']!.text.trim().isEmpty))) {
-              ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(AppStrings.t('Please correct the highlighted fields and try again.'))));
+              ScaffoldMessenger.of(pageContext).showSnackBar(SnackBar(content: Text(AppStrings.t('Please correct the highlighted fields and try again.'))));
               return;
             }
             if (!isSale && (monthsFromPeriod < 0 || monthsFromPeriod > 6)) {
@@ -1302,14 +1288,14 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               try {
                 saleRate = await TaxDatabase.instance.cpcTaxRate(selectedSaleCpc['code']!) ?? 15.0;
               } catch (error) {
-                if (ctx.mounted) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('${AppStrings.t('Could not load the CPC tax rate:')} $error')));
+                if (pageContext.mounted) {
+                  ScaffoldMessenger.of(pageContext).showSnackBar(SnackBar(content: Text('${AppStrings.t('Could not load the CPC tax rate:')} $error')));
                 }
                 return;
               }
             }
             final saleTax = isSale ? amount * saleRate / 100 : tax;
-            Navigator.pop(ctx, {
+            Navigator.pop(pageContext, {
               'party': unregistered && isSale ? 'Unregistered customer' : controllers['name']!.text.trim(), 'identifier': unregistered && isSale ? '9999999-1' : (unregistered ? '' : controllers['ntn']!.text.trim()),
               'buyerType': isSale ? (unregistered ? 'End Consumer' : 'Intermediary') : '',
               'value': amount.toString(), 'tax': saleTax.toStringAsFixed(2), 'withheld': wh.toString(),
@@ -1325,8 +1311,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               'supplierActiveRegistration': unregistered ? 'No' : 'Yes',
               'notes': (!isSale && (!eligible || unregistered)) ? 'Not claimed as eligible input tax' : '',
             });
-          }, child: Text(AppStrings.t('Add'))),
-        ],
+          }, child: Text(AppStrings.t('Add')))),
+        ]))),
       )));
     if (result != null) setState(() {
       _annexureRows[isSale ? 'C' : 'A']!.add(result);
@@ -1585,7 +1571,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
 }
 ).hasMatch(selectedSaleCpc['code'] ?? '')) {
-              ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(AppStrings.t('Select a valid five-digit CPC service code before adding this customer.'))));
+              ScaffoldMessenger.of(pageContext).showSnackBar(SnackBar(content: Text(AppStrings.t('Select a valid five-digit CPC service code before adding this customer.'))));
               return;
             }
             final amount = double.tryParse(controllers['value']!.text.trim());
