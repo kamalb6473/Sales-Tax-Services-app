@@ -253,12 +253,15 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     } catch (_) {}
     final explicitRate = double.tryParse((registration['taxRate'] ?? registration['ratePercent'] ?? registration['rate'] ?? '').toString().replaceAll('%', '').trim());
     if (_guidedExempt) return 0.0;
-    if (explicitRate != null && explicitRate > 0) return explicitRate;
+    if (explicitRate != null) return explicitRate < 0 ? 0.0 : explicitRate;
     final description = (_cpcService['description'] ?? '').toLowerCase();
     if (description.contains('telecommunication') || description.contains('telecom') || description.contains('telephone') ||
         description.contains('cellular') || description.contains('mobile network')) return 19.5;
     return 15.0;
   }
+
+  // Admin-configured reduced rates cannot generate input-tax credit.
+  bool get _inputTaxClaimAllowed => _serviceRate >= 15.0 && !_guidedExempt && _selectedTaxTemplate == null;
 
   double get _templateTax => _selectedTaxTemplate?.calculate(
     grossReceipts: double.tryParse(_grossServiceReceipts.text.trim()) ?? 0,
@@ -407,7 +410,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       v[10] = _annexureRows['D']!.fold<double>(0, (total, row) => total + (double.tryParse(row['value'] ?? '') ?? 0));
     }
 
-    final treatmentAllowsCredit = template == null && (
+    final treatmentAllowsCredit = _inputTaxClaimAllowed && template == null && (
         _taxTreatment == 'standard' ||
         (_taxTreatment == 'reduced_elected_standard' && _section16DConfirmed) ||
         _taxTreatment == 'mixed');
@@ -767,6 +770,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'cpcVersion':_cpcService['cpcVersion'] ?? 'UN CPC Version 1.1',
         'taxTemplateId':_selectedTaxTemplate?.id,
         'taxTreatment':_taxTreatment,
+        'registeredTaxRate':_serviceRate,
+        'inputTaxClaimAllowed':_inputTaxClaimAllowed,
         'section16DConfirmed':_section16DConfirmed,
         'otherServiceValue':double.tryParse(_otherServiceValue.text.trim()) ?? 0,
         'taxTemplateTitle':_selectedTaxTemplate?.title,
@@ -838,7 +843,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t(_filingMode == 'one_click' ? 'Select a template to use 1 Click Filing.' : 'Select the matching special-rate service template.'))));
       return;
     }
-    if (_taxTreatment == 'reduced_elected_standard' && !_section16DConfirmed) {
+    if (_inputTaxClaimAllowed && _taxTreatment == 'reduced_elected_standard' && !_section16DConfirmed) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Confirm the section 16D permission or company advance-intimation condition before claiming input tax.'))));
       return;
     }
@@ -1142,7 +1147,6 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         if (_guidedPurchases == true) result.add('purchases');
       }
     }
-    if (_selectedTaxTemplate == null && !_guidedExempt) result.add('creditQuestion');
     result.add('review');
     return result;
   }
@@ -1180,7 +1184,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           ],
           TextField(controller: controllers['value'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Service amount before sales tax (PKR)' : 'Purchase amount (PKR)'))),
-          if (!isSale)
+          if (!isSale && _inputTaxClaimAllowed)
             TextField(controller: controllers['tax'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(labelText: AppStrings.t('Sales tax on purchase (PKR)'))),
           if (isSale) ...[
@@ -1191,7 +1195,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               if (withholding) TextField(controller: controllers['withheld'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: AppStrings.t('Tax withheld (PKR)'))),
             ],
-          ] else if (!unregistered)
+          ] else if (!unregistered && _inputTaxClaimAllowed)
             CheckboxListTile(contentPadding: EdgeInsets.zero, value: eligible,
               onChanged: (v) => refresh(() => eligible = v ?? false),
               title: Text(AppStrings.t('I confirm the invoice is in my registered name, the seller is active and has declared the tax, the purchase is for taxable services, and BRA bank-payment and 180-day rules are met'))),
@@ -1202,7 +1206,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             final amount = double.tryParse(controllers['value']!.text.trim());
             final tax = isSale
                 ? (_selectedTaxTemplate == null ? amount == null ? null : amount * _serviceRate / 100 : 0.0)
-                : double.tryParse(controllers['tax']!.text.trim());
+                : (_inputTaxClaimAllowed ? double.tryParse(controllers['tax']!.text.trim()) : 0.0);
             final wh = withholding ? double.tryParse(controllers['withheld']!.text.trim()) : 0.0;
             final documentDate = DateTime.tryParse(controllers['date']!.text.trim());
             final periodParts = _period.text.split('-');
@@ -1227,7 +1231,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               'documentNumber': isSale ? 'EASY-C-${DateTime.now().microsecondsSinceEpoch}' : controllers['invoice']!.text.trim(),
               'documentDate': isSale ? _periodEndDate : controllers['date']!.text.trim(),
               'saleType': 'Services', 'category': controllers['description']!.text.trim(),
-              'nonCreditable': (!isSale && (!eligible || unregistered)) ? tax.toString() : '0',
+              'nonCreditable': (!isSale && _inputTaxClaimAllowed && (!eligible || unregistered)) ? tax.toString() : '0',
               'supplierActiveRegistration': unregistered ? 'No' : 'Yes',
               'notes': (!isSale && (!eligible || unregistered)) ? 'Not claimed as eligible input tax' : '',
             });
@@ -1373,7 +1377,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(AppStrings.t('Only purchases that meet BRA invoice, seller-registration, business-use and payment rules can reduce your tax.')),
           for (final r in _annexureRows['A']!) ListTile(title: Text(r['category'] ?? ''),
-            subtitle: Text('${r['party']} • Rs. ${r['value']} • Tax Rs. ${r['tax']}'),
+            subtitle: Text('${r['party']} • Rs. ${r['value']}' + (_inputTaxClaimAllowed ? ' • Tax Rs. ${r['tax']}' : '')),
             trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows['A']!.remove(r)))),
           OutlinedButton.icon(onPressed: () => _addSimpleEntry('purchase'), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add purchase'))),
         ]);
@@ -1391,8 +1395,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (_guidedPurchases == false) Text(AppStrings.t('You chose No purchases. No purchase-tax deduction has been included.')),
           Card(child: ListTile(title: Text(AppStrings.t('Total services provided')), trailing: Text(_fmt(v[9] ?? 0)))),
           Card(child: ListTile(title: Text(AppStrings.t('Sales tax calculated')), trailing: Text(_fmt(v[11] ?? 0)))),
-          if (_selectedTaxTemplate == null && (_guidedPurchases == true || _guidedCarryForward == true))
+          if (_inputTaxClaimAllowed && _selectedTaxTemplate == null && (_guidedPurchases == true || _guidedCarryForward == true))
             Card(child: ListTile(title: Text(AppStrings.t('Tax credit applied')), trailing: Text(_fmt(v[12] ?? 0)))),
+          if (!_inputTaxClaimAllowed) Card(child: ListTile(leading: const Icon(Icons.info_outline), title: Text(AppStrings.t('Purchases recorded; input tax not claimable')), subtitle: Text(AppStrings.t('Your registered rate is below 15%, so purchases are recorded but no input-tax credit or carry-forward is allowed.')))),
           Card(child: ListTile(title: Text(AppStrings.t('Final amount to pay or claim')), trailing: Text(_fmt(v[29] ?? 0), style: const TextStyle(fontWeight: FontWeight.bold)))),
           const SizedBox(height: 12), _text('Authorized person name', _declarant), _text('Authorized person CNIC', _declarantCnic),
         ]);
