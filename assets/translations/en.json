@@ -823,5 +823,8 @@
   "A configured rate below 15% disables input-tax credit and carry-forward for that CPC code in Professional and Template filing. Easy Filing records purchases only.": "A configured rate below 15% disables input-tax credit and carry-forward for that CPC code in Professional and Template filing. Easy Filing records purchases only.",
   "No CPC-specific rates configured yet. The app uses its standard default rate until an administrator adds a CPC override.": "No CPC-specific rates configured yet. The app uses its standard default rate until an administrator adds a CPC override.",
   "Edit": "Edit",
-  "Delete": "Delete"
+  "Delete": "Delete",
+  "Choose the exact five-digit UN CPC service subclass. The configured rate is applied to returns on this device that use this CPC code.": "Choose the exact five-digit UN CPC service subclass. The configured rate is applied to returns on this device that use this CPC code.",
+  "Tax rates are configured against CPC codes, not individual taxpayer accounts. When a return loads its registered CPC code, the app retrieves the matching configured rate from this device's local database.": "Tax rates are configured against CPC codes, not individual taxpayer accounts. When a return loads its registered CPC code, the app retrieves the matching configured rate from this device's local database.",
+  "No CPC-specific rates configured yet. This device uses its standard default rate until an administrator adds a CPC override. Rates do not synchronize to other devices in this offline prototype.": "No CPC-specific rates configured yet. This device uses its standard default rate until an administrator adds a CPC override. Rates do not synchronize to other devices in this offline prototype."
 }
