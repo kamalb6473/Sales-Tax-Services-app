@@ -300,9 +300,17 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     };
     final registeredTemplateId = service['taxTemplateId']?.toString();
     final registeredTariff = (service['taxTariffHeading'] ?? service['serviceSubcategory'] ?? '').toString().trim();
-    final matchingTemplate = registeredTemplateId != null
-        ? braTaxTemplateById(registeredTemplateId)
-        : braTaxTemplates.where((template) => template.tariffHeading == registeredTariff).firstOrNull;
+    BraTaxTemplate? matchingTemplate = registeredTemplateId == null
+        ? null
+        : braTaxTemplateById(registeredTemplateId);
+    if (matchingTemplate == null && registeredTariff.isNotEmpty) {
+      for (final template in braTaxTemplates) {
+        if (template.tariffHeading == registeredTariff) {
+          matchingTemplate = template;
+          break;
+        }
+      }
+    }
     if (matchingTemplate != null) {
       _selectedTaxTemplateId = matchingTemplate.id;
       _guidedSpecialRate = true;
