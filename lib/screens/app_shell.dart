@@ -154,27 +154,27 @@ class _AuthScreenState extends State<AuthScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Align(alignment: AlignmentDirectional.topEnd, child: TextButton(onPressed: widget.onToggleLanguage, child: Text(urdu ? 'English' : 'اردو'))),
           const BraBrand(centered: true, showDisclaimer: true),
-          const SizedBox(height: 22),
+          SizedBox(height: 22),
           Text(AppStrings.t('Taxpayer Services'), textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(AppStrings.t('Prepare and organize your provincial tax records'), textAlign: TextAlign.center),
-          const SizedBox(height: 28),
+          SizedBox(height: 28),
           TextField(controller: email, keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: AppStrings.t('Email address'))),
-          const SizedBox(height: 12),
+            decoration: InputDecoration(labelText: AppStrings.t('Email address'))),
+          SizedBox(height: 12),
           TextField(controller: password, obscureText: true,
-            decoration: const InputDecoration(labelText: AppStrings.t('Password'))),
-          const SizedBox(height: 20),
+            decoration: InputDecoration(labelText: AppStrings.t('Password'))),
+          SizedBox(height: 20),
           FilledButton(onPressed: busy ? null : login, child: Text(AppStrings.t(busy ? 'Please wait...' : staffMode ? 'Staff / Admin login' : 'Taxpayer login'))),
           TextButton.icon(onPressed: busy ? null : () => setState(() { staffMode = !staffMode; email.clear(); password.clear(); }), icon: Icon(staffMode ? Icons.person_outline : Icons.admin_panel_settings_outlined), label: Text(AppStrings.t(staffMode ? 'Switch to taxpayer login' : 'Admin / Staff access'))),
           if (!staffMode) OutlinedButton.icon(onPressed: busy ? null : openRegistration,
             icon: const Icon(Icons.person_add_alt_1), label: Text(AppStrings.t('New taxpayer? Register using BRA BSTS-01'))),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(staffMode ? 'First-run administrator setup • Change the temporary password at sign-in' : 'Demo taxpayer: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey)),
-          const SizedBox(height: 12),
-          const Text('Independent offline prototype only. Not developed, operated, endorsed or authorised by BRA. This app is NOT connected to the official eBRA website. Registration is stored locally and is not submitted to BRA.',
+          SizedBox(height: 12),
+          Text('Independent offline prototype only. Not developed, operated, endorsed or authorised by BRA. This app is NOT connected to the official eBRA website. Registration is stored locally and is not submitted to BRA.',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
         ]),
       ),
@@ -237,7 +237,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     child: Padding(padding: const EdgeInsets.all(14), child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12), ...children,
+        SizedBox(height: 12), ...children,
       ],
     )),
   );
@@ -254,8 +254,8 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
         )],
       ))),
       actions: [
-        TextButton(onPressed:()=>Navigator.pop(ctx,false), child: const Text('Cancel')),
-        FilledButton(onPressed:()=>Navigator.pop(ctx,true), child: const Text('Add')),
+        TextButton(onPressed:()=>Navigator.pop(ctx,false), child: Text(AppStrings.t('Cancel'))),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,true), child: Text(AppStrings.t('Add'))),
       ],
     ));
     if (saved == true) setState(() => target.add({for (final e in controllers.entries) e.key:e.value.text.trim()}));
@@ -267,13 +267,13 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add other service activity'),
+        title: Text(AppStrings.t('Add other service activity')),
         content: SingleChildScrollView(
           child: CpcServicePicker(onChanged: (value) => selection = value),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Add activity')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppStrings.t('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppStrings.t('Add activity'))),
         ],
       ),
     );
@@ -289,17 +289,17 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
   }
 
   Widget recordList(String title, List<Map<String,String>> list, VoidCallback add) => section(title, [
-    if (list.isEmpty) const Text('No entries added yet.'),
+    if (list.isEmpty) Text(AppStrings.t('No entries added yet.')),
     for (final row in list.asMap().entries) ListTile(
       contentPadding: EdgeInsets.zero, title: Text(row.value.values.firstWhere((v)=>v.isNotEmpty,orElse:()=>'Entry ${row.key+1}')),
       subtitle: Text(row.value.values.where((v)=>v.isNotEmpty).skip(1).take(3).join(' • ')),
       trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed:()=>setState(()=>list.removeAt(row.key))),
     ),
-    OutlinedButton.icon(onPressed:add, icon: const Icon(Icons.add), label: const Text('Add entry')),
+    OutlinedButton.icon(onPressed:add, icon: const Icon(Icons.add), label: Text(AppStrings.t('Add entry'))),
   ]);
 
   List<Step> get steps => [
-    Step(title: const Text('Application'), isActive: step >= 0, state: step > 0 ? StepState.complete : StepState.indexed,
+    Step(title: Text(AppStrings.t('Application')), isActive: step >= 0, state: step > 0 ? StepState.complete : StepState.indexed,
       content: Column(children: [
         section('1 • Apply for BRA registration', [
           choice('Application type', applyFor, ['New Registration with BRA as Service Provider','Change in particulars','Duplicate Certificate'], (v)=>setState(()=>applyFor=v!)),
@@ -308,13 +308,13 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           if (basis == 'As per Law') field('turnover','Annual turnover (Rs.)',type:TextInputType.number),
           CheckboxListTile(contentPadding: EdgeInsets.zero, value: authorizeTransfer,
             onChanged:(v)=>setState(()=>authorizeTransfer=v??false),
-            title: const Text('Authorize BRA to obtain registration particulars from FBR / other provincial authorities')),
-          const Text('Authorization is intended for taxpayers already registered with FBR.'),
+            title: Text(AppStrings.t('Authorize BRA to obtain registration particulars from FBR / other provincial authorities'))),
+          Text(AppStrings.t('Authorization is intended for taxpayers already registered with FBR.')),
           field('email','Portal login email',required:true,type:TextInputType.emailAddress),
           field('password','Portal password (local app account)',required:true),
         ]),
       ])),
-    Step(title: const Text('Taxpayer identity'), isActive: step >= 1, state: step > 1 ? StepState.complete : StepState.indexed,
+    Step(title: Text(AppStrings.t('Taxpayer identity')), isActive: step >= 1, state: step > 1 ? StepState.complete : StepState.indexed,
       content: Column(children: [
         section('2–8 • Registry and taxpayer particulars', [
           choice('Taxpayer type',taxpayerType,['Individual','AOP','Company'],(v)=>setState(()=>taxpayerType=v!)),
@@ -334,7 +334,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           field('fbrNtn','FBR NTN (if already allotted)'),
         ]),
       ])),
-    Step(title: const Text('Services and address'), isActive: step >= 2, state: step > 2 ? StepState.complete : StepState.indexed,
+    Step(title: Text(AppStrings.t('Services and address')), isActive: step >= 2, state: step > 2 ? StepState.complete : StepState.indexed,
       content: Column(children: [
         section('9–12 • Business address and services', [
           field('officeNo','Office / shop / house / flat / plot no.',required:true),
@@ -349,7 +349,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           ),
         ]),
       ])),
-    Step(title: const Text('Agent and contact'), isActive: step >= 3, state: step > 3 ? StepState.complete : StepState.indexed,
+    Step(title: Text(AppStrings.t('Agent and contact')), isActive: step >= 3, state: step > 3 ? StepState.complete : StepState.indexed,
       content: Column(children: [
         section('13–17 • Agent particulars under section 73', [
           choice('Representative type',representative,['Self','Authorised Person U/s 73'],(v)=>setState(()=>representative=v!)),
@@ -366,7 +366,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           field('phone','Taxpayer phone / mobile',required:true,type:TextInputType.phone),
         ]),
       ])),
-    Step(title: const Text('Owners, branches and banks'), isActive: step >= 4, state: step > 4 ? StepState.complete : StepState.indexed,
+    Step(title: Text(AppStrings.t('Owners, branches and banks')), isActive: step >= 4, state: step > 4 ? StepState.complete : StepState.indexed,
       content: Column(children: [
         recordList('18–19 • Directors / shareholders / partners',owners,()=>addRecord('Add director / partner / shareholder',['type','identity','name','capital','share'],['Type','NTN / CNIC / Passport no.','Full name','Share capital','Share %'],owners)),
         recordList('20 • Other business activities (CPC)',branches,addCpcActivity),
@@ -380,38 +380,38 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           field('bankBranch','Branch'),
           field('bankOpen','Account opening date'),
           field('bankClose','Account closing date (if closing)'),
-          const Text('Use Add account below to record additional accounts.'),
+          Text(AppStrings.t('Use Add account below to record additional accounts.')),
           recordList('Additional bank accounts',bankAccounts,()=>addRecord('Add bank account',['account','title','type','bank','city','branch','open','close'],['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],bankAccounts)),
         ]),
       ])),
-    Step(title: const Text('Declaration'), isActive: step >= 5, state: step == 5 ? StepState.indexed : StepState.indexed,
+    Step(title: Text(AppStrings.t('Declaration')), isActive: step >= 5, state: step == 5 ? StepState.indexed : StepState.indexed,
       content: Column(children: [
         section('33 • Applicant declaration',[
-          const Text('I solemnly declare that the information given above is correct and complete. I acknowledge that notices sent to the email, e-portal or address provided in the registry may be treated as legal notice under applicable law. I authorize BRA to obtain registration data from FBR and other provincial tax authorities.'),
+          Text(AppStrings.t('I solemnly declare that the information given above is correct and complete. I acknowledge that notices sent to the email, e-portal or address provided in the registry may be treated as legal notice under applicable law. I authorize BRA to obtain registration data from FBR and other provincial tax authorities.')),
           field('declarantCapacity','Applicant capacity',required:true),
           field('declarantCnic','Applicant CNIC / Passport',required:true),
           field('declarantName','Applicant name',required:true),
           field('declarationDate','Date',required:true),
-          const Text('The signature and stamp/seal are not captured as a legally binding signature in this offline prototype.'),
+          Text(AppStrings.t('The signature and stamp/seal are not captured as a legally binding signature in this offline prototype.')),
         ]),
       ])),
   ];
 
   void next() {
     if (step == 0 && (value('email').isEmpty || !value('email').contains('@') || value('password').length < 8)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Enter a valid portal email and password of at least 8 characters.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter a valid portal email and password of at least 8 characters.'))));
       return;
     }
     if (step == 1 && (value('name').isEmpty || value('cnic').isEmpty && value('passport').isEmpty && value('incorporation').isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Enter the registered name and applicable identity / incorporation number.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter the registered name and applicable identity / incorporation number.'))));
       return;
     }
     if (step == 2 && (value('province').isEmpty || value('district').isEmpty || value('city').isEmpty || serviceSelection['code'] == null)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Complete province, district, city and principal service.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Complete province, district, city and principal service.'))));
       return;
     }
     if (step == 3 && value('phone').isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Enter a contact phone number.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter a contact phone number.'))));
       return;
     }
     if (step < steps.length - 1) setState(()=>step++);
@@ -420,7 +420,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
 
   void submit() {
     if (value('declarantName').isEmpty || value('declarantCnic').isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Complete the applicant declaration before saving.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Complete the applicant declaration before saving.'))));
       return;
     }
     final registration = <String,dynamic>{
@@ -461,11 +461,11 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('BRA BSTS-01 Registration')),
+    appBar: AppBar(title: Text(AppStrings.t('BRA BSTS-01 Registration'))),
     body: SafeArea(child: Form(key:_formKey, child: Column(children:[
       Padding(padding: const EdgeInsets.fromLTRB(16,8,16,0), child: Column(children:[
-        const Text('Taxpayer Registration Form • BRA',style:TextStyle(fontWeight:FontWeight.bold)),
-        const SizedBox(height:4),
+        Text('Taxpayer Registration Form • BRA',style:TextStyle(fontWeight:FontWeight.bold)),
+        SizedBox(height:4),
         LinearProgressIndicator(value:(step+1)/steps.length),
         Align(alignment:Alignment.centerRight,child:Text(AppStrings.t('Step ${step+1} of ${steps.length}'))),
       ])),
@@ -473,7 +473,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
         currentStep:step, type:StepperType.vertical, steps:steps,
         onStepTapped:(v)=>setState(()=>step=v),
         controlsBuilder:(context, details)=>Padding(padding:const EdgeInsets.only(top:12),child:Row(children:[
-          if (step > 0) TextButton(onPressed:details.onStepCancel,child:const Text('Back')),
+          if (step > 0) TextButton(onPressed:details.onStepCancel,child:Text(AppStrings.t('Back'))),
           const Spacer(),
           FilledButton(onPressed:details.onStepContinue,child:Text(step==steps.length-1?'Save registration':'Continue')),
         ])),
@@ -541,12 +541,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           const BraBrand(compact: false),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           Text('Assalam-o-Alaikum, ${widget.user['name']}',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Text('NTN: ${widget.user['ntn']}  •  ${widget.user['business_name']}'),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -556,17 +556,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     backgroundColor: active ? const Color(0xFFE1F4ED) : const Color(0xFFFCE8E8),
                     child: Icon(active ? Icons.verified : Icons.block, color: active ? Colors.green : Colors.red),
                   ),
-                  const SizedBox(width: 14),
+                  SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Taxpayer status', style: TextStyle(color: Colors.grey)),
+                        Text('Taxpayer status', style: TextStyle(color: Colors.grey)),
                         Text(widget.user['status'], style: TextStyle(
                           fontSize: 20, fontWeight: FontWeight.bold,
                           color: active ? Colors.green : Colors.red,
                         )),
-                        const Text('Local demo status • not authority verified',
+                        Text('Local demo status • not authority verified',
                           style: TextStyle(fontSize: 11, color: Colors.grey)),
                       ],
                     ),
@@ -575,9 +575,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           if (loading)
-            const Center(child: CircularProgressIndicator())
+            Center(child: CircularProgressIndicator())
           else
             GridView.count(
               shrinkWrap: true,
@@ -593,17 +593,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 metric('Taxpayer ID', '${widget.user['ntn']}', Icons.badge),
               ],
             ),
-          const SizedBox(height: 18),
-          const Text('Taxpayer services', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
+          SizedBox(height: 18),
+          Text('Taxpayer services', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          SizedBox(height: 8),
           action('File a sales tax return', 'Prepare and submit a return', Icons.post_add, 1),
           action('View tax challans', 'Review dues and simulated payments', Icons.receipt, 2),
           action('Notices', 'View notices issued to your account', Icons.mark_email_unread, 3),
           Card(
             child: ListTile(
               leading: const Icon(Icons.assignment_return_outlined, color: Color(0xFF087044)),
-              title: const Text('Apply for taxpayer deregistration'),
-              subtitle: const Text('Complete BRA form BSTS-02 under Section 29'),
+              title: Text(AppStrings.t('Apply for taxpayer deregistration')),
+              subtitle: Text(AppStrings.t('Complete BRA form BSTS-02 under Section 29')),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(context, MaterialPageRoute(
                 builder: (_) => DeregistrationScreen(user: widget.user),
@@ -633,7 +633,7 @@ class _IndependentAppNotice extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Icon(Icons.info_outline, size: 18, color: Color(0xFF795500)),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Expanded(
               child: Text(
                 'Independent prototype — not developed, operated, endorsed or authorised by BRA. '
