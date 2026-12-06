@@ -162,3 +162,8 @@ For official services, users must visit [https://ebra.com.pk/](https://ebra.com.
 ### CPC-specific Annexure-C output tax
 
 Every Annexure-C service sale must carry its own five-digit UN CPC service subclass. The return applies that code's administrator-configured rate to that row's taxable value; a CPC code without an override uses 15%. Different service codes in the same return are calculated independently. Administrators may configure only rates below or above 15%; 15% is the system default and cannot be saved as an override. Easy Mode displays an explicit notice that input-tax claims require Regular Return Mode.
+
+
+### Officer taxpayer profiles and annual return archives
+
+Administrators can search the local taxpayer register by NTN, name, business name, email, or phone and open a taxpayer profile. Profiles show each month of the selected year and distinguish a missing return, a draft-only period, a submitted nil return, and a filed return. The annual PDF and XLSX archive includes a 12-month status summary, return records, and separate combined sheets/sections for Annexures A through E. Months without a return are explicitly marked as not filed; submitted nil returns are explicitly marked as nil and are not treated as missing. Exports are generated from this device's local prototype database and are not official BRA records.
