@@ -316,7 +316,7 @@ class AnnualReturnExportService {
           padding: const pw.EdgeInsets.all(5),
           decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfColors.grey400)),
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text('Return #${record['id']} - Entry ${index + 1}',
+            pw.Text('Return #${record['id']} - ${record['status']} - Entry ${index + 1}',
                 style: pw.TextStyle(fontSize: 7, fontWeight: pw.FontWeight.bold)),
             pw.TableHelper.fromTextArray(
               headers: ['Field', 'Value'],
