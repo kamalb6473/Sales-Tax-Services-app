@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite/sqflite.dart' as sqflite;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sales_tax_services/screens/returns_screen.dart';
 
 void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    sqflite.databaseFactory = databaseFactoryFfiNoIsolate;
+  });
   testWidgets('BSTS-03 asks for a distinct filing mode before showing return fields', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Bsts03FormPage(user: {
@@ -104,6 +110,7 @@ void main() {
     expect(find.text('Name of registered person'), findsNothing);
     expect(find.text('BNTN / NTN / FTN'), findsOneWidget);
     expect(find.text('Registered address'), findsOneWidget);
+    await tester.ensureVisible(find.text('View all registered details'));
     await tester.tap(find.text('View all registered details'));
     await tester.pumpAndSettle();
     expect(find.text('Registered bank account'), findsOneWidget);
