@@ -757,7 +757,6 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         _amountField(10),
         _computedLine(11, _calculate()),
         _computedLine(12, _calculate()),
-        _amountField(14),
         _amountField(15),
         _amountField(16),
       ] else ...[
@@ -806,6 +805,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         _questionAmountField(28, 'Has any penalty or additional tax been waived?'),
       ] else ...[
         for (final n in [23,24,25,27,28]) _amountField(n),
+      ],
+      if (_filingMode != 'one_click') ...[
+        if (easy) _questionAmountField(18, 'If Annex-E shows no remaining capital-goods input credit (line 14 is zero), enter the capital/fixed-asset refund amount you are claiming. The app will not allow a claim above the available credit balance.') else _amountField(18),
       ],
       _computedLine(22, _calculate()),
       _computedLine(18, _calculate()),
