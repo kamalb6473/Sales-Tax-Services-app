@@ -770,5 +770,9 @@
   "Yes": "ہاں",
   "No": "نہیں",
   "I confirm the invoice is valid, the seller is active, the purchase was used for taxable services, and all payment and time-limit conditions are met": "میں تصدیق کرتا/کرتی ہوں کہ انوائس درست ہے، فروخت کنندہ فعال رجسٹرڈ ہے، خریداری قابلِ ٹیکس خدمات کے لیے استعمال ہوئی ہے، اور ادائیگی و مدت کی تمام قانونی شرائط پوری ہیں۔",
-  "Number of {unit}": "تعداد: {unit}"
+  "Number of {unit}": "تعداد: {unit}",
+  "Total services provided": "فراہم کردہ خدمات کی کل رقم",
+  "Sales tax calculated": "حساب شدہ سیلز ٹیکس",
+  "Tax credit applied from eligible purchases": "اہل خریداریوں سے ایڈجسٹ کیا گیا ٹیکس کریڈٹ",
+  "Final amount to pay or claim": "ادائیگی یا کلیم کی حتمی رقم"
 }
