@@ -167,7 +167,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         TextFormField(controller: title, decoration: InputDecoration(labelText: AppStrings.t('Notice subject')), validator: (v) => v == null || v.trim().isEmpty ? 'Enter a subject' : null),
         TextFormField(controller: body, minLines: 3, maxLines: 6, decoration: InputDecoration(labelText: AppStrings.t('Notice details')), validator: (v) => v == null || v.trim().isEmpty ? 'Enter notice details' : null),
         ListTile(contentPadding: EdgeInsets.zero, title: Text(AppStrings.t('Response due date')), subtitle: Text(due.toIso8601String().split('T').first), trailing: const Icon(Icons.calendar_month), onTap: () async { final picked = await showDatePicker(context: ctx, initialDate: due, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 730))); if (picked != null) setDialog(() => due = picked); }),
-        Text('This creates a notice in this device’s local database; it is not served through an official BRA channel.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+        Text(AppStrings.t('This creates a notice in this device’s local database; it is not served through an official BRA channel.'), style: TextStyle(fontSize: 12, color: Colors.black54)),
       ])))),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppStrings.t('Cancel'))), FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(ctx, true); }, child: Text(AppStrings.t('Issue notice')))],
     )));
@@ -202,7 +202,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     ]),
     SizedBox(height: 12),
     Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Quick actions', style: TextStyle(fontWeight: FontWeight.w800)),
+      Text(AppStrings.t('Quick actions'), style: TextStyle(fontWeight: FontWeight.w800)),
       SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
         OutlinedButton.icon(onPressed: () => setState(() => section = 1), icon: const Icon(Icons.table_chart_outlined), label: Text(AppStrings.t('Mega register'))),
@@ -212,7 +212,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       ]),
     ]))),
     SizedBox(height: 12),
-    Text('All figures are drawn from this device’s offline database. They are not live BRA or bank records.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+    Text(AppStrings.t('All figures are drawn from this device’s offline database. They are not live BRA or bank records.'), style: TextStyle(fontSize: 12, color: Colors.black54)),
   ]);
 
   Widget megaRegister() {
@@ -226,11 +226,11 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         final register = snapshot.data ?? [];
         final visible = register.where((t) => rows.any((x) => x['id'] == t['id'])).toList();
         return ListView(padding: const EdgeInsets.all(14), children: [
-          Text('Taxpayer filing mega register', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text(AppStrings.t('Taxpayer filing mega register'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           Text(AppStrings.t('Select any year to review monthly filing status, including previous years.')),
           SizedBox(height: 10),
           Row(children: [
-            Text('Tax year', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(AppStrings.t('Tax year'), style: TextStyle(fontWeight: FontWeight.w700)),
             SizedBox(width: 12),
             DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text(y.toString()))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear)),
           ]),
@@ -254,7 +254,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
             ])],
           ))),
           SizedBox(height: 10),
-          Text('“Paid locally” means a local payment record exists. It is not bank or BRA confirmation.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+          Text(AppStrings.t('“Paid locally” means a local payment record exists. It is not bank or BRA confirmation.'), style: TextStyle(fontSize: 11, color: Colors.black54)),
         ]);
       },
     );
@@ -291,7 +291,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   Widget returnsPage() {
     final filtered = returns.where((r) => (query.isEmpty || taxpayerName(r['taxpayer_id']).toLowerCase().contains(query.toLowerCase()) || r['period'].toString().contains(query) || r['status'].toString().toLowerCase().contains(query.toLowerCase()))).toList();
     return ListView(padding: const EdgeInsets.all(14), children: [
-      Text('All returns', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      Text(AppStrings.t('All returns'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       Text(AppStrings.t('${filtered.length} matching local return records')),
       TextField(decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, tax period or status')), onChanged: (v) => setState(() => query = v)),
       SizedBox(height: 8),
@@ -322,12 +322,12 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         subtitle: Text('${p['reference']} • ${p['method']} • ${p['paid_at']}'),
         trailing: Chip(label: Text(AppStrings.t('Local'))),
       )),
-      Padding(padding: EdgeInsets.only(top: 8), child: Text('These records are locally simulated and do not confirm receipt by a bank or BRA.', style: TextStyle(fontSize: 12, color: Colors.black54))),
+      Padding(padding: EdgeInsets.only(top: 8), child: Text(AppStrings.t('These records are locally simulated and do not confirm receipt by a bank or BRA.'), style: TextStyle(fontSize: 12, color: Colors.black54))),
     ]);
   }
 
   Widget noticesPage() => ListView(padding: const EdgeInsets.all(14), children: [
-    Row(children: [Expanded(child: Text('Taxpayer notices', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), FilledButton.icon(onPressed: issueNotice, icon: const Icon(Icons.add), label: Text(AppStrings.t('Issue notice')))]),
+    Row(children: [Expanded(child: Text(AppStrings.t('Taxpayer notices'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), FilledButton.icon(onPressed: issueNotice, icon: const Icon(Icons.add), label: Text(AppStrings.t('Issue notice')))]),
     Text(AppStrings.t('Notices created in this local prototype.')),
     for (final n in notices) Card(child: ListTile(
       leading: const Icon(Icons.mark_email_unread_outlined),
@@ -339,7 +339,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   ]);
 
   Widget taxpayersPage() => ListView(padding: const EdgeInsets.all(14), children: [
-    Text('All taxpayers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+    Text(AppStrings.t('All taxpayers'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
     Text(AppStrings.t('${taxpayers.length} taxpayer accounts')),
     for (final t in taxpayers) Card(child: ListTile(
       leading: const CircleAvatar(child: Icon(Icons.business_outlined)),
@@ -350,7 +350,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   ]);
 
   Widget usersPage() => ListView(padding: const EdgeInsets.all(14), children: [
-    Row(children: [Expanded(child: Text('System users', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), FilledButton.icon(onPressed: addStaff, icon: const Icon(Icons.person_add_alt_1), label: Text(AppStrings.t('Add staff')))]),
+    Row(children: [Expanded(child: Text(AppStrings.t('System users'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), FilledButton.icon(onPressed: addStaff, icon: const Icon(Icons.person_add_alt_1), label: Text(AppStrings.t('Add staff')))]),
     for (final u in users) Card(child: ListTile(
       leading: Icon(u['role'] == 'admin' ? Icons.admin_panel_settings_outlined : Icons.badge_outlined),
       title: Text(u['name'].toString()),
@@ -384,11 +384,11 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       }
     }
     return ListView(padding: const EdgeInsets.all(14), children: [
-      Text('Revenue monitoring', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      Text(AppStrings.t('Revenue monitoring'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       Text(AppStrings.t('Month-on-month local return balance monitoring; this is not live government revenue data.')),
-      Row(children: [Text('Year', style: TextStyle(fontWeight: FontWeight.w700)), SizedBox(width: 12), DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text(AppStrings.t('$y')))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear))]),
+      Row(children: [Text(AppStrings.t('Year'), style: TextStyle(fontWeight: FontWeight.w700)), SizedBox(width: 12), DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text(AppStrings.t('$y')))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear))]),
       Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Monthly tax payable reported in submitted returns', style: TextStyle(fontWeight: FontWeight.w700)),
+        Text(AppStrings.t('Monthly tax payable reported in submitted returns'), style: TextStyle(fontWeight: FontWeight.w700)),
         SizedBox(height: 14),
         SizedBox(height: 190, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           for (int i = 0; i < 12; i++) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
@@ -399,7 +399,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
           ]))),
         ])),
       ]))),
-      Text('Taxpayer month-on-month declines', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      Text(AppStrings.t('Taxpayer month-on-month declines'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       if (dips.isEmpty) Card(child: Padding(padding: EdgeInsets.all(14), child: Text(AppStrings.t('No month-on-month declines found across adjacent filed months in the selected year.')))),
       for (final dip in dips) Card(child: ListTile(
         leading: const Icon(Icons.trending_down, color: Color(0xFFB45309)),
@@ -407,14 +407,14 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         subtitle: Text('${dip['period']} • Previous ${money(dip['previous'])} → Current ${money(dip['current'])}'),
         trailing: Text('-${(dip['drop'] as num).toStringAsFixed(1)}%', style: const TextStyle(color: Color(0xFFB45309), fontWeight: FontWeight.w800)),
       )),
-      Padding(padding: EdgeInsets.only(top: 8), child: Text('A dip is a monitoring flag, not evidence of non-compliance. Zero, missing or draft returns are not treated as verified revenue.', style: TextStyle(fontSize: 12, color: Colors.black54))),
+      Padding(padding: EdgeInsets.only(top: 8), child: Text(AppStrings.t('A dip is a monitoring flag, not evidence of non-compliance. Zero, missing or draft returns are not treated as verified revenue.'), style: TextStyle(fontSize: 12, color: Colors.black54))),
     ]);
   }
 
   Widget particularUpdateRequestsPage() => ListView(
     padding: const EdgeInsets.all(14),
     children: [
-      Text('Particular Update Requests', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      Text(AppStrings.t('Particular Update Requests'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       Text(AppStrings.t('Review taxpayer requests to amend the local taxpayer register. Approval updates this prototype’s local record only; it does not amend BRA/eBRA records.')),
       SizedBox(height: 10),
       if (updateRequests.isEmpty) Card(child: Padding(padding: EdgeInsets.all(16), child: Text(AppStrings.t('No update applications have been submitted.')))),
@@ -516,7 +516,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       body: Column(children: [
         if (loading) const LinearProgressIndicator(minHeight: 2),
         Expanded(child: currentPage()),
-        Material(color: Color(0xFFFFF4D6), child: Padding(padding: EdgeInsets.all(8), child: Text('Independent offline prototype • Not connected to eBRA • Staff data is local to this device.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Color(0xFF604900))))),
+        Material(color: Color(0xFFFFF4D6), child: Padding(padding: EdgeInsets.all(8), child: Text(AppStrings.t('Independent offline prototype • Not connected to eBRA • Staff data is local to this device.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Color(0xFF604900))))),
       ]),
     );
   }
