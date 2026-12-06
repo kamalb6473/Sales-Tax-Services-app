@@ -608,7 +608,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           for (final entry in fields.entries.where((entry) {
             const capitalFields = ['adjustableTax','instalmentNo','previousCreditClaimed'];
             if (key == 'E') return !['nonCreditable','saleType'].contains(entry.key) && (_inputTaxClaimAllowed || !capitalFields.contains(entry.key));
-            if (key == 'C') return !capitalFields.contains(entry.key) && entry.key != 'nonCreditable';
+            if (key == 'C') return !capitalFields.contains(entry.key) && entry.key != 'nonCreditable' && entry.key != 'saleType';
             if (key == 'A' || key == 'B') return !capitalFields.contains(entry.key) && entry.key != 'saleType' && (_inputTaxClaimAllowed || !['tax','nonCreditable'].contains(entry.key));
             return !capitalFields.contains(entry.key) && entry.key != 'nonCreditable' && entry.key != 'saleType';
           })) Padding(
