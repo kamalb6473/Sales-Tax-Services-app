@@ -836,5 +836,17 @@
   "Services": "خدمات",
   "Goods": "اشیاء",
   "Enter a rate below 15% or above 15%; exactly 15% is the default and must not be configured.": "15 فیصد سے کم یا 15 فیصد سے زیادہ شرح درج کریں؛ بالکل 15 فیصد ڈیفالٹ شرح ہے اور اسے مقرر نہیں کیا جا سکتا۔",
-  "Configure only a rate below 15% or above 15%. CPC codes without an administrator rate use the default 15%. Rates below 15% block input-tax claims and carry-forward.": "صرف 15 فیصد سے کم یا زیادہ شرح مقرر کریں۔ جن CPC کوڈز کی ایڈمن شرح مقرر نہیں، ان پر ڈیفالٹ 15 فیصد لاگو ہوگا۔ 15 فیصد سے کم شرح پر ان پٹ ٹیکس کلیم اور اگلی مدت میں منتقلی بند ہوگی۔"
+  "Configure only a rate below 15% or above 15%. CPC codes without an administrator rate use the default 15%. Rates below 15% block input-tax claims and carry-forward.": "صرف 15 فیصد سے کم یا زیادہ شرح مقرر کریں۔ جن CPC کوڈز کی ایڈمن شرح مقرر نہیں، ان پر ڈیفالٹ 15 فیصد لاگو ہوگا۔ 15 فیصد سے کم شرح پر ان پٹ ٹیکس کلیم اور اگلی مدت میں منتقلی بند ہوگی۔",
+  "Search taxpayers by NTN, name, business, email or phone": "NTN، نام، کاروبار، ای میل یا فون کے ذریعے ٹیکس دہندگان تلاش کریں",
+  "No taxpayers match this search.": "اس تلاش سے کوئی ٹیکس دہندہ نہیں ملا۔",
+  "Download annual PDF": "پورے سال کی PDF ڈاؤن لوڈ کریں",
+  "Download annual Excel": "پورے سال کی Excel ڈاؤن لوڈ کریں",
+  "The annual archive includes all 12 months and Annexures A to E. Missing months, draft-only months and submitted nil returns are identified separately.": "سالانہ فائل میں تمام 12 ماہ اور ضمیمہ A تا E شامل ہیں۔ غیر جمع شدہ ماہ، صرف ڈرافٹ والے ماہ اور جمع شدہ نِل ریٹرن الگ الگ ظاہر کیے جاتے ہیں۔",
+  "Nil return filed": "نِل ریٹرن جمع",
+  "Filed and payment recorded": "ریٹرن جمع، ادائیگی ریکارڈ شدہ",
+  "Return filed": "ریٹرن جمع",
+  "Draft only - not filed": "صرف ڈرافٹ، ریٹرن جمع نہیں",
+  "Not filed - no return record": "ریٹرن جمع نہیں، کوئی ریکارڈ موجود نہیں",
+  "Annual return archive saved successfully.": "سالانہ ریٹرن فائل کامیابی سے محفوظ ہوگئی۔",
+  "Could not export annual returns:": "سالانہ ریٹرن برآمد نہیں ہو سکے:"
 }
