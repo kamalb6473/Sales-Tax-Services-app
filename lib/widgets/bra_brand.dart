@@ -51,7 +51,7 @@ class BraBrand extends StatelessWidget {
         else
           logo,
         if (showDisclaimer) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             'Independent offline prototype • Not an official BRA application',
             textAlign: centered ? TextAlign.center : TextAlign.start,
