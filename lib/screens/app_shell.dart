@@ -72,7 +72,7 @@ class _AppShellState extends State<AppShell> {
         actions: [
           TextButton(onPressed: toggleLanguage,
             child: Text(urdu ? 'English' : 'اردو', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-          IconButton(onPressed: signOut, tooltip: urdu ? 'لاگ آؤٹ' : 'Sign out', icon: const Icon(Icons.logout)),
+          IconButton(onPressed: signOut, tooltip: AppStrings.t('Sign out'), icon: const Icon(Icons.logout)),
         ],
       ),
       body: Column(
@@ -475,7 +475,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
         controlsBuilder:(context, details)=>Padding(padding:const EdgeInsets.only(top:12),child:Row(children:[
           if (step > 0) TextButton(onPressed:details.onStepCancel,child:Text(AppStrings.t('Back'))),
           const Spacer(),
-          FilledButton(onPressed:details.onStepContinue,child:Text(step==steps.length-1?'Save registration':'Continue')),
+          FilledButton(onPressed:details.onStepContinue,child:Text(AppStrings.t(step==steps.length-1?'Save registration':'Continue'))),
         ])),
         onStepContinue:next,
         onStepCancel:()=>setState(()=>step--),
