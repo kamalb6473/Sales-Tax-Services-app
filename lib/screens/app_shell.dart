@@ -180,7 +180,7 @@ class _ReturnsScreenState extends State<ReturnsScreen>{
    ]));
    if(action==null)return;
    final s=double.tryParse(sales.text),p=double.tryParse(purchases.text);
-   if(s==null||p==null||s<0||p<0||!RegExp(r'^\\d{4}-(0[1-9]|1[0-2])if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Enter a valid period and non-negative amounts.')));return;}
+   if(s==null||p==null||s<0||p<0||!RegExp(r'^\d{4}-(0[1-9]|1[0-2])\$').hasMatch(period.text.trim())){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Enter a valid period and non-negative amounts.')));return;}
    if(await TaxDatabase.instance.returnPeriodExists(widget.user['id'] as int,period.text.trim())){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('A return already exists for this tax period.')));return;}
    final output=s*.18,input=p*.18,payable=(output-input).clamp(0,double.infinity);
    await TaxDatabase.instance.saveReturn({'taxpayer_id':widget.user['id'],'period':period.text.trim(),'sales':s,'purchases':p,'output_tax':output,'input_tax':input,'payable':payable,'status':action,'created_at':DateTime.now().toIso8601String()});
