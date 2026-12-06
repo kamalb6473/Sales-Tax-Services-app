@@ -98,7 +98,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not load staff workspace: $error'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not load staff workspace:') + ' $error')));
     }
   }
 
@@ -148,7 +148,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         await refresh();
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Staff account created locally.'))));
       } catch (error) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not create staff: $error'))));
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not create staff:') + ' $error')));
       }
     }
     name.dispose(); email.dispose(); password.dispose();
@@ -278,7 +278,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
           Divider(),
           for (final n in [5,8,11,13,17,22,26,29])
             Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [
-              Expanded(child: Text(AppStrings.t('Line $n'))),
+              Expanded(child: Text('${AppStrings.t('Line')} $n')),
               Text(money(lines['$n']), style: const TextStyle(fontWeight: FontWeight.w700)),
             ])),
           Divider(),
@@ -293,7 +293,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     final filtered = returns.where((r) => (query.isEmpty || taxpayerName(r['taxpayer_id']).toLowerCase().contains(query.toLowerCase()) || r['period'].toString().contains(query) || r['status'].toString().toLowerCase().contains(query.toLowerCase()))).toList();
     return ListView(padding: const EdgeInsets.all(14), children: [
       Text(AppStrings.t('All returns'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-      Text(AppStrings.t('${filtered.length} matching local return records')),
+      Text('${filtered.length} ${AppStrings.t('matching local return records')}'),
       TextField(decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, tax period or status')), onChanged: (v) => setState(() => query = v)),
       SizedBox(height: 8),
       for (final r in filtered) Card(child: ListTile(
@@ -313,7 +313,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     }).toList();
     return ListView(padding: const EdgeInsets.all(14), children: [
       Text(searchOnly ? 'Search payments' : 'Payments register', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-      Text(AppStrings.t('${filtered.length} local payment records')),
+      Text('${filtered.length} ${AppStrings.t('local payment records')}'),
       TextField(decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, payment reference, method, amount or date')), onChanged: (v) => setState(() => query = v)),
       SizedBox(height: 8),
       if (filtered.isEmpty) Padding(padding: EdgeInsets.all(20), child: Text(AppStrings.t('No matching payment records.'))),
@@ -341,7 +341,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
 
   Widget taxpayersPage() => ListView(padding: const EdgeInsets.all(14), children: [
     Text(AppStrings.t('All taxpayers'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-    Text(AppStrings.t('${taxpayers.length} taxpayer accounts')),
+    Text('${taxpayers.length} ${AppStrings.t('taxpayer accounts')}'),
     for (final t in taxpayers) Card(child: ListTile(
       leading: const CircleAvatar(child: Icon(Icons.business_outlined)),
       title: Text(t['business_name']?.toString().isNotEmpty == true ? t['business_name'].toString() : t['name'].toString()),
@@ -387,7 +387,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     return ListView(padding: const EdgeInsets.all(14), children: [
       Text(AppStrings.t('Revenue monitoring'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       Text(AppStrings.t('Month-on-month local return balance monitoring; this is not live government revenue data.')),
-      Row(children: [Text(AppStrings.t('Year'), style: TextStyle(fontWeight: FontWeight.w700)), SizedBox(width: 12), DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text(AppStrings.t('$y')))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear))]),
+      Row(children: [Text(AppStrings.t('Year'), style: TextStyle(fontWeight: FontWeight.w700)), SizedBox(width: 12), DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text(y.toString()))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear))]),
       Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(AppStrings.t('Monthly tax payable reported in submitted returns'), style: TextStyle(fontWeight: FontWeight.w700)),
         SizedBox(height: 14),
@@ -442,7 +442,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
 
   Future<void> _reviewParticularUpdate(Map<String, dynamic> request, String decision) async {
     final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(AppStrings.t('$decision particular update?')),
+      title: Text('${AppStrings.t(decision)} ${AppStrings.t('particular update?')}'),
       content: Text(decision == 'Approved'
         ? 'This will update the taxpayer details in this app’s local register. It will not change any official BRA record.'
         : 'This will mark the local application as rejected.'),
@@ -455,9 +455,9 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     try {
       await TaxDatabase.instance.reviewParticularUpdate(request['id'] as int, decision);
       await refresh();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Particular update request $decision.'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${AppStrings.t('Particular update request')} ${AppStrings.t(decision)}.')));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not review request: $error'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not review request:') + ' $error')));
     }
   }
 
