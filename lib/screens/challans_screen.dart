@@ -33,7 +33,14 @@ class _ChallansScreenState extends State<ChallansScreen> {
     }
   }
 
-  DateTime _paymentDueDate(String period) {\n    final parts = period.split('-');\n    final year = int.parse(parts[0]);\n    final month = int.parse(parts[1]);\n    return DateTime(month == 12 ? year + 1 : year, month == 12 ? 1 : month + 1, 15);\n  }\n\n  Future<void> generate() async {
+  DateTime _paymentDueDate(String period) {
+    final parts = period.split('-');
+    final year = int.parse(parts[0]);
+    final month = int.parse(parts[1]);
+    return DateTime(month == 12 ? year + 1 : year, month == 12 ? 1 : month + 1, 15);
+  }
+
+  Future<void> generate() async {
     final returns = await TaxDatabase.instance.rows('returns', widget.user['id'] as int);
     final submitted = returns.where((item) => item['status'] == 'Submitted').toList();
     if (submitted.isEmpty) {
@@ -112,7 +119,8 @@ class _ChallansScreenState extends State<ChallansScreen> {
           spacing: 12,
           runSpacing: 10,
           children: [
-            Text('BSTS-04 local draft • ${challan['number']}', style: Theme.of(context).textTheme.titleLarge),\n            const Text('This is not a BRA-issued PSID and cannot be used to pay at a bank or payment gateway.', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+            Text('BSTS-04 local draft • ${challan['number']}', style: Theme.of(context).textTheme.titleLarge),
+            const Text('This is not a BRA-issued PSID and cannot be used to pay at a bank or payment gateway.', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
             detailRow('Amount', 'Rs. ${(challan['amount'] as num).toStringAsFixed(2)}'),
             detailRow('Status', challan['status']),
             detailRow('Due date', (challan['due_date'] as String).split('T').first),
