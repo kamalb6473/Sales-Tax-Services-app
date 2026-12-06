@@ -1,8 +1,11 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:file_saver/file_saver.dart';
+import 'package:open_filex/open_filex.dart';
 
 const Map<int, String> _returnLabels = {
   1:'Domestic purchases',2:'Imports',3:'Capital goods input tax',4:'Non-creditable inputs',
@@ -28,6 +31,28 @@ const Map<String, String> _annexureTitles = {
 };
 
 class TaxDocuments {
+  /// Android exports are written to the public Downloads collection with an
+  /// explicit PDF MIME type, then opened through ACTION_VIEW so Android can
+  /// route the content URI to the user's default PDF reader.
+  /// Other platforms retain the native share/export flow.
+  static Future<void> _exportPdf(List<int> bytes, String filename) async {
+    if (Platform.isAndroid) {
+      final name = filename.toLowerCase().endsWith('.pdf')
+          ? filename.substring(0, filename.length - 4)
+          : filename;
+      final uri = await FileSaver.instance.saveToDownloads(
+        name: name,
+        bytes: bytes is List<int> ? Uint8List.fromList(bytes) : bytes,
+        fileExtension: 'pdf',
+        mimeType: MimeType.pdf,
+        subfolder: 'Sales Tax Services',
+      );
+      await OpenFilex.open(uri, type: 'application/pdf');
+      return;
+    }
+    await Printing.sharePdf(bytes: Uint8List.fromList(bytes), filename: filename);
+  }
+
   static Future<void> shareReturn(Map<String,dynamic> item, Map<String,dynamic> taxpayer) async {
     final doc = pw.Document();
     final logoBytes = await rootBundle.load('assets/images/bra_logo_full.png');
@@ -145,7 +170,7 @@ class TaxDocuments {
       ));
     }
 
-    await Printing.sharePdf(bytes: await doc.save(), filename: 'BRA-BSTS-03-return-${item['id']}.pdf');
+    await _exportPdf(await doc.save(), 'BRA-BSTS-03-return-${item['id']}.pdf');
   }
 
   static Future<void> shareChallan(Map<String,dynamic> item, Map<String,dynamic> taxpayer) async {
@@ -206,7 +231,7 @@ class TaxDocuments {
         pw.Text('Payment channels, CPR and payment confirmation are not connected to this application. Obtain the official BSTS-04/PSID from eBRA before making payment.', style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
       ],
     )));
-    await Printing.sharePdf(bytes: await doc.save(), filename: 'tax-challan-${item['id']}.pdf');
+    await _exportPdf(await doc.save(), 'tax-challan-${item['id']}.pdf');
   }
 
   static pw.Widget _notice(String text) => pw.Container(
