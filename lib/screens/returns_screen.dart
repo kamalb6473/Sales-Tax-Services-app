@@ -327,8 +327,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   double _v(int n) => double.tryParse(_amounts[n]?.text.trim() ?? '') ?? 0;
   Map<int, double> _calculate() {
     final v = <int, double>{for (final n in _editable) n: _v(n)};
+    final template = _selectedTaxTemplate;
+    final treatmentAllowsCredit = template == null && (
+        _taxTreatment == 'standard' ||
+        (_taxTreatment == 'reduced_elected_standard' && _section16DConfirmed) ||
+        _taxTreatment == 'mixed');
     final capitalRows = _annexureRows['E']!;
-    if (capitalRows.isNotEmpty) {
+    if (capitalRows.isNotEmpty && treatmentAllowsCredit) {
       v[3] = capitalRows.fold<double>(0, (total, row) {
         final tax = double.tryParse(row['adjustableTax'] ?? '') ?? 0;
         final instalment = int.tryParse(row['instalmentNo'] ?? '') ?? 0;
@@ -341,11 +346,14 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         final current = instalment >= 1 && instalment <= 12 ? tax / 12 : 0;
         return total + (tax - previous - current).clamp(0, double.infinity).toDouble();
       });
+    } else if (!treatmentAllowsCredit) {
+      v[3] = 0;
+      v[4] = v[1]! + v[2]!;
+      v[14] = 0;
+      v[6] = 0;
     }
     v[5] = v[1]! + v[2]! + v[3]! - v[4]!;
     v[8] = v[5]! + v[6]! + v[7]!;
-
-    final template = _selectedTaxTemplate;
     final annexureOutputTax = _annexureRows['C']!.fold<double>(
       0,
       (total, row) => total + (double.tryParse(row['tax'] ?? '') ?? 0),
@@ -366,9 +374,6 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             ? (taxableServiceValue / (taxableServiceValue + otherServiceValue + v[10]!)).clamp(0, 1).toDouble()
             : 0.0
         : 1.0;
-    final treatmentAllowsCredit = _taxTreatment == 'standard' ||
-        (_taxTreatment == 'reduced_elected_standard' && _section16DConfirmed) ||
-        _taxTreatment == 'mixed';
     final availableInput = template == null && treatmentAllowsCredit
         ? (v[6]! + (v[5]! * apportionmentRatio)).clamp(0, double.infinity).toDouble()
         : 0.0;
@@ -387,7 +392,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     // the Annex-E capital-goods input-credit balance (line 14) is zero.
     // Never allow the requested claim to exceed the available credit balance.
     final availableRefundBalance = v[13]! < 0 ? -v[13]! : 0.0;
-    v[18] = v[14]! == 0
+    v[18] = treatmentAllowsCredit && v[14]! == 0
         ? (_v(18) < availableRefundBalance ? _v(18) : availableRefundBalance)
         : 0.0;
 
@@ -780,7 +785,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(AppStrings.t(easy ? 'Answer each question in plain language. The app maps your answers to the BSTS-03 numbered lines.' : 'Enter the corresponding amounts directly against the BSTS-03 line numbers.')),
       SizedBox(height: 12),
-            if (easy) ...[
+            if (_filingMode != 'one_click') ...[
         DropdownButtonFormField<String>(
           value: _taxTreatment,
           isExpanded: true,
@@ -826,7 +831,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         _questionAmountField(1, 'For purchases made in Pakistan: how much sales tax is shown on the supplier invoices? Enter the tax amount, not the purchase price.'),
         _questionAmountField(2, 'For imports: how much tax did you pay at import?'),
         if (_annexureRows['E']!.isEmpty) _questionAmountField(3, 'Enter this month’s creditable input-tax instalment only for qualifying capital goods, plant, machinery and fixed assets under PCT Chapters 84 and 85 (Annex-E). Section 16C spreads eligible tax over 12 equal monthly instalments.') else _computedLine(3, _calculate()),
-        _questionAmountField(4, 'How much input tax is directly not claimable? Include personal/non-business use, exempt or reduced/fixed-rate activity inputs, blocked items, invalid invoices, unregistered or inactive suppliers, and tax not deposited where required. For shared inputs in mixed activities, do not enter the apportionment share here; the app applies the Rule 26(4) ratio separately.'),
+        if (_taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(4, _calculate()) else _questionAmountField(4, 'How much input tax is directly not claimable? Include personal/non-business use, exempt or reduced/fixed-rate activity inputs, blocked items, invalid invoices, unregistered or inactive suppliers, and tax not deposited where required. For shared inputs in mixed activities, do not enter the apportionment share here; the app applies the Rule 26(4) ratio separately.'),
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(AppStrings.t('Input-tax evidence check: claim only tax supported by a valid invoice or import document in your registered name/NTN, used for taxable services, from a registered active supplier, and declared by the supplier in their return. Utility bills should be in the registered person's name or supported by acceptable evidence of business consumption. For aggregate payments exceeding Rs. 50,000 to the same person in a tax period (including sales tax but excluding utilities), use the required crossed banking instrument from the registered business bank account; verifiable online transfers and credit-card payments qualify. Credit purchases must be paid within 180 days. Do not claim further/extra tax or tax above the statutory admissible rate.'), style: const TextStyle(fontSize: 12, color: Colors.black54))),
       ] else ...[for (final n in [1,2,3,4]) _amountField(n)],
       _computedLine(5, _calculate()),
@@ -837,7 +842,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         trailing: Text(_fmt(_v(6)), style: const TextStyle(fontWeight: FontWeight.bold)),
       )),
       if (easy) ...[
-        _questionAmountField(6, 'Enter the input-tax credit carried forward from earlier tax periods only if BRA has determined or confirmed this amount in your official portal/assessment record. Do not calculate or carry forward an unverified balance yourself.'),
+        if (_taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(6, _calculate()) else _questionAmountField(6, 'Enter the input-tax credit carried forward from earlier tax periods only if BRA has determined or confirmed this amount in your official portal/assessment record. Do not calculate or carry forward an unverified balance yourself.'),
         _questionAmountField(7, 'How much BRA sales tax was withheld from payments to you by customers? Enter only tax supported by withholding evidence.'),
       ] else ...[for (final n in [6,7]) _amountField(n)],
       _computedLine(8, _calculate()),
