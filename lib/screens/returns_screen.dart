@@ -993,7 +993,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     }
     final easy = _filingMode == 'easy';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(easy ? 'Answer each question in plain language. The app maps your answers to the BSTS-03 numbered lines.' : 'Enter the corresponding amounts directly against the BSTS-03 line numbers.'),
+      Text(AppStrings.t(easy ? 'Answer each question in plain language. The app maps your answers to the BSTS-03 numbered lines.' : 'Enter the corresponding amounts directly against the BSTS-03 line numbers.')),
       SizedBox(height: 12),
       if (easy) ...[
         _questionAmountField(1, 'What is the input tax on domestic purchases this month?'),
@@ -1013,7 +1013,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   Widget _salesStep() {
     final easy = _filingMode == 'easy';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(easy ? 'Tell us about services supplied and output tax.' : 'Enter taxable service values and output tax against the return lines.'),
+      Text(AppStrings.t(easy ? 'Tell us about services supplied and output tax.' : 'Enter taxable service values and output tax against the return lines.')),
       SizedBox(height: 12),
       if (_filingMode == 'one_click') ...[
         _computedLine(9, _calculate()),
@@ -1127,7 +1127,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               : _step == 5 ? () => _save('Submitted')
               : () async { if (!_formKey.currentState!.validate()) return; final saved = await _persistDraftStep(); if (saved && mounted) setState(() => _step++); },
             icon: Icon(_step == 5 ? Icons.check_circle_outline : Icons.arrow_forward),
-            label: Text(_step == 5 ? 'Review & finish' : _step == 0 ? 'Start filing' : 'Next step'),
+            label: Text(AppStrings.t(_step == 5 ? 'Review & finish' : _step == 0 ? 'Start filing' : 'Next step')),
           )),
         ]))),
       ])),
@@ -1176,7 +1176,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     }
     final easy = _filingMode == 'easy';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(easy ? 'Answer each question in plain language. The app maps your answers to the BSTS-03 numbered lines.' : 'Enter the corresponding amounts directly against the BSTS-03 line numbers.'),
+      Text(AppStrings.t(easy ? 'Answer each question in plain language. The app maps your answers to the BSTS-03 numbered lines.' : 'Enter the corresponding amounts directly against the BSTS-03 line numbers.')),
       SizedBox(height: 12),
       if (easy) ...[
         _questionAmountField(1, 'What is the input tax on domestic purchases this month?'),
@@ -1196,7 +1196,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   Widget _salesStep() {
     final easy = _filingMode == 'easy';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(easy ? 'Tell us about services supplied and output tax.' : 'Enter taxable service values and output tax against the return lines.'),
+      Text(AppStrings.t(easy ? 'Tell us about services supplied and output tax.' : 'Enter taxable service values and output tax against the return lines.')),
       SizedBox(height: 12),
       if (_filingMode == 'one_click') ...[
         _computedLine(9, _calculate()),
@@ -1293,7 +1293,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               ('one_click','1 Click Filing','Choose a predefined tax template and enter only its required figures.',Icons.flash_on_outlined),
               ('manual','Manual Filing','Enter the BSTS-03 numbered lines and supporting information yourself.',Icons.edit_note),
             ])
-              Card(child: RadioListTile<String>(value: mode.$1, groupValue: _filingMode, onChanged: (v) => setState(() => _filingMode = v ?? ''), title: Text(mode.$2, style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(mode.$3), secondary: Icon(mode.$4))),
+              Card(child: RadioListTile<String>(value: mode.$1, groupValue: _filingMode, onChanged: (v) => setState(() => _filingMode = v ?? ''), title: Text(AppStrings.t(mode.$2), style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(AppStrings.t(mode.$3)), secondary: Icon(mode.$4))),
           ])),
           if (_step == 1) _stepCard('Taxpayer registry', 'Confirm the identity and service details for this return.', _registryStep()),
           if (_step == 2) _stepCard(_filingMode == 'one_click' ? 'Select tax template' : 'Purchases and input tax', _filingMode == 'easy' ? 'Answer the questions below; totals are calculated for you.' : _filingMode == 'one_click' ? 'This is the dedicated template filing path.' : 'Enter values against the relevant BSTS-03 lines.', _purchaseStep()),
@@ -1312,7 +1312,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               : _step == 5 ? () => _save('Submitted')
               : () async { if (!_formKey.currentState!.validate()) return; final saved = await _persistDraftStep(); if (saved && mounted) setState(() => _step++); },
             icon: Icon(_step == 5 ? Icons.check_circle_outline : Icons.arrow_forward),
-            label: Text(_step == 5 ? 'Review & finish' : _step == 0 ? 'Start filing' : 'Next step'),
+            label: Text(AppStrings.t(_step == 5 ? 'Review & finish' : _step == 0 ? 'Start filing' : 'Next step')),
           )),
         ]))),
       ])),
