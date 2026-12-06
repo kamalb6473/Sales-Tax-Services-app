@@ -27,7 +27,7 @@ void main() {
     expect(find.text('Switch to taxpayer login'), findsOneWidget);
     expect(find.text('New taxpayer? Register using BRA BSTS-01'),
         findsNothing);
-    expect(find.textContaining('Demo admin:'), findsOneWidget);
+    expect(find.textContaining('Change the temporary password at sign-in'), findsOneWidget);
 
     await tester.tap(find.text('Switch to taxpayer login'));
     await tester.pumpAndSettle();

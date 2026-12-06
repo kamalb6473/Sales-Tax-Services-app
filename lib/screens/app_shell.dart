@@ -144,7 +144,7 @@ class _AuthScreenState extends State<AuthScreen> {
           if (!staffMode) OutlinedButton.icon(onPressed: busy ? null : openRegistration,
             icon: const Icon(Icons.person_add_alt_1), label: const Text('New taxpayer? Register using BRA BSTS-01')),
           const SizedBox(height: 12),
-          Text(staffMode ? 'Demo admin: admin@taxpayer.pk  •  Admin@123' : 'Demo: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
+          Text(staffMode ? 'First-run administrator setup • Change the temporary password at sign-in' : 'Demo taxpayer: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey)),
           const SizedBox(height: 12),
           const Text('Independent offline prototype only. Not developed, operated, endorsed or authorised by BRA. This app is NOT connected to the official eBRA website. Registration is stored locally and is not submitted to BRA.',
