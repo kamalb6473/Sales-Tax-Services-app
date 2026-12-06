@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../app_strings.dart';
 import '../services/tax_database.dart';
 import '../widgets/bra_brand.dart';
 
@@ -51,8 +52,8 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
           content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Change the temporary password before continuing. Use at least 10 characters.'),
             const SizedBox(height: 12),
-            TextFormField(controller: controller, obscureText: true, decoration: const InputDecoration(labelText: 'New password'), validator: (v) => v == null || v.length < 10 ? 'Use at least 10 characters' : null),
-            TextFormField(controller: confirm, obscureText: true, decoration: const InputDecoration(labelText: 'Confirm password'), validator: (v) => v != controller.text ? 'Passwords do not match' : null),
+            TextFormField(controller: controller, obscureText: true, decoration: const InputDecoration(labelText: AppStrings.t('New password')), validator: (v) => v == null || v.length < 10 ? 'Use at least 10 characters' : null),
+            TextFormField(controller: confirm, obscureText: true, decoration: const InputDecoration(labelText: AppStrings.t('Confirm password')), validator: (v) => v != controller.text ? 'Passwords do not match' : null),
           ])),
           actions: [FilledButton(onPressed: () async {
             if (!key.currentState!.validate()) return;
@@ -96,7 +97,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not load staff workspace: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not load staff workspace: $error'))));
     }
   }
 
@@ -134,9 +135,9 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('Create staff account'),
       content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Staff name'), validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null),
-        TextFormField(controller: email, decoration: const InputDecoration(labelText: 'Email'), validator: (v) => v == null || !v.contains('@') ? 'Enter valid email' : null),
-        TextFormField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'Temporary password (8+ characters)'), validator: (v) => v == null || v.length < 8 ? 'Use at least 8 characters' : null),
+        TextFormField(controller: name, decoration: const InputDecoration(labelText: AppStrings.t('Staff name')), validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null),
+        TextFormField(controller: email, decoration: const InputDecoration(labelText: AppStrings.t('Email')), validator: (v) => v == null || !v.contains('@') ? 'Enter valid email' : null),
+        TextFormField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: AppStrings.t('Temporary password (8+ characters)')), validator: (v) => v == null || v.length < 8 ? 'Use at least 8 characters' : null),
       ])),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')), FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(ctx, true); }, child: const Text('Create'))],
     ));
@@ -144,9 +145,9 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       try {
         await TaxDatabase.instance.createStaff(name: name.text, email: email.text, password: password.text);
         await refresh();
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Staff account created locally.')));
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Staff account created locally.'))));
       } catch (error) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not create staff: $error')));
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not create staff: $error'))));
       }
     }
     name.dispose(); email.dispose(); password.dispose();
@@ -162,9 +163,9 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     final saved = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
       title: const Text('Issue taxpayer notice'),
       content: SizedBox(width: 520, child: Form(key: key, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        DropdownButtonFormField<int>(value: taxpayerId, isExpanded: true, decoration: const InputDecoration(labelText: 'Taxpayer'), items: taxpayers.map((t) => DropdownMenuItem(value: t['id'] as int, child: Text('${t['business_name']} • ${t['ntn']}', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setDialog(() => taxpayerId = v)),
-        TextFormField(controller: title, decoration: const InputDecoration(labelText: 'Notice subject'), validator: (v) => v == null || v.trim().isEmpty ? 'Enter a subject' : null),
-        TextFormField(controller: body, minLines: 3, maxLines: 6, decoration: const InputDecoration(labelText: 'Notice details'), validator: (v) => v == null || v.trim().isEmpty ? 'Enter notice details' : null),
+        DropdownButtonFormField<int>(value: taxpayerId, isExpanded: true, decoration: const InputDecoration(labelText: AppStrings.t('Taxpayer')), items: taxpayers.map((t) => DropdownMenuItem(value: t['id'] as int, child: Text('${t['business_name']} • ${t['ntn']}', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setDialog(() => taxpayerId = v)),
+        TextFormField(controller: title, decoration: const InputDecoration(labelText: AppStrings.t('Notice subject')), validator: (v) => v == null || v.trim().isEmpty ? 'Enter a subject' : null),
+        TextFormField(controller: body, minLines: 3, maxLines: 6, decoration: const InputDecoration(labelText: AppStrings.t('Notice details')), validator: (v) => v == null || v.trim().isEmpty ? 'Enter notice details' : null),
         ListTile(contentPadding: EdgeInsets.zero, title: const Text('Response due date'), subtitle: Text(due.toIso8601String().split('T').first), trailing: const Icon(Icons.calendar_month), onTap: () async { final picked = await showDatePicker(context: ctx, initialDate: due, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 730))); if (picked != null) setDialog(() => due = picked); }),
         const Text('This creates a notice in this device’s local database; it is not served through an official BRA channel.', style: TextStyle(fontSize: 12, color: Colors.black54)),
       ])))),
@@ -174,7 +175,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       final db = await TaxDatabase.instance.database;
       await db.insert('notices', {'taxpayer_id': taxpayerId, 'title': title.text.trim(), 'body': body.text.trim(), 'issued_at': DateTime.now().toIso8601String(), 'due_date': due.toIso8601String(), 'status': 'Unread'});
       await refresh();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Notice saved to the local taxpayer record.')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Notice saved to the local taxpayer record.'))));
     }
     title.dispose(); body.dispose();
   }
@@ -233,17 +234,17 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
             const SizedBox(width: 12),
             DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text(y.toString()))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear)),
           ]),
-          TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search taxpayer, business, NTN or email'), onChanged: (v) => setState(() => query = v)),
+          TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, business, NTN or email')), onChanged: (v) => setState(() => query = v)),
           const SizedBox(height: 10),
           Wrap(spacing: 10, runSpacing: 6, children: [
             _legend('Not filed', 'not_filed'), _legend('Nil filed', 'nil_filed'), _legend('Filed, unpaid', 'filed_unpaid'), _legend('Paid locally', 'paid'),
           ]),
           const SizedBox(height: 8),
           if (snapshot.connectionState == ConnectionState.waiting) const LinearProgressIndicator(),
-          if (visible.isEmpty && snapshot.connectionState == ConnectionState.done) const Padding(padding: EdgeInsets.all(20), child: Text('No taxpayers match this filter.')),
+          if (visible.isEmpty && snapshot.connectionState == ConnectionState.done) const Padding(padding: EdgeInsets.all(20), child: Text(AppStrings.t('No taxpayers match this filter.'))),
           if (visible.isNotEmpty) Card(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: DataTable(
             headingRowHeight: 48, dataRowMinHeight: 54, dataRowMaxHeight: 62,
-            columns: [const DataColumn(label: Text('Taxpayer')), for (int month = 1; month <= 12; month++) DataColumn(label: Text(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1]))],
+            columns: [const DataColumn(label: Text(AppStrings.t('Taxpayer'))), for (int month = 1; month <= 12; month++) DataColumn(label: Text(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1]))],
             rows: [for (final t in visible) DataRow(cells: [
               DataCell(SizedBox(width: 180, child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text((t['business_name']?.toString().isNotEmpty == true ? t['business_name'] : t['name']).toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -276,7 +277,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
           const Divider(),
           for (final n in [5,8,11,13,17,22,26,29])
             Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [
-              Expanded(child: Text('Line $n')),
+              Expanded(child: Text(AppStrings.t('Line $n'))),
               Text(money(lines['$n']), style: const TextStyle(fontWeight: FontWeight.w700)),
             ])),
           const Divider(),
@@ -291,8 +292,8 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     final filtered = returns.where((r) => (query.isEmpty || taxpayerName(r['taxpayer_id']).toLowerCase().contains(query.toLowerCase()) || r['period'].toString().contains(query) || r['status'].toString().toLowerCase().contains(query.toLowerCase()))).toList();
     return ListView(padding: const EdgeInsets.all(14), children: [
       Text('All returns', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-      Text('${filtered.length} matching local return records'),
-      TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search taxpayer, tax period or status'), onChanged: (v) => setState(() => query = v)),
+      Text(AppStrings.t('${filtered.length} matching local return records')),
+      TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, tax period or status')), onChanged: (v) => setState(() => query = v)),
       const SizedBox(height: 8),
       for (final r in filtered) Card(child: ListTile(
         leading: const Icon(Icons.receipt_long_outlined),
@@ -311,15 +312,15 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     }).toList();
     return ListView(padding: const EdgeInsets.all(14), children: [
       Text(searchOnly ? 'Search payments' : 'Payments register', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-      Text('${filtered.length} local payment records'),
-      TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search taxpayer, payment reference, method, amount or date'), onChanged: (v) => setState(() => query = v)),
+      Text(AppStrings.t('${filtered.length} local payment records')),
+      TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, payment reference, method, amount or date')), onChanged: (v) => setState(() => query = v)),
       const SizedBox(height: 8),
-      if (filtered.isEmpty) const Padding(padding: EdgeInsets.all(20), child: Text('No matching payment records.')),
+      if (filtered.isEmpty) const Padding(padding: EdgeInsets.all(20), child: Text(AppStrings.t('No matching payment records.'))),
       for (final p in filtered) Card(child: ListTile(
         leading: const Icon(Icons.payments_outlined, color: Color(0xFF16834A)),
         title: Text('${taxpayerName(p['taxpayer_id'])} • ${money(p['amount'])}'),
         subtitle: Text('${p['reference']} • ${p['method']} • ${p['paid_at']}'),
-        trailing: const Chip(label: Text('Local')),
+        trailing: const Chip(label: Text(AppStrings.t('Local'))),
       )),
       const Padding(padding: EdgeInsets.only(top: 8), child: Text('These records are locally simulated and do not confirm receipt by a bank or BRA.', style: TextStyle(fontSize: 12, color: Colors.black54))),
     ]);
@@ -339,7 +340,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
 
   Widget taxpayersPage() => ListView(padding: const EdgeInsets.all(14), children: [
     Text('All taxpayers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-    Text('${taxpayers.length} taxpayer accounts'),
+    Text(AppStrings.t('${taxpayers.length} taxpayer accounts')),
     for (final t in taxpayers) Card(child: ListTile(
       leading: const CircleAvatar(child: Icon(Icons.business_outlined)),
       title: Text(t['business_name']?.toString().isNotEmpty == true ? t['business_name'].toString() : t['name'].toString()),
@@ -385,7 +386,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     return ListView(padding: const EdgeInsets.all(14), children: [
       Text('Revenue monitoring', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       const Text('Month-on-month local return balance monitoring; this is not live government revenue data.'),
-      Row(children: [const Text('Year', style: TextStyle(fontWeight: FontWeight.w700)), const SizedBox(width: 12), DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text('$y'))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear))]),
+      Row(children: [const Text('Year', style: TextStyle(fontWeight: FontWeight.w700)), const SizedBox(width: 12), DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text(AppStrings.t('$y')))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear))]),
       Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('Monthly tax payable reported in submitted returns', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 14),
@@ -399,7 +400,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         ])),
       ]))),
       Text('Taxpayer month-on-month declines', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-      if (dips.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('No month-on-month declines found across adjacent filed months in the selected year.'))),
+      if (dips.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(14), child: Text(AppStrings.t('No month-on-month declines found across adjacent filed months in the selected year.')))),
       for (final dip in dips) Card(child: ListTile(
         leading: const Icon(Icons.trending_down, color: Color(0xFFB45309)),
         title: Text(dip['taxpayer'].toString()),
@@ -416,7 +417,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       Text('Particular Update Requests', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       const Text('Review taxpayer requests to amend the local taxpayer register. Approval updates this prototype’s local record only; it does not amend BRA/eBRA records.'),
       const SizedBox(height: 10),
-      if (updateRequests.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('No update applications have been submitted.'))),
+      if (updateRequests.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text(AppStrings.t('No update applications have been submitted.')))),
       for (final request in updateRequests) Card(child: ExpansionTile(
         leading: Icon(request['status'] == 'Pending' ? Icons.pending_actions : request['status'] == 'Approved' ? Icons.check_circle_outline : Icons.cancel_outlined),
         title: Text('${request['taxpayer_name']} • ${request['application_number']}'),
@@ -440,7 +441,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
 
   Future<void> _reviewParticularUpdate(Map<String, dynamic> request, String decision) async {
     final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text('$decision particular update?'),
+      title: Text(AppStrings.t('$decision particular update?')),
       content: Text(decision == 'Approved'
         ? 'This will update the taxpayer details in this app’s local register. It will not change any official BRA record.'
         : 'This will mark the local application as rejected.'),
@@ -453,9 +454,9 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     try {
       await TaxDatabase.instance.reviewParticularUpdate(request['id'] as int, decision);
       await refresh();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Particular update request $decision.')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Particular update request $decision.'))));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not review request: $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not review request: $error'))));
     }
   }
 
