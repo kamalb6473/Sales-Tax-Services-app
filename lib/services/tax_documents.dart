@@ -114,7 +114,7 @@ class TaxDocuments {
               data: rows.map((r) => [
                 r['party'] ?? '',r['identifier'] ?? '',r['district'] ?? '',
                 r['documentType'] ?? '',r['documentNumber'] ?? '',r['documentDate'] ?? '',
-                r['cpcCode'] ?? r['category'] ?? '',r['rate'] ?? '',r['value'] ?? '',
+                ((r['cpcCode']?.toString().isNotEmpty ?? false) ? r['cpcCode'] : r['category']) ?? '',r['rate'] ?? '',r['value'] ?? '',
                 r['tax'] ?? '',r['withheld'] ?? '',r['notes'] ?? '',
               ]).toList(),
               headerStyle: pw.TextStyle(fontSize: 7, fontWeight: pw.FontWeight.bold),
