@@ -226,6 +226,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   int _step = 0;
   int? _draftId;
   bool _eligibilityConfirmed = false;
+  String _taxTreatment = 'standard';
+  bool _section16DConfirmed = false;
+  late final TextEditingController _otherServiceValue;
   String? _selectedTaxTemplateId;
   late final TextEditingController _grossServiceReceipts;
   late final TextEditingController _templateUnits;
@@ -285,6 +288,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     _grossServiceReceipts = TextEditingController(text: '0');
     _templateUnits = TextEditingController(text: '1');
     _outputTax = TextEditingController(text: '0');
+    _otherServiceValue = TextEditingController(text: '0');
     for (final n in _editable) { _amounts[n] = TextEditingController(text: '0'); }
     _draftId = widget.initialDraftId;
     final saved = widget.initialData;
@@ -296,6 +300,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       _period.text = saved['period']?.toString() ?? _period.text;
       _returnType = registry['returnType']?.toString() ?? _returnType;
       _selectedTaxTemplateId = registry['taxTemplateId']?.toString();
+      _taxTreatment = registry['taxTreatment']?.toString() ?? 'standard';
+      _section16DConfirmed = registry['section16DConfirmed'] == true;
+      _otherServiceValue.text = registry['otherServiceValue']?.toString() ?? '0';
       _eligibilityConfirmed = registry['templateEligibilityConfirmed'] == true;
       _grossServiceReceipts.text = registry['grossServiceReceipts']?.toString() ?? '0';
       _templateUnits.text = registry['templateUnits']?.toString() ?? '1';
@@ -313,7 +320,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   @override
   void dispose() {
-    for (final c in [_period,_name,_registration,_taxOffice,_place,_officeAddress,_cnic,_dob,_incorporation,_country,_declarant,_declarantCnic,_bankAccount,_submissionDate,_grossServiceReceipts,_templateUnits,_outputTax,..._amounts.values]) { c.dispose(); }
+    for (final c in [_period,_name,_registration,_taxOffice,_place,_officeAddress,_cnic,_dob,_incorporation,_country,_declarant,_declarantCnic,_bankAccount,_submissionDate,_grossServiceReceipts,_templateUnits,_outputTax,_otherServiceValue,..._amounts.values]) { c.dispose(); }
     super.dispose();
   }
 
@@ -337,7 +344,19 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     // BSTS-03 line 12: current eligible input (line 5) plus credit
     // carried forward as determined by BRA (line 6), limited by s.16CC.
     // Reduced/fixed-rate templates expressly disallow input adjustment.
-    final availableInput = template == null ? (v[5]! + v[6]!).clamp(0, double.infinity).toDouble() : 0.0;
+    final otherServiceValue = double.tryParse(_otherServiceValue.text.trim()) ?? 0.0;
+    final taxableServiceValue = v[9]!;
+    final apportionmentRatio = _taxTreatment == 'mixed'
+        ? (taxableServiceValue + otherServiceValue + v[10]!) > 0
+            ? (taxableServiceValue / (taxableServiceValue + otherServiceValue + v[10]!)).clamp(0, 1).toDouble()
+            : 0.0
+        : 1.0;
+    final treatmentAllowsCredit = _taxTreatment == 'standard' ||
+        (_taxTreatment == 'reduced_elected_standard' && _section16DConfirmed) ||
+        _taxTreatment == 'mixed';
+    final availableInput = template == null && treatmentAllowsCredit
+        ? (v[6]! + (v[5]! * apportionmentRatio)).clamp(0, double.infinity).toDouble()
+        : 0.0;
     final periodAdjustmentCeiling = (v[11]! * 0.90).clamp(0, double.infinity).toDouble();
     v[12] = availableInput < periodAdjustmentCeiling ? availableInput : periodAdjustmentCeiling;
 
@@ -551,6 +570,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'serviceCode':_cpcService['code'] ?? '',
         'cpcVersion':_cpcService['cpcVersion'] ?? 'UN CPC Version 1.1',
         'taxTemplateId':_selectedTaxTemplate?.id,
+        'taxTreatment':_taxTreatment,
+        'section16DConfirmed':_section16DConfirmed,
+        'otherServiceValue':double.tryParse(_otherServiceValue.text.trim()) ?? 0,
         'taxTemplateTitle':_selectedTaxTemplate?.title,
         'braTariffHeading':_selectedTaxTemplate?.tariffHeading,
         'taxFormula':_selectedTaxTemplate?.formulaLabel,
@@ -613,6 +635,14 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     }
     if (_filingMode == 'one_click' && _selectedTaxTemplate == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Select a template to use 1 Click Filing.'))));
+      return;
+    }
+    if (_taxTreatment == 'reduced_elected_standard' && !_section16DConfirmed) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Confirm the section 16D permission or company advance-intimation condition before claiming input tax.'))));
+      return;
+    }
+    if (_taxTreatment == 'mixed' && (double.tryParse(_otherServiceValue.text.trim()) == null || double.parse(_otherServiceValue.text.trim()) < 0)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter the value of the other service categories for Rule 26 apportionment.'))));
       return;
     }
     if (_selectedTaxTemplate != null && _selectedTaxTemplate!.requiresConfirmation && !_eligibilityConfirmed) {
@@ -721,6 +751,44 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(AppStrings.t(easy ? 'Answer each question in plain language. The app maps your answers to the BSTS-03 numbered lines.' : 'Enter the corresponding amounts directly against the BSTS-03 line numbers.')),
       SizedBox(height: 12),
+            if (easy) ...[
+        DropdownButtonFormField<String>(
+          value: _taxTreatment,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: AppStrings.t('Which tax treatment applies to your services?')),
+          items: [
+            DropdownMenuItem(value: 'standard', child: Text(AppStrings.t('Standard / general rate taxable services'))),
+            DropdownMenuItem(value: 'reduced', child: Text(AppStrings.t('Reduced, specific or fixed rate services'))),
+            DropdownMenuItem(value: 'reduced_elected_standard', child: Text(AppStrings.t('Reduced-rate service with section 16D standard-rate election'))),
+            DropdownMenuItem(value: 'exempt', child: Text(AppStrings.t('Exempt or non-taxable services'))),
+            DropdownMenuItem(value: 'mixed', child: Text(AppStrings.t('Mixed: standard taxable plus exempt / reduced / outside-Balochistan services'))),
+          ],
+          onChanged: (value) => setState(() { _taxTreatment = value ?? 'standard'; _section16DConfirmed = false; }),
+        ),
+        if (_taxTreatment == 'reduced_elected_standard')
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _section16DConfirmed,
+            onChanged: (value) => setState(() => _section16DConfirmed = value ?? false),
+            title: Text(AppStrings.t('I have BRA permission for the standard-rate option, or (if the registered person is a company) gave the required one-month advance intimation, and this tax period is within its effective period.')),
+          ),
+        if (_taxTreatment == 'mixed')
+          TextFormField(
+            controller: _otherServiceValue,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: AppStrings.t('Value of exempt, non-taxable, reduced/specific-rate and outside-Balochistan services'),
+              prefixText: 'Rs. ',
+              helperText: AppStrings.t('Rule 26(4) apportions shared input tax by taxable-service value divided by total relevant service value. Exported services in line 10 are included in the non-Balochistan side of this calculation.'),
+            ),
+            validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount < 0 ? AppStrings.t('Enter a non-negative amount') : null; },
+            onChanged: (_) => setState(() {}),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(AppStrings.t('Input-tax credit is generally unavailable for reduced, specific, fixed-rate and exempt services. A reduced-rate service may use input adjustment only where the standard-rate option under section 16D is valid and effective. Shared inputs must be apportioned under Rule 26(4).'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+        ),
+      ],
       if (easy) ...[
         Text(AppStrings.t('Did you buy any goods or services this month that you used to provide your own services? Add each purchase in Annexure A so its supplier, invoice and tax details can be recorded.')),
         SizedBox(height: 8),
