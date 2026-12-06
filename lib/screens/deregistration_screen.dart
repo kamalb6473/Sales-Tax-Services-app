@@ -203,7 +203,7 @@ class _Bsts02ApplicationPageState extends State<Bsts02ApplicationPage> {
           maxLines: lines,
           keyboardType: type,
           decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
-          validator: required ? (value) => value == null || value.trim().isEmpty ? 'Required' : null : null,
+          validator: required ? (value) => value == null || value.trim().isEmpty ? AppStrings.t('Required') : null : null,
         ),
       );
 
