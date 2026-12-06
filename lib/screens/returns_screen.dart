@@ -7,8 +7,9 @@ import '../services/tax_documents.dart';
 import '../widgets/cpc_service_picker.dart';
 
 class ReturnsScreen extends StatefulWidget {
-  const ReturnsScreen({super.key, required this.user});
+  const ReturnsScreen({super.key, required this.user, this.onOpenProfile});
   final Map<String, dynamic> user;
+  final VoidCallback? onOpenProfile;
   @override
   State<ReturnsScreen> createState() => _ReturnsScreenState();
 }
@@ -84,6 +85,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
       context,
       MaterialPageRoute(builder: (_) => Bsts03FormPage(
         user: master,
+        onOpenProfile: widget.onOpenProfile,
         initialData: data,
         initialDraftId: item['id'] as int,
       )),
@@ -106,7 +108,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
   Future<void> create() async {
     final master = await TaxDatabase.instance.taxpayerById(widget.user['id'] as int) ?? widget.user;
     final result = await Navigator.push<Map<String, dynamic>>(
-      context, MaterialPageRoute(builder: (_) => Bsts03FormPage(user: master)),
+      context, MaterialPageRoute(builder: (_) => Bsts03FormPage(user: master, onOpenProfile: widget.onOpenProfile)),
     );
     if (result == null) return;
     final taxpayerId = widget.user['id'] as int;
@@ -190,8 +192,9 @@ const Map<String, String> _annexures = {
 };
 
 class Bsts03FormPage extends StatefulWidget {
-  const Bsts03FormPage({super.key, required this.user, this.initialData, this.initialDraftId});
+  const Bsts03FormPage({super.key, required this.user, this.initialData, this.initialDraftId, this.onOpenProfile});
   final Map<String, dynamic> user;
+  final VoidCallback? onOpenProfile;
   final Map<String, dynamic>? initialData;
   final int? initialDraftId;
   @override
@@ -1207,6 +1210,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       case 'profile':
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(AppStrings.t('Please review your registered information, then press Next. To correct it, submit a particulars update request from your profile.')),
+          Align(alignment: AlignmentDirectional.centerStart, child: TextButton.icon(
+            onPressed: () { Navigator.pop(context); widget.onOpenProfile?.call(); },
+            icon: const Icon(Icons.open_in_new), label: Text(AppStrings.t('Open profile to update particulars')),
+          )),
           const SizedBox(height: 12),
           _registryValue('Registered person', _name.text),
           _registryValue('BNTN / NTN / FTN', _registration.text),
