@@ -72,7 +72,7 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
         : applications.isEmpty
             ? Center(child: Padding(
                 padding: EdgeInsets.all(28),
-                child: Text('No deregistration applications yet. Start a BSTS-02 application when your business meets a valid deregistration ground.',
+                child: Text(AppStrings.t('No deregistration applications yet. Start a BSTS-02 application when your business meets a valid deregistration ground.'),
                   textAlign: TextAlign.center),
               ))
             : RefreshIndicator(
@@ -299,7 +299,7 @@ class _Bsts02ApplicationPageState extends State<Bsts02ApplicationPage> {
             onChanged: (value) => setState(() => declarationAccepted = value ?? false),
             title: Text(AppStrings.t('I confirm that the declaration above is true and complete.')),
           ),
-          Text('Signature and official stamp/seal are not digitally captured. This local application is not a legal BRA filing or approval.',
+          Text(AppStrings.t('Signature and official stamp/seal are not digitally captured. This local application is not a legal BRA filing or approval.'),
             style: TextStyle(fontSize: 12, color: Colors.grey)),
         ]),
         FilledButton.icon(
