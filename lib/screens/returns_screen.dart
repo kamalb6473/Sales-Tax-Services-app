@@ -348,6 +348,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       v[9] = serviceSales.fold<double>(0, (total, row) => total + (double.tryParse(row['value'] ?? '') ?? 0));
       v[7] = serviceSales.fold<double>(0, (total, row) => total + (double.tryParse(row['withheld'] ?? '') ?? 0));
     }
+    if (_annexureRows['D']!.isNotEmpty) {
+      v[10] = _annexureRows['D']!.fold<double>(0, (total, row) => total + (double.tryParse(row['value'] ?? '') ?? 0));
+    }
 
     final treatmentAllowsCredit = template == null && (
         _taxTreatment == 'standard' ||
@@ -585,7 +588,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           return;
         }
       }
-      if (['A','B','E'].contains(key)) {
+      if (['A','B','C','D','E'].contains(key)) {
         final documentDate = DateTime.tryParse(row['documentDate'] ?? '');
         final taxPeriod = RegExp(r'^([0-9]{4})-(0[1-9]|1[0-2])$').firstMatch(_period.text.trim());
         if (documentDate == null || row['documentNumber']!.isEmpty || taxPeriod == null) {
@@ -597,7 +600,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           }
           return;
         }
-        if (key != 'E') {
+        if (key == 'A' || key == 'B') {
           final monthsOld = (int.parse(taxPeriod.group(1)!) - documentDate.year) * 12 +
               (int.parse(taxPeriod.group(2)!) - documentDate.month);
           if (monthsOld < 0 || monthsOld > 6) {
@@ -609,6 +612,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             }
             return;
           }
+        } else if (documentDate.isAfter(DateTime(int.parse(taxPeriod.group(1)!), int.parse(taxPeriod.group(2)!) + 1, 0))) {
+          for (final c in fields.values) { c.dispose(); }
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('The document date cannot be after the selected tax period.'))));
+          return;
         }
       }
       if (key == 'C' && !['services', 'goods'].contains((row['saleType'] ?? '').toLowerCase())) {
@@ -935,7 +942,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         _amountField(16),
       ] else ...[
         if (_annexureRows['C']!.isNotEmpty) _computedLine(9, _calculate()) else if (easy) _questionAmountField(9, 'What is the value of services you provided in Balochistan?') else _amountField(9),
-        if (easy) _questionAmountField(10, 'What is the value of services exported, if any?') else _amountField(10),
+        if (_annexureRows['D']!.isNotEmpty) _computedLine(10, _calculate()) else if (easy) _questionAmountField(10, 'What is the value of services exported, if any?') else _amountField(10),
         _outputTaxQuestion(),
         _computedLine(11, _calculate()),
         _computedLine(12, _calculate()),
