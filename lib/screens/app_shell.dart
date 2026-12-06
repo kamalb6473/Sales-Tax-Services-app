@@ -198,6 +198,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
   String representative = 'Self';
   String premises = 'Owned';
   bool authorizeTransfer = false;
+  bool declarationAccepted = false;
   final Map<String, TextEditingController> c = {
     for (final key in [
       'token','turnover','country','cnic','dob','passport','incorporation','incorporationDate',
@@ -351,6 +352,14 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     ask('city','Which city or tehsil is the business in?','Include the postal code if known.',
       field('city','City / Tehsil (with ZIP code)',required:true),valid:()=>value('city').isNotEmpty);
     ask('area','Which area or town?','Optional neighbourhood or town.',field('area','Area / town'));
+    ask('premises','What are the details of your business premises?','These details help identify the registered premises. Complete what applies to your business.',
+      Column(children:[
+        choice('Premises ownership',premises,['Owned','Rented','Other'],(v)=>setState(()=>premises=v!)),
+        field('premisesOwner','Premises owner name / CNIC / NTN'),
+        field('areaType','Area type'),
+        field('electricity','Electricity reference number'),
+        field('gas','Gas consumer number'),
+      ]));
     ask('service','What service do you mainly provide?','Choose the closest match. Only CPC service chapters are shown. You can add other services later.',
       Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Text(AppStrings.t('Choose the service that best describes the work you do. You can search the service chapters below; goods chapters are not shown here.')),
@@ -372,6 +381,8 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     }
     ask('phone','What is your contact mobile or phone number?','Use a number where you can be reached.',
       field('phone','Taxpayer phone / mobile',required:true,type:TextInputType.phone),valid:()=>value('phone').isNotEmpty);
+    ask('fax','Do you have another contact number or fax?','Optional: add a fax number if your business uses one.',
+      field('fax','Fax number'));
     ask('owners','Does the business have directors, partners or shareholders?','Usually relevant to companies and AOPs. Add each person where applicable; otherwise skip.',
       Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         if(owners.isEmpty) Text(AppStrings.t('No entries added yet.')),
@@ -408,6 +419,11 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           ['account','title','type','bank','city','branch','open','close'],
           ['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],bankAccounts)),
       ]));
+    ask('declaration','Please confirm your declaration','You confirm that the information provided is correct and complete, and understand that notices may be sent to the email, e-portal or address in the registry.',
+      CheckboxListTile(contentPadding:EdgeInsets.zero,value:declarationAccepted,
+        onChanged:(v)=>setState(()=>declarationAccepted=v??false),
+        title:Text(AppStrings.t('I solemnly declare that the information given above is correct and complete.'))),
+      valid:()=>declarationAccepted);
     ask('decl-capacity','In what capacity are you signing?','For example, taxpayer, proprietor, partner or director.',
       field('declarantCapacity','Applicant capacity',required:true),valid:()=>value('declarantCapacity').isNotEmpty);
     ask('decl-id','What is your CNIC or passport number?','Enter the identity number of the person making this declaration.',
@@ -456,7 +472,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
   }
 
   void submit() {
-    if (value('declarantName').isEmpty || value('declarantCnic').isEmpty) {
+    if (!declarationAccepted || value('declarantName').isEmpty || value('declarantCnic').isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Complete the applicant declaration before saving.'))));
       return;
     }
@@ -468,6 +484,8 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
       'registeredName':value('name'),'tradeName':value('tradeName'),'fbrNtn':value('fbrNtn'),
       'address':{'officeNo':value('officeNo'),'street':value('street'),'block':value('block'),
         'province':value('province'),'district':value('district'),'city':value('city'),'area':value('area')},
+      'premises':{'ownership':premises,'owner':value('premisesOwner'),'areaType':value('areaType'),
+        'electricityReference':value('electricity'),'gasConsumerNumber':value('gas')},
       'principalService':serviceSelection['description'] ?? '',
       'serviceCategory':serviceSelection['category'] ?? '',
       'serviceSubcategory':serviceSelection['subcategory'] ?? '',
@@ -475,14 +493,14 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
       'cpcVersion':serviceSelection['cpcVersion'] ?? 'UN CPC Version 1.1',
       'otherServices':[],
       'representative':representative,'agent':{for (final key in ['capacity','agentCnicNtn','agentName','agentAddress','agentPhone','agentMobile','agentFax','agentEmail']) key:value(key)},
-      'contact':{'phone':value('phone'),'email':value('email')},
+      'contact':{'phone':value('phone'),'fax':value('fax'),'email':value('email')},
       'directorsPartnersShareholders':owners,'otherActivities':branches,'branches':banks,
       'bankAccounts':[...bankAccounts, if (value('bankAccount').isNotEmpty) {
         'account':value('bankAccount'),'title':value('bankTitle'),'type':value('bankType'),
         'bank':value('bankName'),'city':value('bankCity'),'branch':value('bankBranch'),
         'open':value('bankOpen'),'close':value('bankClose'),
       }],
-      'declaration':{'capacity':value('declarantCapacity'),'cnic':value('declarantCnic'),
+      'declaration':{'accepted':declarationAccepted,'capacity':value('declarantCapacity'),'cnic':value('declarantCnic'),
         'name':value('declarantName'),'date':value('declarationDate')},
     };
     final address = [value('officeNo'),value('street'),value('block'),value('area'),value('city'),value('district'),value('province')].where((x)=>x.isNotEmpty).join(', ');
