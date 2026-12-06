@@ -792,5 +792,6 @@
   "You chose No purchases. No purchase-tax deduction has been included.": "آپ نے کوئی خریداری نہ ہونے کا انتخاب کیا ہے۔ خریداری پر ادا شدہ ٹیکس کی کوئی رعایت شامل نہیں کی گئی۔",
   "Tax credit applied": "استعمال شدہ ٹیکس کریڈٹ",
   "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts only through POS. No input-tax credit or adjustment.": "اس رعایتی شرح کے لیے POS کو BRA پورٹل سے منسلک کرنا اور تمام رسیدیں صرف اسی POS کے ذریعے الیکٹرانک جاری کرنا لازم ہے۔ ان پٹ ٹیکس کریڈٹ یا ایڈجسٹمنٹ کی اجازت نہیں۔",
-  "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts through that POS. No input-tax adjustment.": "اس شرح کے لیے POS کو BRA پورٹل سے منسلک کرنا اور تمام رسیدیں اسی POS کے ذریعے الیکٹرانک جاری کرنا لازم ہے۔ ان پٹ ٹیکس ایڈجسٹمنٹ کی اجازت نہیں۔"
+  "Requires POS linked to BRA portal and electronic issuance of all invoices/receipts through that POS. No input-tax adjustment.": "اس شرح کے لیے POS کو BRA پورٹل سے منسلک کرنا اور تمام رسیدیں اسی POS کے ذریعے الیکٹرانک جاری کرنا لازم ہے۔ ان پٹ ٹیکس ایڈجسٹمنٹ کی اجازت نہیں۔",
+  "I confirm this template matches my registered service and I meet its conditions": "میں تصدیق کرتا/کرتی ہوں کہ یہ ٹیمپلیٹ میری رجسٹرڈ خدمت کے مطابق ہے اور میں اس کی تمام شرائط پوری کرتا/کرتی ہوں۔"
 }
