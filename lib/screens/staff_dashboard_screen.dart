@@ -415,34 +415,41 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         ? 'Draft only - not filed' : 'Not filed - no return record';
   }
 
-  Future<void> _exportTaxpayerYear(Map<String, dynamic> taxpayer, int year, {required bool excel}) async {
+  Future<void> _exportTaxpayerYear(Map<String, dynamic> taxpayer, int year, {
+    required bool excel, int startMonth = 1, int endMonth = 12,
+  }) async {
     try {
-      final records = returns.where((r) =>
-        r['taxpayer_id'] == taxpayer['id'] &&
-        r['period'].toString().startsWith('$year-')).toList()
-        ..sort((a, b) => a['period'].toString().compareTo(b['period'].toString()));
+      final records = returns.where((r) {
+        final period = r['period'].toString();
+        final month = int.tryParse(period.split('-').last) ?? 0;
+        return r['taxpayer_id'] == taxpayer['id'] &&
+          period.startsWith('$year-') && month >= startMonth && month <= endMonth;
+      }).toList()..sort((a, b) => a['period'].toString().compareTo(b['period'].toString()));
       final bytes = excel
-          ? await AnnualReturnExportService.buildExcel(taxpayer: taxpayer, year: year, records: records)
-          : await AnnualReturnExportService.buildPdf(taxpayer: taxpayer, year: year, records: records);
+          ? await AnnualReturnExportService.buildExcel(taxpayer: taxpayer, year: year, records: records, startMonth: startMonth, endMonth: endMonth)
+          : await AnnualReturnExportService.buildPdf(taxpayer: taxpayer, year: year, records: records, startMonth: startMonth, endMonth: endMonth);
       final ntn = (taxpayer['ntn'] ?? taxpayer['id']).toString().replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+      final range = startMonth == 1 && endMonth == 12 ? 'Annual' : 'M${startMonth.toString().padLeft(2, '0')}-M${endMonth.toString().padLeft(2, '0')}';
       await FileSaver.instance.saveAs(
-        name: 'BRA_ePortal_${ntn}_${year}_Annual_Returns',
+        name: 'BRA_ePortal_${ntn}_${year}_${range}_Returns',
         bytes: bytes,
         fileExtension: excel ? 'xlsx' : 'pdf',
         mimeType: excel ? MimeType.microsoftExcel : MimeType.pdf,
       );
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.t('Annual return archive saved successfully.'))),
+        SnackBar(content: Text(AppStrings.t('Return archive saved successfully.'))),
       );
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.t('Could not export annual returns:') + ' $error')),
+        SnackBar(content: Text(AppStrings.t('Could not export returns:') + ' $error')),
       );
     }
   }
 
   void openTaxpayerProfile(Map<String, dynamic> taxpayer) {
     var year = selectedYear;
+    var startMonth = 1;
+    var endMonth = 12;
     showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (dialogContext, setDialog) {
@@ -478,15 +485,28 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                 ),
                 const Spacer(),
                 IconButton(
-                  tooltip: AppStrings.t('Download annual PDF'),
-                  onPressed: () => _exportTaxpayerYear(taxpayer, year, excel: false),
+                  tooltip: AppStrings.t('Download PDF'),
+                  onPressed: () => _exportTaxpayerYear(taxpayer, year, excel: false, startMonth: startMonth, endMonth: endMonth),
                   icon: const Icon(Icons.picture_as_pdf_outlined),
                 ),
                 IconButton(
-                  tooltip: AppStrings.t('Download annual Excel'),
-                  onPressed: () => _exportTaxpayerYear(taxpayer, year, excel: true),
+                  tooltip: AppStrings.t('Download Excel'),
+                  onPressed: () => _exportTaxpayerYear(taxpayer, year, excel: true, startMonth: startMonth, endMonth: endMonth),
                   icon: const Icon(Icons.table_view_outlined),
                 ),
+              ]),
+              Row(children: [
+                Expanded(child: DropdownButtonFormField<int>(
+                  value: startMonth, decoration: InputDecoration(labelText: AppStrings.t('From month')),
+                  items: [for (var m = 1; m <= 12; m++) DropdownMenuItem(value: m, child: Text(AppStrings.t(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1])))],
+                  onChanged: (v) => setDialog(() { startMonth = v ?? startMonth; if (startMonth > endMonth) endMonth = startMonth; }),
+                )),
+                const SizedBox(width: 10),
+                Expanded(child: DropdownButtonFormField<int>(
+                  value: endMonth, decoration: InputDecoration(labelText: AppStrings.t('To month')),
+                  items: [for (var m = 1; m <= 12; m++) DropdownMenuItem(value: m, child: Text(AppStrings.t(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1])))],
+                  onChanged: (v) => setDialog(() { endMonth = v ?? endMonth; if (endMonth < startMonth) startMonth = endMonth; }),
+                )),
               ]),
               Text(AppStrings.t('The annual archive includes all 12 months and Annexures A to E. Missing months, draft-only months and submitted nil returns are identified separately.'),
                 style: Theme.of(context).textTheme.bodySmall),
