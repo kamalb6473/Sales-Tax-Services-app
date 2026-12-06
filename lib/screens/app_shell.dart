@@ -13,11 +13,7 @@ class _AppShellState extends State<AppShell> {
   bool loading = true;
 
   @override
-  void initState() { super.initState(); _restoreDemo(); }
-  Future<void> _restoreDemo() async {
-    final value = await TaxDatabase.instance.login('demo@taxpayer.pk','Demo@123');
-    if (mounted) setState(() { user = value; loading = false; });
-  }
+  void initState() { super.initState(); loading = false; }
 
   void _signedIn(Map<String,dynamic> value) => setState(() { user=value; tab=0; });
   void _signOut() => setState(() { user=null; tab=0; });
