@@ -141,7 +141,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
           for (final key in _requested.keys) _field(key),
           TextField(controller: _reason, maxLines: 4, decoration: InputDecoration(labelText: AppStrings.t('Reason for amendment'), hintText: AppStrings.t('Explain why the registered particular needs correction or change.'))),
           SizedBox(height: 14),
-          FilledButton.icon(onPressed: _saving ? null : _submit, icon: const Icon(Icons.send), label: Text(_saving ? 'Submitting…' : 'Submit Particular Update Form')),
+          FilledButton.icon(onPressed: _saving ? null : _submit, icon: const Icon(Icons.send), label: Text(AppStrings.t(_saving ? 'Submitting…' : 'Submit Particular Update Form'))),
         ]))),
         SizedBox(height: 18),
         Text(AppStrings.t('Previous applications'), style: Theme.of(context).textTheme.titleLarge),
