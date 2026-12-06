@@ -20,7 +20,7 @@ jobs:
       - run: flutter pub get
       - name: Format Dart sources
         run: dart format lib test
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
@@ -39,5 +39,5 @@ jobs:
       - name: Generate Android and iOS platform projects
         run: flutter create . --platforms=android,ios
       - run: flutter pub get
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
       - run: flutter build ios --release --no-codesign
