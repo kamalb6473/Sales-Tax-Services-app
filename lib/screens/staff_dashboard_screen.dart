@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_strings.dart';
 import '../services/tax_database.dart';
 import '../widgets/bra_brand.dart';
+import '../widgets/cpc_service_picker.dart';
 
 class StaffDashboardScreen extends StatefulWidget {
   const StaffDashboardScreen({super.key, required this.user, required this.onSignOut, required this.onToggleLanguage});
@@ -24,10 +25,11 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   List<Map<String, dynamic>> notices = [];
   List<Map<String, dynamic>> users = [];
   List<Map<String, dynamic>> updateRequests = [];
+  List<Map<String, dynamic>> cpcRates = [];
   Map<String, int> counts = {};
 
   bool get isAdmin => widget.user['role'] == 'admin';
-  static const labels = ['Overview', 'Return mega register', 'All returns', 'Issue notices', 'Payments', 'Search payments', 'Users', 'Taxpayers', 'Revenue monitoring', 'Particular Update Requests'];
+  static const labels = ['Overview', 'Return mega register', 'All returns', 'Issue notices', 'Payments', 'Search payments', 'Users', 'Taxpayers', 'Revenue monitoring', 'Particular Update Requests', 'CPC tax rates'];
 
   @override
   void initState() {
@@ -84,6 +86,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         TaxDatabase.instance.staffCounts(),
       ]);
       final requests = await TaxDatabase.instance.allParticularUpdateApplications();
+      final rates = await TaxDatabase.instance.allCpcTaxRates();
       if (!mounted) return;
       setState(() {
         taxpayers = (result[0] as List).cast<Map<String, dynamic>>();
@@ -93,6 +96,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         users = (result[4] as List).cast<Map<String, dynamic>>();
         counts = result[5] as Map<String, int>;
         updateRequests = requests;
+        cpcRates = rates;
         loading = false;
       });
     } catch (error) {
@@ -481,6 +485,86 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     }
   }
 
+  Future<void> editCpcTaxRate({Map<String, dynamic>? existing}) async {
+    final rate = TextEditingController(text: existing?['rate_percent']?.toString() ?? '15');
+    Map<String, String> selected = {
+      if (existing != null) 'code': existing['cpc_code'].toString(),
+      if (existing != null) 'description': existing['description'].toString(),
+      if (existing != null) 'cpcVersion': existing['cpc_version'].toString(),
+    };
+    final formKey = GlobalKey<FormState>();
+    final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(AppStrings.t(existing == null ? 'Configure CPC tax rate' : 'Edit CPC tax rate')),
+      content: SizedBox(width: 520, child: SingleChildScrollView(child: Form(
+        key: formKey,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(AppStrings.t('Choose the exact five-digit UN CPC service subclass. The configured rate is applied to every taxpayer filing against this CPC code.')),
+          SizedBox(height: 12),
+          CpcServicePicker(initialValue: existing == null ? null : {
+            'code': existing['cpc_code'].toString(),
+          }, onChanged: (value) => selected = value),
+          SizedBox(height: 12),
+          TextFormField(controller: rate, keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: AppStrings.t('Administrator tax rate (%)'), border: OutlineInputBorder()),
+            validator: (value) {
+              final parsed = double.tryParse(value?.trim() ?? '');
+              return parsed == null || !parsed.isFinite || parsed < 0 || parsed > 100
+                ? AppStrings.t('Enter a rate from 0 to 100.') : null;
+            }),
+          SizedBox(height: 8),
+          Text(AppStrings.t('Rates below 15% automatically prohibit input-tax claims and carry-forward in Professional and Template filing. Easy Filing never asks for input tax.'),
+            style: Theme.of(context).textTheme.bodySmall),
+        ]),
+      ))),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppStrings.t('Cancel'))),
+        FilledButton(onPressed: () {
+          if (formKey.currentState!.validate() && (selected['code'] ?? '').isNotEmpty) Navigator.pop(ctx, true);
+        }, child: Text(AppStrings.t('Save CPC rate'))),
+      ],
+    ));
+    if (saved == true) {
+      try {
+        await TaxDatabase.instance.saveCpcTaxRate(
+          code: selected['code']!, version: selected['cpcVersion'] ?? 'UN CPC Version 1.1',
+          description: selected['description'] ?? '', rate: double.parse(rate.text.trim()),
+          adminId: widget.user['id'] as int?,
+        );
+        await refresh();
+      } catch (error) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not save CPC rate:') + ' $error')));
+      }
+    }
+    rate.dispose();
+  }
+
+  Widget cpcTaxRatesPage() => ListView(padding: const EdgeInsets.all(14), children: [
+    Row(children: [
+      Expanded(child: Text(AppStrings.t('Administrator CPC tax rates'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
+      FilledButton.icon(onPressed: () => editCpcTaxRate(), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add CPC rate'))),
+    ]),
+    SizedBox(height: 8),
+    Text(AppStrings.t('Tax rates are configured against CPC codes, not individual taxpayer accounts. When a taxpayer return loads its registered CPC code, the app retrieves the matching configured rate.')),
+    Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(AppStrings.t('A configured rate below 15% disables input-tax credit and carry-forward for that CPC code in Professional and Template filing. Easy Filing records purchases only.')))),
+    if (cpcRates.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(AppStrings.t('No CPC-specific rates configured yet. The app uses its standard default rate until an administrator adds a CPC override.')))),
+    for (final item in cpcRates) Card(child: ListTile(
+      leading: Icon(Icons.category_outlined, color: ((item['rate_percent'] as num).toDouble() < 15) ? Colors.deepOrange : Colors.green),
+      title: Text('${item['cpc_code']} • ${(item['rate_percent'] as num).toString()}%'),
+      subtitle: Text('${item['description']}\n${item['cpc_version']} • ${AppStrings.t((item['rate_percent'] as num).toDouble() < 15 ? 'Input tax blocked' : 'Standard input-tax rules')}'),
+      isThreeLine: true,
+      trailing: PopupMenuButton<String>(onSelected: (action) async {
+        if (action == 'edit') { await editCpcTaxRate(existing: item); }
+        if (action == 'delete') {
+          await TaxDatabase.instance.deleteCpcTaxRate(item['cpc_code'].toString());
+          await refresh();
+        }
+      }, itemBuilder: (_) => [
+        PopupMenuItem(value: 'edit', child: Text(AppStrings.t('Edit'))),
+        PopupMenuItem(value: 'delete', child: Text(AppStrings.t('Delete'))),
+      ]),
+    )),
+  ]);
+
   Widget currentPage() {
     switch (section) {
       case 0: return overview();
@@ -493,6 +577,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       case 7: return isAdmin ? taxpayersPage() : overview();
       case 8: return isAdmin ? revenuePage() : overview();
       case 9: return particularUpdateRequestsPage();
+      case 10: return isAdmin ? cpcTaxRatesPage() : overview();
       default: return overview();
     }
   }
@@ -501,7 +586,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   IconData sectionIcon(int index) => switch (index) {
     0 => Icons.dashboard_outlined, 1 => Icons.table_chart_outlined, 2 => Icons.receipt_long_outlined,
     3 => Icons.notifications_active_outlined, 4 => Icons.payments_outlined, 5 => Icons.search,
-    6 => Icons.manage_accounts_outlined, 7 => Icons.groups_outlined, 8 => Icons.query_stats_outlined, _ => Icons.assignment_outlined,
+    6 => Icons.manage_accounts_outlined, 7 => Icons.groups_outlined, 8 => Icons.query_stats_outlined, 9 => Icons.assignment_outlined, _ => Icons.percent_outlined,
   };
 
   @override
