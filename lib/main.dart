@@ -16,7 +16,7 @@ class SalesTaxApp extends StatelessWidget {
     const navy = Color(0xFF0B2340);
     const teal = Color(0xFF087044);
     return MaterialApp(
-      title: 'Balochistan Taxpayer Services',
+      title: 'BRA e-Portal',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
