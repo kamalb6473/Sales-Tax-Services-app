@@ -47,8 +47,8 @@ void main() {
 
     // The only editable inputs at this stage are filing choices, not taxpayer
     // identity or registration particulars. Those come from the master record.
-    final editableLabels = tester.widgetList<TextFormField>(find.byType(TextFormField))
-        .map((field) => field.decoration?.labelText ?? '')
+    final editableLabels = tester.widgetList<InputDecorator>(find.byType(InputDecorator))
+        .map((field) => field.decoration.labelText ?? '')
         .toList();
     expect(editableLabels, contains('Return type'));
     expect(editableLabels, contains('Tax period (YYYY-MM)'));
