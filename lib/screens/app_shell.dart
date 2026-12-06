@@ -209,6 +209,129 @@ class _ReturnsScreenState extends State<ReturnsScreen>{
   );
 }
 
+class ChallansScreen extends StatefulWidget {
+  const ChallansScreen({super.key, required this.user});
+  final Map<String,dynamic> user;
+  @override
+  State<ChallansScreen> createState() => _ChallansScreenState();
+}
+
+class _ChallansScreenState extends State<ChallansScreen> {
+  List<Map<String,dynamic>> items = [];
+  List<Map<String,dynamic>> payments = [];
+  bool loading = true;
+
+  @override
+  void initState() { super.initState(); load(); }
+
+  Future<void> load() async {
+    final id = widget.user['id'] as int;
+    final challans = await TaxDatabase.instance.rows('challans', id);
+    final history = await TaxDatabase.instance.rows('payments', id);
+    if (mounted) setState(() { items = challans; payments = history; loading = false; });
+  }
+
+  Future<void> generate() async {
+    final returns = await TaxDatabase.instance.rows('returns', widget.user['id'] as int);
+    final submitted = returns.where((r) => r['status'] == 'Submitted').toList();
+    if (submitted.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Submit a return before generating a challan.')));
+      return;
+    }
+    final selected = submitted.first;
+    final existing = await TaxDatabase.instance.challanForReturn(selected['id'] as int);
+    if (existing != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Challan ${existing['number']} already exists for this return.')));
+      return;
+    }
+    final amount = (selected['payable'] as num).toDouble();
+    if (amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No payment is due for this return.')));
+      return;
+    }
+    final now = DateTime.now();
+    await TaxDatabase.instance.saveChallan({
+      'taxpayer_id': widget.user['id'], 'return_id': selected['id'],
+      'number': 'DEMO-${now.millisecondsSinceEpoch}', 'amount': amount,
+      'due_date': now.add(const Duration(days: 15)).toIso8601String(),
+      'status': 'Unpaid', 'created_at': now.toIso8601String(),
+    });
+    await load();
+  }
+
+  Future<void> pay(Map<String,dynamic> challan) async {
+    if (challan['status'] != 'Unpaid') return;
+    final method = await showDialog<String>(context: context, builder: (ctx) => SimpleDialog(
+      title: const Text('Simulate payment'),
+      children: [
+        for (final option in ['Bank transfer (demo)', 'Mobile wallet (demo)', 'Cash counter (demo)'])
+          SimpleDialogOption(onPressed: () => Navigator.pop(ctx, option), child: Text(option)),
+      ],
+    ));
+    if (method == null) return;
+    await TaxDatabase.instance.payChallan(challan, widget.user['id'] as int, method);
+    await load();
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Demo payment recorded locally. No money was transferred.')));
+  }
+
+  Widget _line(String label, String value) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [Text(label), Text(value, style: const TextStyle(fontWeight: FontWeight.w600))],
+  );
+
+  void _showChallan(Map<String,dynamic> challan) {
+    showModalBottomSheet(context: context, builder: (ctx) => Padding(
+      padding: const EdgeInsets.all(20),
+      child: Wrap(spacing: 12, runSpacing: 10, children: [
+        Text('Challan ${challan['number']}', style: Theme.of(context).textTheme.titleLarge),
+        _line('Amount', 'Rs. ${(challan['amount'] as num).toStringAsFixed(2)}'),
+        _line('Status', challan['status']),
+        _line('Due date', (challan['due_date'] as String).split('T').first),
+        FilledButton.icon(onPressed: () => TaxDocuments.shareChallan(challan, widget.user),
+          icon: const Icon(Icons.picture_as_pdf), label: const Text('Export PDF')),
+        if (challan['status'] == 'Unpaid')
+          FilledButton(onPressed: () => pay(challan), child: const Text('Simulate payment')),
+      ]),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
+    floatingActionButton: FloatingActionButton.extended(
+      onPressed: generate, icon: const Icon(Icons.add), label: const Text('Generate challan')),
+    body: loading
+      ? const Center(child: CircularProgressIndicator())
+      : (items.isEmpty && payments.isEmpty)
+        ? const Center(child: Text('No challans or payments yet.'))
+        : ListView(padding: const EdgeInsets.all(12), children: [
+          ...items.map((challan) => Card(child: ListTile(
+            leading: const Icon(Icons.receipt), title: Text(challan['number']),
+            subtitle: Text('Rs. ${(challan['amount'] as num).toStringAsFixed(2)} • ${challan['status']}'),
+            trailing: PopupMenuButton<String>(
+              onSelected: (action) {
+                if (action == 'pdf') TaxDocuments.shareChallan(challan, widget.user);
+                if (action == 'pay') pay(challan);
+              },
+              itemBuilder: (_) => [
+                if (challan['status'] == 'Unpaid') const PopupMenuItem(value: 'pay', child: Text('Simulate payment')),
+                const PopupMenuItem(value: 'pdf', child: Text('Export challan PDF')),
+              ]),
+            onTap: () => _showChallan(challan),
+          ))),
+          if (payments.isNotEmpty) const Padding(
+            padding: EdgeInsets.fromLTRB(8, 20, 8, 8),
+            child: Text('Payment history', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+          ...payments.map((payment) => Card(child: ListTile(
+            leading: const Icon(Icons.check_circle, color: Colors.green),
+            title: Text('Rs. ${(payment['amount'] as num).toStringAsFixed(2)}'),
+            subtitle: Text('${payment['method']} • ${payment['reference']}'),
+            trailing: Text((payment['paid_at'] as String).split('T').first, style: const TextStyle(fontSize: 11)),
+          ))),
+        ]),
+  );
+}
+
 class NoticesScreen extends StatefulWidget{const NoticesScreen({super.key,required this.user});final Map<String,dynamic> user;@override State<NoticesScreen> createState()=>_NoticesScreenState();}
 class _NoticesScreenState extends State<NoticesScreen>{
  List<Map<String,dynamic>> items=[];bool loading=true;
