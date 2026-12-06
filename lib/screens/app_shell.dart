@@ -106,7 +106,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen>{
   Map<String,Object?> totals={}; bool loading=true;
   @override void initState(){super.initState();load();}
-  Future<void> load()async{final t=await TaxDatabase.instance.totals(widget.user['id'] as int);if(mounted)setState(()=>{totals=t,loading=false});}
+  Future<void> load()async{final t=await TaxDatabase.instance.totals(widget.user['id'] as int);if(mounted)setState(() { totals=t; loading=false; });}
   @override Widget build(BuildContext context){
     final u=widget.user;
     return RefreshIndicator(onRefresh:load,child:ListView(padding:const EdgeInsets.all(16),children:[
@@ -146,7 +146,7 @@ class ReturnsScreen extends StatefulWidget{
 class _ReturnsScreenState extends State<ReturnsScreen>{
  List<Map<String,dynamic>> items=[];bool loading=true;
  @override void initState(){super.initState();load();}
- Future<void> load()async{final v=await TaxDatabase.instance.rows('returns',widget.user['id']);if(mounted)setState(()=>{items=v,loading=false});}
+ Future<void> load()async{final v=await TaxDatabase.instance.rows('returns',widget.user['id']);if(mounted)setState(() { items=v; loading=false; });}
  Future<void> create()async{
   final period=TextEditingController(text:'${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2,'0')}');
   final sales=TextEditingController(),purchases=TextEditingController();
@@ -170,7 +170,7 @@ class ChallansScreen extends StatefulWidget{const ChallansScreen({super.key,requ
 class _ChallansScreenState extends State<ChallansScreen>{
  List<Map<String,dynamic>> items=[];bool loading=true;
  @override void initState(){super.initState();load();}
- Future<void> load()async{final v=await TaxDatabase.instance.rows('challans',widget.user['id']);if(mounted)setState(()=>{items=v,loading=false});}
+ Future<void> load()async{final v=await TaxDatabase.instance.rows('challans',widget.user['id']);if(mounted)setState(() { items=v; loading=false; });}
  Future<void> generate()async{
   final returns=await TaxDatabase.instance.rows('returns',widget.user['id']);
   if(returns.isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Submit a return before generating a challan.')));return;}
@@ -194,7 +194,7 @@ class NoticesScreen extends StatefulWidget{const NoticesScreen({super.key,requir
 class _NoticesScreenState extends State<NoticesScreen>{
  List<Map<String,dynamic>> items=[];bool loading=true;
  @override void initState(){super.initState();load();}
- Future<void> load()async{final v=await TaxDatabase.instance.rows('notices',widget.user['id']);if(mounted)setState(()=>{items=v,loading=false});}
+ Future<void> load()async{final v=await TaxDatabase.instance.rows('notices',widget.user['id']);if(mounted)setState(() { items=v; loading=false; });}
  @override Widget build(BuildContext context)=>loading?const Center(child:CircularProgressIndicator()):items.isEmpty?const Center(child:Text('No notices have been issued.')):ListView(padding:const EdgeInsets.all(12),children:items.map((n)=>Card(child:ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(n['title']),subtitle:Text('${n['body']}\nDue: ${(n['due_date'] as String).substring(0,10)}'),isThreeLine:true,trailing:PopupMenuButton<String>(onSelected:(s)async{await TaxDatabase.instance.updateNotice(n['id'],s);load();},itemBuilder:(_)=>const [PopupMenuItem(value:'Read',child:Text('Mark read')),PopupMenuItem(value:'Resolved',child:Text('Mark resolved'))])))).toList());
 }
 
