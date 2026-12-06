@@ -128,7 +128,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Icon(Icons.verified_user_outlined), SizedBox(width: 8), Expanded(child: Text('Registered particulars are read-only', style: TextStyle(fontWeight: FontWeight.w800)))]),
+          Row(children: [Icon(Icons.verified_user_outlined), SizedBox(width: 8), Expanded(child: Text(AppStrings.t('Registered particulars are read-only'), style: TextStyle(fontWeight: FontWeight.w800)))]),
           SizedBox(height: 8),
           Text(AppStrings.t('Your return and profile use the particulars held in the taxpayer register. You cannot change them directly. Submit this form with the corrected information and supporting reason. The register is updated only after an authorised staff decision.')),
           SizedBox(height: 8),
@@ -136,7 +136,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
         ]))),
         SizedBox(height: 12),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Requested changes', style: Theme.of(context).textTheme.titleLarge),
+          Text(AppStrings.t('Requested changes'), style: Theme.of(context).textTheme.titleLarge),
           SizedBox(height: 12),
           for (final key in _requested.keys) _field(key),
           TextField(controller: _reason, maxLines: 4, decoration: InputDecoration(labelText: AppStrings.t('Reason for amendment'), hintText: AppStrings.t('Explain why the registered particular needs correction or change.'))),
@@ -144,7 +144,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
           FilledButton.icon(onPressed: _saving ? null : _submit, icon: const Icon(Icons.send), label: Text(_saving ? 'Submitting…' : 'Submit Particular Update Form')),
         ]))),
         SizedBox(height: 18),
-        Text('Previous applications', style: Theme.of(context).textTheme.titleLarge),
+        Text(AppStrings.t('Previous applications'), style: Theme.of(context).textTheme.titleLarge),
         if (_applications.isEmpty) Padding(padding: EdgeInsets.all(12), child: Text(AppStrings.t('No particular update applications submitted.'))),
         for (final item in _applications)
           Card(child: ExpansionTile(
