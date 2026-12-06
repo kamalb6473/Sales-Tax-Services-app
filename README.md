@@ -1,20 +1,27 @@
 # Sales Tax Services
 
-Offline-first Flutter taxpayer application for Android and iOS.
+Offline-first Flutter taxpayer application for Android and iOS, backed by a device-local SQLite database.
 
-## Features
-- Local taxpayer registration and login
-- SQLite persistence (no network/API calls)
-- Taxpayer dashboard and status
-- Sales tax return preparation, calculation, draft and submission
-- Challan generation and simulated payment
-- Notices and payment history
+## Implemented modules
+- Taxpayer registration and local sign-in
+- Local taxpayer profile editing
+- Dashboard with taxpayer status, return count, outstanding amount and notice count
+- Sales tax return preparation, calculation, draft saving and submission
+- Return history, detail view and PDF export/share
+- Challan generation from submitted returns, challan detail view and PDF export/share
+- Simulated payment methods and local payment history
+- Notices with read/resolved status
+- Demo-only Active/Blocked status switch for testing
 
 ## Demo account
-- Registration: create a taxpayer account in the app.
-- Demo login: `demo@taxpayer.pk` / `Demo@123`
+- Email: `demo@taxpayer.pk`
+- Password: `Demo@123`
 
-## Run
+You can also create a separate local taxpayer account from the registration screen.
+
+## Run locally
+Generate native Android and iOS project folders, then run:
+
 ```sh
 flutter create . --platforms=android,ios
 flutter pub get
@@ -29,5 +36,16 @@ flutter build ios --release
 
 iOS release builds require macOS and Xcode. Android builds can run on Linux, macOS or Windows.
 
-## Important
-This is a local demonstration. Authentication, tax records, notices, challans, and payment states exist only in the local SQLite database. Payments are simulated; no money is transferred and no tax authority is contacted. Do not use real taxpayer credentials or sensitive production data.
+## Data and privacy
+All taxpayer records are stored in the app's local SQLite database. There are no backend requests, remote APIs, analytics, or online payment integrations. Deleting app data or uninstalling the app may remove the local database. Data does not synchronize between devices.
+
+## Prototype limitations
+- The 18% tax calculation is a demonstration assumption, not an authoritative rate or legal tax calculation.
+- Taxpayer status, notices and registration numbers are not verified by a government authority.
+- Payment is simulated and does not transfer money or generate a bank-confirmed receipt.
+- PDF files are marked as offline demonstration documents and are not official returns or valid bank challans.
+- Local password hashing is for this prototype only. Production use requires secure credential storage, server-side authorization, audit logging, encryption and verified tax/payment integrations.
+- Do not enter real taxpayer secrets or production financial data.
+
+## CI
+The GitHub Actions workflow is manual-only while development continues. It runs Flutter analysis, widget tests and an Android release build when dispatched.
