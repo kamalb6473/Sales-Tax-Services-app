@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import '../services/tax_database.dart';
+
+class NoticesScreen extends StatefulWidget {
+  const NoticesScreen({super.key, required this.user});
+  final Map<String, dynamic> user;
+  @override
+  State<NoticesScreen> createState() => _NoticesScreenState();
+}
+
+class _NoticesScreenState extends State<NoticesScreen> {
+  List<Map<String, dynamic>> notices = [];
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  Future<void> load() async {
+    final result = await TaxDatabase.instance.rows('notices', widget.user['id'] as int);
+    if (mounted) setState(() { notices = result; loading = false; });
+  }
+
+  Future<void> setStatus(int id, String status) async {
+    await TaxDatabase.instance.updateNotice(id, status);
+    await load();
+  }
+
+  void showNotice(Map<String, dynamic> notice) {
+    showModalBottomSheet(
+      context: context,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 10,
+          children: [
+            Text(notice['title'], style: Theme.of(context).textTheme.titleLarge),
+            Text(notice['body']),
+            Text('Issued: ${(notice['issued_at'] as String).split('T').first}'),
+            Text('Due: ${(notice['due_date'] as String).split('T').first}'),
+            Text('Status: ${notice['status']}'),
+            OutlinedButton(
+              onPressed: () async {
+                await setStatus(notice['id'] as int, 'Read');
+                if (mounted) Navigator.pop(sheetContext);
+              },
+              child: const Text('Mark as read'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                await setStatus(notice['id'] as int, 'Resolved');
+                if (mounted) Navigator.pop(sheetContext);
+              },
+              child: const Text('Mark resolved'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) return const Center(child: CircularProgressIndicator());
+    if (notices.isEmpty) return const Center(child: Text('No notices have been issued.'));
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: notices.map((notice) => Card(
+        child: ListTile(
+          leading: const Icon(Icons.notifications_active_outlined),
+          title: Text(notice['title']),
+          subtitle: Text(
+            '${notice['body']}\nDue: ${(notice['due_date'] as String).split('T').first}',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+          isThreeLine: true,
+          trailing: PopupMenuButton<String>(
+            onSelected: (status) => setStatus(notice['id'] as int, status),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'Read', child: Text('Mark read')),
+              PopupMenuItem(value: 'Resolved', child: Text('Mark resolved')),
+            ],
+          ),
+          onTap: () => showNotice(notice),
+        ),
+      )).toList(),
+    );
+  }
+}
