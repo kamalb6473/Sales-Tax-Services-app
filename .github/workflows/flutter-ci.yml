@@ -17,6 +17,28 @@ jobs:
           cache: true
       - name: Generate Android and iOS platform projects
         run: flutter create . --platforms=android,ios
+      - name: Set installed application name
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          content = manifest.read_text()
+          content, count = re.subn(r'android:label="[^"]*"', 'android:label="BRA e-Portal"', content, count=1)
+          if count != 1:
+              raise SystemExit('Could not find Android application label in generated manifest')
+          manifest.write_text(content)
+
+          plist = Path('ios/Runner/Info.plist')
+          content = plist.read_text()
+          display_name = '<key>CFBundleDisplayName</key>\\n\\t<string>BRA e-Portal</string>'
+          if '<key>CFBundleDisplayName</key>' in content:
+              content = re.sub(r'<key>CFBundleDisplayName</key>\\s*<string>.*?</string>', display_name, content, count=1, flags=re.S)
+          else:
+              content = content.replace('<dict>', '<dict>\\n\\t' + display_name, 1)
+          plist.write_text(content)
+          PY
       - run: flutter pub get
       - name: Format Dart sources
         run: dart format lib test
@@ -25,7 +47,7 @@ jobs:
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: sales-tax-services-android
+          name: bra-e-portal-android
           path: build/app/outputs/flutter-apk/app-release.apk
 
   ios:
