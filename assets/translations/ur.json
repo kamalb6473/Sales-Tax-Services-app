@@ -768,5 +768,7 @@
   "Review your return": "اپنے گوشوارے کا جائزہ",
   "Submit return": "گوشوارہ جمع کریں",
   "Yes": "ہاں",
-  "No": "نہیں"
+  "No": "نہیں",
+  "I confirm the invoice is valid, the seller is active, the purchase was used for taxable services, and all payment and time-limit conditions are met": "میں تصدیق کرتا/کرتی ہوں کہ انوائس درست ہے، فروخت کنندہ فعال رجسٹرڈ ہے، خریداری قابلِ ٹیکس خدمات کے لیے استعمال ہوئی ہے، اور ادائیگی و مدت کی تمام قانونی شرائط پوری ہیں۔",
+  "Number of {unit}": "تعداد: {unit}"
 }
