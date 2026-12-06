@@ -50,7 +50,6 @@ class TaxDatabase {
         if (oldVersion < 8) {
           await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL)''');
         }
-        if (oldVersion < 13) { await _seedDemonstrationReturns(db); }
         if (oldVersion < 12) {
           await db.execute('''CREATE TABLE cpc_tax_rates(
             cpc_code TEXT PRIMARY KEY, cpc_version TEXT NOT NULL,
@@ -97,6 +96,7 @@ class TaxDatabase {
             created_at TEXT NOT NULL,
             reviewed_at TEXT)''');
         }
+        if (oldVersion < 13) { await _seedDemonstrationReturns(db); }
       }, onCreate: (db, version) async {
         await db.execute('''CREATE TABLE cpc_tax_rates(
           cpc_code TEXT PRIMARY KEY, cpc_version TEXT NOT NULL,
