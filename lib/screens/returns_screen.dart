@@ -232,11 +232,12 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   late final TextEditingController _grossServiceReceipts;
   late final TextEditingController _templateUnits;
   late final TextEditingController _outputTax;
+  bool? _guidedSpecialRate;
   bool? _guidedServices;
   bool? _guidedPurchases;
 
   // A template is opt-in and never changes the ordinary guided/manual return path.
-  BraTaxTemplate? get _selectedTaxTemplate => _filingMode == 'one_click'
+  BraTaxTemplate? get _selectedTaxTemplate => (_filingMode == 'one_click' || (_filingMode == 'easy' && _guidedSpecialRate == true))
       ? braTaxTemplateById(_selectedTaxTemplateId)
       : null;
 
@@ -305,6 +306,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       _section16DConfirmed = registry['section16DConfirmed'] == true;
       _otherServiceValue.text = registry['otherServiceValue']?.toString() ?? '0';
       _eligibilityConfirmed = registry['templateEligibilityConfirmed'] == true;
+      _guidedSpecialRate = registry['guidedSpecialRate'] as bool?;
       _guidedServices = registry['guidedServices'] as bool?;
       _guidedPurchases = registry['guidedPurchases'] as bool?;
       _grossServiceReceipts.text = registry['grossServiceReceipts']?.toString() ?? '0';
@@ -725,6 +727,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'templateUnitLabel':_selectedTaxTemplate?.unitLabel,
         'templateTaxAmount':_selectedTaxTemplate == null ? null : _templateTax,
         'templateEligibilityConfirmed':_selectedTaxTemplate == null ? null : _eligibilityConfirmed,
+        'guidedSpecialRate':_guidedSpecialRate,
         'guidedServices':_guidedServices,
         'guidedPurchases':_guidedPurchases,
         'taxLegalBasis':_selectedTaxTemplate?.legalBasis,
@@ -779,7 +782,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Registered person name and BNTN/NTN/FTN are required. Select a CPC service or an eligible 1 Click Filing template.'))));
       return;
     }
-    if (_filingMode == 'one_click' && _selectedTaxTemplate == null) {
+    if ((_filingMode == 'one_click' || (_filingMode == 'easy' && _guidedSpecialRate == true)) && _selectedTaxTemplate == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Select a template to use 1 Click Filing.'))));
       return;
     }
@@ -1073,7 +1076,12 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   bool get _simpleMode => _filingMode == 'easy' || _filingMode == 'one_click';
   List<String> get _simpleStages {
     final result = <String>['welcome', 'profile'];
-    if (_filingMode == 'one_click') result.add('template');
+    if (_filingMode == 'one_click') {
+      result.add('template');
+    } else {
+      result.add('specialRateQuestion');
+      if (_guidedSpecialRate == true) result.add('template');
+    }
     result.add('activity');
     if (_guidedServices == true) {
       result.add('customers');
@@ -1229,6 +1237,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
                 title: Text(AppStrings.t('I confirm that my registered service meets these conditions'))),
           ],
         ]);
+      case 'specialRateQuestion':
+        return _yesNo('Does your BRA registration or official tax record mention a reduced rate or a fixed monthly / per-service tax amount?', _guidedSpecialRate, (v) => setState(() {
+          _guidedSpecialRate = v;
+          _selectedTaxTemplateId = null;
+          _taxTreatment = v ? 'reduced' : 'standard';
+          _eligibilityConfirmed = false;
+        }));
       case 'activity':
         return _yesNo('Did you provide any services during this tax month?', _guidedServices, (v) => setState(() {
           _guidedServices = v;
@@ -1280,7 +1295,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     final stages = _simpleStages;
     final index = (_step - 1).clamp(0, stages.length - 1).toInt();
     final stage = stages[index];
-    const names = {'welcome':'Welcome', 'profile':'Your profile', 'template':'Registered service',
+    const names = {'welcome':'Welcome', 'profile':'Your profile', 'specialRateQuestion':'Your tax rate', 'template':'Registered service',
       'activity':'Services this month', 'customers':'Your customers', 'purchaseQuestion':'Purchases',
       'purchases':'Purchase details', 'review':'Review your return'};
     final last = stage == 'review';
@@ -1297,6 +1312,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (index > 0) Expanded(child: OutlinedButton(onPressed: () => setState(() => _step--), child: Text(AppStrings.t('Back')))),
           if (index > 0) const SizedBox(width: 10),
           Expanded(child: FilledButton(onPressed: _busy ? null : () async {
+            if (stage == 'specialRateQuestion' && _guidedSpecialRate == null) return;
             if (stage == 'template' && (_selectedTaxTemplate == null || (_selectedTaxTemplate!.requiresConfirmation && !_eligibilityConfirmed))) return;
             if (stage == 'activity' && _guidedServices == null) return;
             if (stage == 'customers' && _annexureRows['C']!.isEmpty) return;
