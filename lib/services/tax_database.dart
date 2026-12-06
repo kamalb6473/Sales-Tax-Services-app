@@ -27,7 +27,7 @@ class TaxDatabase {
     if (_db != null) return _db!;
     final root = await getDatabasesPath();
     _db = await openDatabase(join(root, 'sales_tax_services.db'),
-      version: 12, onUpgrade: (db, oldVersion, newVersion) async {
+      version: 13, onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 3) { await db.execute("ALTER TABLE taxpayers ADD COLUMN registration_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 4) {
@@ -50,6 +50,7 @@ class TaxDatabase {
         if (oldVersion < 8) {
           await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL)''');
         }
+        if (oldVersion < 13) { await _seedDemonstrationReturns(db); }
         if (oldVersion < 12) {
           await db.execute('''CREATE TABLE cpc_tax_rates(
             cpc_code TEXT PRIMARY KEY, cpc_version TEXT NOT NULL,
@@ -157,6 +158,7 @@ class TaxDatabase {
           'address':'Karachi, Sindh','status':'Active',
           'created_at':DateTime.now().toIso8601String(), 'registration_data':'{}',
         });
+        await _seedDemonstrationReturns(db);
         await db.insert('notices', {
           'taxpayer_id':1,'title':'Reminder: Monthly return filing',
           'body':'Please review your monthly sales tax return and submit it before the due date. This is sample demonstration data.',
@@ -168,6 +170,79 @@ class TaxDatabase {
     return _db!;
   }
 
+
+
+  /// Local-only demonstration returns for the seeded demo taxpayer.
+  /// These are illustrative records, not official BRA submissions.
+  Future<void> _seedDemonstrationReturns(Database db) async {
+    final marker = await db.query('returns', columns: ['id'],
+      where: 'taxpayer_id = ? AND period = ?', whereArgs: [1, '2024-01'], limit: 1);
+    if (marker.isNotEmpty) return;
+    for (var year = 2024; year <= 2025; year++) {
+      for (var month = 1; month <= 12; month++) {
+        final period = '$year-${month.toString().padLeft(2, '0')}';
+        final nil = month == 4 || month == 8;
+        final sales = nil ? 0.0 : 180000.0 + month * 13750.0 + (year - 2024) * 22000.0;
+        final purchases = nil ? 0.0 : sales * .28;
+        const rate = .15;
+        final outputTax = sales * rate;
+        final inputTax = purchases * rate;
+        final payable = outputTax - inputTax;
+        final annexures = <String, dynamic>{
+          'A': nil ? <Map<String, dynamic>>[] : [
+            {'supplier_name': 'Sample supplier', 'ntn': '1234567-8',
+             'invoice_number': 'PUR-$year-$month-001', 'invoice_date': '$period-08',
+             'taxable_value': purchases, 'tax_rate': 15, 'input_tax': inputTax}
+          ],
+          'B': <Map<String, dynamic>>[],
+          'C': nil ? <Map<String, dynamic>>[] : [
+            {'customer_name': 'Sample customer', 'ntn': '7654321-0',
+             'invoice_number': 'SAL-$year-$month-001', 'invoice_date': '$period-18',
+             'service_description': 'Consultancy services', 'cpc_code': '998311',
+             'taxable_value': sales, 'tax_rate': 15, 'output_tax': outputTax}
+          ],
+          'D': <Map<String, dynamic>>[],
+          'E': <Map<String, dynamic>>[],
+        };
+        if (!nil && month % 3 == 0) {
+          annexures['B'] = [{'supplier_name': 'Sample importer',
+            'goods_description': 'Office equipment', 'goods_value': sales * .04,
+            'import_tax': sales * .006}];
+        }
+        if (!nil && month % 4 == 0) {
+          annexures['D'] = [{'adjustment_description': 'Sample adjustment',
+            'reference': 'ADJ-$year-$month', 'amount': sales * .01}];
+        }
+        if (!nil && month % 5 == 0) {
+          annexures['E'] = [{'asset_description': 'Office equipment',
+            'invoice_number': 'CAP-$year-$month', 'asset_value': sales * .05,
+            'input_tax': sales * .0075}];
+        }
+        final lines = <String, dynamic>{
+          '1': purchases, '2': 0, '3': 0, '4': 0, '5': inputTax,
+          '6': 0, '7': 0, '8': inputTax, '9': sales, '10': 0,
+          '11': outputTax, '12': inputTax, '13': payable,
+          '14': 0, '15': 0, '16': 0, '17': payable, '18': 0,
+          '19': 0, '20': 0, '21': 0, '22': 0, '23': 0, '24': 0,
+          '25': 0, '26': payable, '27': 0, '28': 0, '29': payable,
+        };
+        final form = <String, dynamic>{
+          'demo_data': true,
+          'demo_notice': 'Illustrative local sample only; not an official BRA filing.',
+          'period': period, 'filingMode': 'manual', 'lines': lines,
+          'annexures': annexures,
+        };
+        await db.insert('returns', {
+          'taxpayer_id': 1, 'period': period, 'sales': sales,
+          'purchases': purchases, 'output_tax': outputTax,
+          'input_tax': inputTax, 'payable': payable,
+          'status': 'Submitted',
+          'created_at': DateTime(year, month, 25).toIso8601String(),
+          'form_data': jsonEncode(form), 'filing_method': 'manual',
+        });
+      }
+    }
+  }
 
   Future<Map<String,dynamic>?> staffLogin(String email, String password) async {
     final rows = await (await database).query('staff_users', where:'email = ? AND password_hash = ? AND active = 1', whereArgs:[email.trim().toLowerCase(),hash(password)],limit:1);
