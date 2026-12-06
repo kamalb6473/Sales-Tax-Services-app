@@ -620,7 +620,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             ],
             onChanged: (value) => fields['saleType']!.text = value ?? 'services',
           ),
-          CpcServicePicker(onChanged: (selection) {
+          CpcServicePicker(initialValue: _cpcService, onChanged: (selection) {
             annexureCpc = selection;
             fields['category']!.text = selection['code'] ?? '';
           }),
@@ -1207,7 +1207,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             validator: (value) => (value ?? '').trim().isEmpty ? AppStrings.t('Enter what you purchased.') : null),
           if (isSale) ...[
             Text(AppStrings.t('Select the CPC service code for each service you sold. The tax rate is applied separately to each service code.')),
-            CpcServicePicker(onChanged: (selection) => selectedSaleCpc = selection),
+            CpcServicePicker(initialValue: _cpcService, onChanged: (selection) => selectedSaleCpc = selection),
           ],
           if (!isSale || !unregistered) TextFormField(controller: controllers['name'], decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Customer name' : 'Seller name')),
             validator: (value) => (value ?? '').trim().isEmpty ? AppStrings.t('Enter the customer or seller name.') : null),
