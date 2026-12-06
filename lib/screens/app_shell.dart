@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import '../services/tax_database.dart';
+
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  Map<String,dynamic>? user;
+  int tab = 0;
+  bool loading = true;
+
+  @override
+  void initState() { super.initState(); _restoreDemo(); }
+  Future<void> _restoreDemo() async {
+    final value = await TaxDatabase.instance.login('demo@taxpayer.pk','Demo@123');
+    if (mounted) setState(() { user = value; loading = false; });
+  }
+
+  void _signedIn(Map<String,dynamic> value) => setState(() { user=value; tab=0; });
+  void _signOut() => setState(() { user=null; tab=0; });
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) return const Scaffold(body: Center(child:CircularProgressIndicator()));
+    if (user == null) return AuthScreen(onSignedIn:_signedIn);
+    final pages = [
+      DashboardScreen(user:user!, onNavigate:(v)=>setState(()=>tab=v)),
+      ReturnsScreen(user:user!),
+      ChallansScreen(user:user!),
+      NoticesScreen(user:user!),
+      ProfileScreen(user:user!, onSignOut:_signOut),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: const Text('Sales Tax Services'),
+        actions:[IconButton(onPressed:_signOut, tooltip:'Sign out', icon:const Icon(Icons.logout))]),
+      body: pages[tab],
+      bottomNavigationBar: NavigationBar(selectedIndex:tab,
+        onDestinationSelected:(v)=>setState(()=>tab=v),
+        destinations: const [
+          NavigationDestination(icon:Icon(Icons.dashboard_outlined),selectedIcon:Icon(Icons.dashboard),label:'Home'),
+          NavigationDestination(icon:Icon(Icons.receipt_long_outlined),label:'Returns'),
+          NavigationDestination(icon:Icon(Icons.payments_outlined),label:'Challans'),
+          NavigationDestination(icon:Icon(Icons.notifications_outlined),label:'Notices'),
+          NavigationDestination(icon:Icon(Icons.person_outline),label:'Profile'),
+        ]),
+    );
+  }
+}
+
+class AuthScreen extends StatefulWidget {
+  const AuthScreen({super.key, required this.onSignedIn});
+  final ValueChanged<Map<String,dynamic>> onSignedIn;
+  @override
+  State<AuthScreen> createState()=>_AuthScreenState();
+}
+class _AuthScreenState extends State<AuthScreen> {
+  final email=TextEditingController(), password=TextEditingController();
+  bool register=false, busy=false;
+  final fields = <String,TextEditingController>{
+    'name':TextEditingController(),'ntn':TextEditingController(),
+    'phone':TextEditingController(),'business_name':TextEditingController(),
+    'address':TextEditingController(),
+  };
+  Future<void> submit() async {
+    setState(()=>busy=true);
+    try {
+      if(register) {
+        final data=<String,dynamic>{for(final e in fields.entries)e.key:e.value.text.trim(),
+          'email':email.text.trim(),'password':password.text};
+        if(data.values.any((v)=>v.toString().isEmpty)) throw Exception('Please complete all fields.');
+        await TaxDatabase.instance.register(data);
+      }
+      final result=await TaxDatabase.instance.login(email.text,password.text);
+      if(result==null) throw Exception('Invalid email or password.');
+      widget.onSignedIn(result);
+    } catch(e) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString().replaceFirst('Exception: ',''))));
+    } finally { if(mounted)setState(()=>busy=false); }
+  }
+  @override
+  Widget build(BuildContext context)=>Scaffold(
+    body:SafeArea(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(24),
+      child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:480),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        const Icon(Icons.account_balance, size:64, color:Color(0xFF087E8B)),
+        const SizedBox(height:12), Text('Taxpayer Portal',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.bold)),
+        const SizedBox(height:8), const Text('Public Taxpayer Services',textAlign:TextAlign.center),
+        const SizedBox(height:28),
+        if(register) ...fields.entries.map((e)=>Padding(padding:const EdgeInsets.only(bottom:12),child:TextField(controller:e.value,decoration:InputDecoration(labelText:e.key.replaceAll('_',' ').toUpperCase())))),
+        TextField(controller:email,keyboardType:TextInputType.emailAddress,decoration:const InputDecoration(labelText:'Email address')),
+        const SizedBox(height:12),TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Password')),
+        const SizedBox(height:20),FilledButton(onPressed:busy?null:submit,child:Text(busy?'Please wait...':register?'Create account':'Login')),
+        TextButton(onPressed:()=>setState(()=>register=!register),child:Text(register?'Already registered? Login':'Create a taxpayer account')),
+        const SizedBox(height:8),const Text('Demo: demo@taxpayer.pk  •  Demo@123',textAlign:TextAlign.center,style:TextStyle(color:Colors.grey)),
+        const SizedBox(height:12),const Text('Offline demonstration only. No tax authority or payment network is connected.',textAlign:TextAlign.center,style:TextStyle(fontSize:12,color:Colors.grey)),
+      ]))))));
+}
+
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({super.key,required this.user,required this.onNavigate});
+  final Map<String,dynamic> user; final ValueChanged<int> onNavigate;
+  @override State<DashboardScreen> createState()=>_DashboardScreenState();
+}
+class _DashboardScreenState extends State<DashboardScreen>{
+  Map<String,Object?> totals={}; bool loading=true;
+  @override void initState(){super.initState();load();}
+  Future<void> load()async{final t=await TaxDatabase.instance.totals(widget.user['id'] as int);if(mounted)setState(()=>{totals=t,loading=false});}
+  @override Widget build(BuildContext context){
+    final u=widget.user;
+    return RefreshIndicator(onRefresh:load,child:ListView(padding:const EdgeInsets.all(16),children:[
+      Text('Assalam-o-Alaikum, ${u['name']}',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.bold)),
+      const SizedBox(height:4),Text('NTN: ${u['ntn']}  •  ${u['business_name']}'),
+      const SizedBox(height:18),
+      Card(child:Padding(padding:const EdgeInsets.all(18),child:Row(children:[
+        const CircleAvatar(backgroundColor:Color(0xFFE1F4ED),child:Icon(Icons.verified,color:Colors.green)),
+        const SizedBox(width:14),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          const Text('Taxpayer status',style:TextStyle(color:Colors.grey)),
+          Text(u['status'] as String,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold,color:Colors.green)),
+          const Text('Local demo status • not authority verified',style:TextStyle(fontSize:11,color:Colors.grey)),
+        ]))
+      ]))),
+      const SizedBox(height:12),
+      if(loading) const Center(child:CircularProgressIndicator()) else GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.45,mainAxisSpacing:10,crossAxisSpacing:10,children:[
+        _metric('Returns filed','${totals['return_count']}',Icons.receipt_long),
+        _metric('Outstanding','Rs. ${(totals['outstanding'] as num? ?? 0).toStringAsFixed(0)}',Icons.account_balance_wallet),
+        _metric('Open notices','${totals['notice_count']}',Icons.notifications_active),
+        _metric('Taxpayer ID','${u['ntn']}',Icons.badge),
+      ]),
+      const SizedBox(height:18),const Text('Taxpayer services',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
+      const SizedBox(height:8),
+      _action('File a sales tax return','Prepare and submit a return',Icons.post_add,()=>widget.onNavigate(1)),
+      _action('View tax challans','Review dues and simulated payments',Icons.receipt,()=>widget.onNavigate(2)),
+      _action('Notices','View notices issued to your account',Icons.mark_email_unread,()=>widget.onNavigate(3)),
+    ]));
+  }
+  Widget _metric(String title,String value,IconData icon)=>Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:const Color(0xFF087E8B)),const Spacer(),Text(value,style:const TextStyle(fontSize:19,fontWeight:FontWeight.bold)),Text(title,style:const TextStyle(color:Colors.grey,fontSize:12))])));
+  Widget _action(String title,String subtitle,IconData icon,VoidCallback tap)=>Card(child:ListTile(leading:Icon(icon,color:const Color(0xFF087E8B)),title:Text(title),subtitle:Text(subtitle),trailing:const Icon(Icons.chevron_right),onTap:tap));
+}
+
+class ReturnsScreen extends StatefulWidget{
+ const ReturnsScreen({super.key,required this.user});final Map<String,dynamic> user;
+ @override State<ReturnsScreen> createState()=>_ReturnsScreenState();
+}
+class _ReturnsScreenState extends State<ReturnsScreen>{
+ List<Map<String,dynamic>> items=[];bool loading=true;
+ @override void initState(){super.initState();load();}
+ Future<void> load()async{final v=await TaxDatabase.instance.rows('returns',widget.user['id']);if(mounted)setState(()=>{items=v,loading=false});}
+ Future<void> create()async{
+  final period=TextEditingController(text:'${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2,'0')}');
+  final sales=TextEditingController(),purchases=TextEditingController();
+  final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Prepare sales tax return'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+   TextField(controller:period,decoration:const InputDecoration(labelText:'Tax period (YYYY-MM)')),
+   TextField(controller:sales,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Taxable sales (Rs.)')),
+   TextField(controller:purchases,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Eligible purchases (Rs.)')),
+   const SizedBox(height:8),const Text('Demo calculation uses 18% sales tax. Verify applicable rates before any real filing.',style:TextStyle(fontSize:12,color:Colors.grey))
+  ])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Submit return'))]));
+  if(ok!=true)return;
+  final s=double.tryParse(sales.text),p=double.tryParse(purchases.text);
+  if(s==null||p==null||s<0||p<0||period.text.trim().isEmpty){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Enter a valid period and non-negative amounts.')));return;}
+  final output=s*.18,input=p*.18,payable=(output-input).clamp(0,double.infinity);
+  await TaxDatabase.instance.saveReturn({'taxpayer_id':widget.user['id'],'period':period.text.trim(),'sales':s,'purchases':p,'output_tax':output,'input_tax':input,'payable':payable,'status':'Submitted','created_at':DateTime.now().toIso8601String()});
+  await load();if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Return saved locally as submitted.')));
+ }
+ @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.transparent,floatingActionButton:FloatingActionButton.extended(onPressed:create,icon:const Icon(Icons.add),label:const Text('New return')),body:loading?const Center(child:CircularProgressIndicator()):items.isEmpty?const Center(child:Text('No returns yet. Tap New return to begin.')):ListView(padding:const EdgeInsets.all(12),children:items.map((r)=>Card(child:ListTile(leading:const Icon(Icons.receipt_long),title:Text('Tax period ${r['period']}'),subtitle:Text('Payable: Rs. ${(r['payable'] as num).toStringAsFixed(2)} • ${r['status']}'),trailing:Text('#${r['id']}')))).toList());
+}
+
+class ChallansScreen extends StatefulWidget{const ChallansScreen({super.key,required this.user});final Map<String,dynamic> user;@override State<ChallansScreen> createState()=>_ChallansScreenState();}
+class _ChallansScreenState extends State<ChallansScreen>{
+ List<Map<String,dynamic>> items=[];bool loading=true;
+ @override void initState(){super.initState();load();}
+ Future<void> load()async{final v=await TaxDatabase.instance.rows('challans',widget.user['id']);if(mounted)setState(()=>{items=v,loading=false});}
+ Future<void> generate()async{
+  final returns=await TaxDatabase.instance.rows('returns',widget.user['id']);
+  if(returns.isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Submit a return before generating a challan.')));return;}
+  final r=returns.first;final amount=(r['payable'] as num).toDouble();
+  final number='DEMO-${DateTime.now().millisecondsSinceEpoch}';
+  await TaxDatabase.instance.saveChallan({'taxpayer_id':widget.user['id'],'return_id':r['id'],'number':number,'amount':amount,'due_date':DateTime.now().add(const Duration(days:15)).toIso8601String(),'status':'Unpaid','created_at':DateTime.now().toIso8601String()});
+  await load();
+ }
+ Future<void> pay(Map<String,dynamic> c)async{
+  final method=await showDialog<String>(context:context,builder:(ctx)=>SimpleDialog(title:const Text('Simulate payment'),children:[
+   for(final m in ['Bank transfer (demo)','Mobile wallet (demo)','Cash counter (demo)'])SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,m),child:Text(m))
+  ]));
+  if(method==null)return;
+  await TaxDatabase.instance.payChallan(c,widget.user['id'],method);await load();
+  if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Demo payment recorded locally. No money was transferred.')));
+ }
+ @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.transparent,floatingActionButton:FloatingActionButton.extended(onPressed:generate,icon:const Icon(Icons.add),label:const Text('Generate challan')),body:loading?const Center(child:CircularProgressIndicator()):items.isEmpty?const Center(child:Text('No challans generated yet.')):ListView(padding:const EdgeInsets.all(12),children:items.map((c)=>Card(child:ListTile(leading:const Icon(Icons.receipt),title:Text(c['number']),subtitle:Text('Rs. ${(c['amount'] as num).toStringAsFixed(2)} • ${c['status']}'),trailing:c['status']=='Unpaid'?TextButton(onPressed:()=>pay(c),child:const Text('Pay')):const Icon(Icons.check_circle,color:Colors.green)))).toList());
+}
+
+class NoticesScreen extends StatefulWidget{const NoticesScreen({super.key,required this.user});final Map<String,dynamic> user;@override State<NoticesScreen> createState()=>_NoticesScreenState();}
+class _NoticesScreenState extends State<NoticesScreen>{
+ List<Map<String,dynamic>> items=[];bool loading=true;
+ @override void initState(){super.initState();load();}
+ Future<void> load()async{final v=await TaxDatabase.instance.rows('notices',widget.user['id']);if(mounted)setState(()=>{items=v,loading=false});}
+ @override Widget build(BuildContext context)=>loading?const Center(child:CircularProgressIndicator()):items.isEmpty?const Center(child:Text('No notices have been issued.')):ListView(padding:const EdgeInsets.all(12),children:items.map((n)=>Card(child:ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(n['title']),subtitle:Text('${n['body']}\nDue: ${(n['due_date'] as String).substring(0,10)}'),isThreeLine:true,trailing:PopupMenuButton<String>(onSelected:(s)async{await TaxDatabase.instance.updateNotice(n['id'],s);load();},itemBuilder:(_)=>const [PopupMenuItem(value:'Read',child:Text('Mark read')),PopupMenuItem(value:'Resolved',child:Text('Mark resolved'))])))).toList());
+}
+
+class ProfileScreen extends StatelessWidget{const ProfileScreen({super.key,required this.user,required this.onSignOut});final Map<String,dynamic> user;final VoidCallback onSignOut;
+ @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(16),children:[
+  Card(child:Padding(padding:const EdgeInsets.all(18),child:Column(children:[const CircleAvatar(radius:34,child:Icon(Icons.person,size:36)),const SizedBox(height:12),Text(user['name'],style:Theme.of(context).textTheme.titleLarge),Text(user['email']),const Divider(height:28),
+   _detail('NTN / Registration number',user['ntn']),_detail('Business',user['business_name']),_detail('Phone',user['phone']),_detail('Address',user['address']),_detail('Taxpayer status',user['status'])]))),
+  const SizedBox(height:12),const Text('This profile and its status are stored only on this device. They are not verified by a tax authority.',style:TextStyle(color:Colors.grey,fontSize:12)),
+  const SizedBox(height:16),OutlinedButton.icon(onPressed:onSignOut,icon:const Icon(Icons.logout),label:const Text('Sign out')),
+ ]);
+ Widget _detail(String a,String b)=>Padding(padding:const EdgeInsets.symmetric(vertical:7),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(child:Text(a,style:const TextStyle(color:Colors.grey))),Expanded(child:Text(b,style:const TextStyle(fontWeight:FontWeight.w600)))]));
+}
