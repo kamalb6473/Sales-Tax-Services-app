@@ -14,13 +14,13 @@ class TaxDatabase {
     if (_db != null) return _db!;
     final root = await getDatabasesPath();
     _db = await openDatabase(join(root, 'sales_tax_services.db'),
-      version: 2, onUpgrade: (db, oldVersion, newVersion) async { if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); } }, onCreate: (db, version) async {
+      version: 3, onUpgrade: (db, oldVersion, newVersion) async { if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); } if (oldVersion < 3) { await db.execute("ALTER TABLE taxpayers ADD COLUMN registration_data TEXT NOT NULL DEFAULT '{}'"); } }, onCreate: (db, version) async {
         await db.execute('''CREATE TABLE taxpayers(
           id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
           email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
           ntn TEXT NOT NULL UNIQUE, phone TEXT NOT NULL, business_name TEXT NOT NULL,
           address TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Active',
-          created_at TEXT NOT NULL)''');
+          created_at TEXT NOT NULL, registration_data TEXT NOT NULL DEFAULT '{}')''');
         await db.execute('''CREATE TABLE returns(
           id INTEGER PRIMARY KEY AUTOINCREMENT, taxpayer_id INTEGER NOT NULL,
           period TEXT NOT NULL, sales REAL NOT NULL, purchases REAL NOT NULL,
@@ -43,7 +43,7 @@ class TaxDatabase {
           'password_hash':hash('Demo@123'),'ntn':'1234567-8',
           'phone':'03001234567','business_name':'Demo Traders',
           'address':'Karachi, Sindh','status':'Active',
-          'created_at':DateTime.now().toIso8601String(),
+          'created_at':DateTime.now().toIso8601String(), 'registration_data':'{}',
         });
         await db.insert('notices', {
           'taxpayer_id':1,'title':'Reminder: Monthly return filing',
@@ -74,6 +74,7 @@ class TaxDatabase {
       'password_hash':hash(password),
       'status':'Active',
       'created_at':DateTime.now().toIso8601String(),
+      'registration_data': data['registration_data'] ?? '{}',
     });
   }
 
