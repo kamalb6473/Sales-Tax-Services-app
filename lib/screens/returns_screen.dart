@@ -783,7 +783,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       return;
     }
     if ((_filingMode == 'one_click' || (_filingMode == 'easy' && _guidedSpecialRate == true)) && _selectedTaxTemplate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Select a template to use 1 Click Filing.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t(_filingMode == 'one_click' ? 'Select a template to use 1 Click Filing.' : 'Select the matching special-rate service template.'))));
       return;
     }
     if (_taxTreatment == 'reduced_elected_standard' && !_section16DConfirmed) {
