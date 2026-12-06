@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_strings.dart';
 import '../services/tax_database.dart';
 
 class NoticesScreen extends StatefulWidget {
@@ -65,7 +66,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
   @override
   Widget build(BuildContext context) {
     if (loading) return const Center(child: CircularProgressIndicator());
-    if (notices.isEmpty) return const Center(child: Text('No notices have been issued.'));
+    if (notices.isEmpty) return const Center(child: Text(AppStrings.t('No notices have been issued.')));
     return ListView(
       padding: const EdgeInsets.all(12),
       children: notices.map((notice) => Card(
@@ -81,8 +82,8 @@ class _NoticesScreenState extends State<NoticesScreen> {
           trailing: PopupMenuButton<String>(
             onSelected: (status) => setStatus(notice['id'] as int, status),
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'Read', child: Text('Mark read')),
-              PopupMenuItem(value: 'Resolved', child: Text('Mark resolved')),
+              PopupMenuItem(value: 'Read', child: Text(AppStrings.t('Mark read'))),
+              PopupMenuItem(value: 'Resolved', child: Text(AppStrings.t('Mark resolved'))),
             ],
           ),
           onTap: () => showNotice(notice),
