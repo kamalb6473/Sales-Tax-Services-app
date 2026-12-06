@@ -343,6 +343,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     final dips = <Map<String, Object>>[];
     for (final entry in taxpayerPeriods.entries) {
       for (int i = 1; i < periods.length; i++) {
+        if (!entry.value.containsKey(periods[i-1]) || !entry.value.containsKey(periods[i])) continue;
         final previous = entry.value[periods[i-1]] ?? 0;
         final current = entry.value[periods[i]] ?? 0;
         if (previous > 0 && current < previous * .8) {
