@@ -33,7 +33,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
     }
   }
 
-  Future<void> generate() async {
+  DateTime _paymentDueDate(String period) {\n    final parts = period.split('-');\n    final year = int.parse(parts[0]);\n    final month = int.parse(parts[1]);\n    return DateTime(month == 12 ? year + 1 : year, month == 12 ? 1 : month + 1, 15);\n  }\n\n  Future<void> generate() async {
     final returns = await TaxDatabase.instance.rows('returns', widget.user['id'] as int);
     final submitted = returns.where((item) => item['status'] == 'Submitted').toList();
     if (submitted.isEmpty) {
@@ -64,9 +64,9 @@ class _ChallansScreenState extends State<ChallansScreen> {
     await TaxDatabase.instance.saveChallan({
       'taxpayer_id': widget.user['id'],
       'return_id': selected['id'],
-      'number': 'DEMO-${now.millisecondsSinceEpoch}',
+      'number': 'LOCAL-DRAFT-${now.millisecondsSinceEpoch}',
       'amount': amount,
-      'due_date': now.add(const Duration(days: 15)).toIso8601String(),
+      'due_date': _paymentDueDate(selected['period'] as String).toIso8601String(),
       'status': 'Unpaid',
       'created_at': now.toIso8601String(),
     });
@@ -93,7 +93,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
     await load();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Demo payment recorded locally. No money was transferred.')),
+        const SnackBar(content: Text('Local demo payment recorded. This is not a BRA payment or CPR.')),
       );
     }
   }
