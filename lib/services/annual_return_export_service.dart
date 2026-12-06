@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
+import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 /// Builds an annual archive from the officer's local return register.
@@ -168,7 +169,7 @@ class AnnualReturnExportService {
         final periodRecords = records.where((r) => r['period'] == month['period']).toList();
         final submitted = periodRecords.where((r) => r['status'] == 'Submitted').toList();
         var emitted = false;
-        for (final record in submitted) {
+        for (final record in periodRecords) {
           final entries = _entries(record, code);
           if (entries.isEmpty) continue;
           for (var i = 0; i < entries.length; i++) {
@@ -297,7 +298,7 @@ class AnnualReturnExportService {
     List<Map<String, dynamic>> records,
   ) {
     final blocks = <pw.Widget>[];
-    final monthRecords = records.where((r) => r['period'] == period && r['status'] == 'Submitted').toList();
+    final monthRecords = records.where((r) => r['period'] == period).toList();
     var count = 0;
     for (final record in monthRecords) {
       final entries = _entries(record, code);
