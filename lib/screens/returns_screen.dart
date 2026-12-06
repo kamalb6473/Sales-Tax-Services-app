@@ -249,11 +249,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   double get _serviceRate {
     if (_guidedExempt) return 0.0;
-    if (_adminCpcRate != null) return _adminCpcRate!;
-    final description = (_cpcService['description'] ?? '').toLowerCase();
-    if (description.contains('telecommunication') || description.contains('telecom') || description.contains('telephone') ||
-        description.contains('cellular') || description.contains('mobile network')) return 19.5;
-    return 15.0;
+    return _adminCpcRate ?? 15.0;
   }
 
   Future<void> _loadConfiguredCpcRate() async {
@@ -603,6 +599,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'saleType':'Sale type (enter Services or Goods)',
     };
     Map<String, String> annexureCpc = {};
+    if (key == 'C') fields['saleType']!.text = 'services';
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: Text('${AppStrings.t('Add')} ${AppStrings.t(_annexures[key] ?? '')} ${AppStrings.t('entry')}'),
       content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
@@ -625,6 +622,15 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           ),
           SizedBox(height: 8),
           Text(AppStrings.t('Goods and services are classified under CPC. This service picker suggests service codes; use the official CPC catalogue for goods codes.')),
+          if (key == 'C') DropdownButtonFormField<String>(
+            value: 'services',
+            decoration: InputDecoration(labelText: AppStrings.t('Sale type')),
+            items: [
+              DropdownMenuItem(value: 'services', child: Text(AppStrings.t('Services'))),
+              DropdownMenuItem(value: 'goods', child: Text(AppStrings.t('Goods'))),
+            ],
+            onChanged: (value) => fields['saleType']!.text = value ?? 'services',
+          ),
           CpcServicePicker(onChanged: (selection) {
             annexureCpc = selection;
             fields['category']!.text = selection['code'] ?? '';
@@ -681,6 +687,20 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('The document date cannot be after the selected tax period.'))));
           return;
         }
+      }
+      if (key == 'C' && (row['saleType'] ?? '').toLowerCase() == 'services') {
+        final code = (row['cpcCode'] ?? '').trim();
+        if (!RegExp(r'^[0-9]{5}$').hasMatch(code)) {
+          for (final controller in fields.values) { controller.dispose(); }
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppStrings.t('Select the CPC service code for every service sale in Annexure C.'))),
+          );
+          return;
+        }
+        final configuredRate = await TaxDatabase.instance.cpcTaxRate(code) ?? 15.0;
+        final serviceValue = double.tryParse(row['value'] ?? '') ?? 0.0;
+        row['rate'] = configuredRate.toString();
+        row['tax'] = (serviceValue * configuredRate / 100).toStringAsFixed(2);
       }
       if (key == 'C' && !['services', 'goods'].contains((row['saleType'] ?? '').toLowerCase())) {
         for (final controller in fields.values) { controller.dispose(); }
@@ -1017,6 +1037,11 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         Text(AppStrings.t('If you did not claim an eligible invoice in its original tax period, Rule 26(1) allows it to be claimed in any of the next six tax periods, subject to all other conditions. Do not claim an invoice outside that period without BRA guidance.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
         SizedBox(height: 8),
         Text(AppStrings.t('Enter your purchase amounts in Annexure A. You do not need to calculate or enter input tax in Easy Filing.')),
+        Card(child: ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(AppStrings.t('Need to claim input tax? Use Regular Return Mode.')),
+          subtitle: Text(AppStrings.t('Easy Mode records purchases only and does not let you claim input tax. Switch to Regular Return Mode (Professional filing) to enter and claim eligible input tax, subject to your CPC rate and the law.')),
+        )),
 
         if (_annexureRows['E']!.isEmpty) _questionAmountField(3, 'Enter this month’s creditable input-tax instalment only for qualifying capital goods, plant, machinery and fixed assets under PCT Chapters 84 and 85 (Annex-E). Section 16C spreads eligible tax over 12 equal monthly instalments.') else _computedLine(3, _calculate()),
         if (_annexureRows['A']!.isNotEmpty || _annexureRows['B']!.isNotEmpty || _taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(4, _calculate()) else _questionAmountField(4, 'How much input tax is directly not claimable? Include personal/non-business use, exempt or reduced/fixed-rate activity inputs, blocked items, invalid invoices, unregistered or inactive suppliers, and tax not deposited where required. For shared inputs in mixed activities, do not enter the apportionment share here; the app applies the Rule 26(4) ratio separately.'),
@@ -1176,12 +1201,17 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'withheld': TextEditingController(text: '0'),
     };
     bool unregistered = false, withholding = false, eligible = false;
+    Map<String, String> selectedSaleCpc = {};
     final isSale = kind == 'customer';
     final result = await showDialog<Map<String,String>>(context: context, builder: (ctx) =>
       StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
         title: Text(AppStrings.t(isSale ? 'Add customer' : 'Add purchase')),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (!isSale) TextField(controller: controllers['description'], decoration: InputDecoration(labelText: AppStrings.t('What did you buy?'))),
+          if (isSale) ...[
+            Text(AppStrings.t('Select the CPC service code for each service you sold. The tax rate is applied separately to each service code.')),
+            CpcServicePicker(onChanged: (selection) => selectedSaleCpc = selection),
+          ],
           if (!isSale || !unregistered) TextField(controller: controllers['name'], decoration: InputDecoration(labelText: AppStrings.t(isSale ? 'Customer name' : 'Seller name'))),
           CheckboxListTile(contentPadding: EdgeInsets.zero, value: unregistered,
             onChanged: (v) => refresh(() => unregistered = v ?? false),
@@ -1211,7 +1241,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Cancel'))),
-          FilledButton(onPressed: () {
+          FilledButton(onPressed: () async {
             final amount = double.tryParse(controllers['value']!.text.trim());
             final tax = isSale
                 ? (_selectedTaxTemplate == null ? amount == null ? null : amount * _serviceRate / 100 : 0.0)
@@ -1227,19 +1257,28 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             if ((!isSale || !unregistered) && controllers['name']!.text.trim().isEmpty || amount == null || amount <= 0 ||
                 tax == null || tax < 0 || (wh == null || wh < 0) ||
                 (!unregistered && controllers['ntn']!.text.trim().isEmpty) ||
+                (isSale && !RegExp(r'^[0-9]{5}$').hasMatch(selectedSaleCpc['code'] ?? '')) ||
                 (!isSale && (controllers['invoice']!.text.trim().isEmpty || documentDate == null))) return;
             if (!isSale && (monthsFromPeriod < 0 || monthsFromPeriod > 6)) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('This purchase invoice or import declaration is outside the current period and six succeeding tax-period claim window under Rule 26(1).'))));
               return;
             }
+            final saleRate = isSale
+                ? await TaxDatabase.instance.cpcTaxRate(selectedSaleCpc['code']!) ?? 15.0
+                : 0.0;
+            final saleTax = isSale ? amount * saleRate / 100 : (tax ?? 0.0);
             Navigator.pop(ctx, {
               'party': unregistered && isSale ? 'Unregistered customer' : controllers['name']!.text.trim(), 'identifier': unregistered && isSale ? '9999999-1' : (unregistered ? '' : controllers['ntn']!.text.trim()),
               'buyerType': isSale ? (unregistered ? 'End Consumer' : 'Intermediary') : '',
-              'value': amount.toString(), 'tax': tax.toString(), 'withheld': (wh ?? 0).toString(),
+              'value': amount.toString(), 'tax': saleTax.toStringAsFixed(2), 'withheld': (wh ?? 0).toString(),
+              'rate': isSale ? saleRate.toString() : '',
+              'cpcCode': isSale ? selectedSaleCpc['code']! : '',
+              'cpcVersion': isSale ? (selectedSaleCpc['cpcVersion'] ?? 'UN CPC Version 1.1') : '',
+              'cpcDescription': isSale ? (selectedSaleCpc['description'] ?? '') : '',
               'documentType': isSale ? 'Service invoice' : 'Purchase invoice',
               'documentNumber': isSale ? 'EASY-C-${DateTime.now().microsecondsSinceEpoch}' : controllers['invoice']!.text.trim(),
               'documentDate': isSale ? _periodEndDate : controllers['date']!.text.trim(),
-              'saleType': 'Services', 'category': controllers['description']!.text.trim(),
+              'saleType': 'Services', 'category': isSale ? (selectedSaleCpc['code'] ?? '') : controllers['description']!.text.trim(),
               'nonCreditable': (!isSale && _inputTaxClaimAllowed && (!eligible || unregistered)) ? tax.toString() : '0',
               'supplierActiveRegistration': unregistered ? 'No' : 'Yes',
               'notes': (!isSale && (!eligible || unregistered)) ? 'Not claimed as eligible input tax' : '',
@@ -1356,8 +1395,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       case 'customers':
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(AppStrings.t('Add each customer. If the customer is unregistered or you do not know the NTN, choose that option and enter only the amount.')),
+          Text(AppStrings.t('Select the CPC service code for each service you sold. The tax rate is applied separately to each service code.')),
           for (final r in _annexureRows['C']!) ListTile(title: Text(r['party'] ?? ''),
-            subtitle: Text('Rs. ${r['value']} • ${(r['identifier']!.isEmpty || r['identifier'] == '9999999-1') ? AppStrings.t('Unregistered') : r['identifier']}'),
+            subtitle: Text('CPC ${r['cpcCode'] ?? '—'} • ${r['rate'] ?? '15'}% • Rs. ${r['value']} • ${(r['identifier']!.isEmpty || r['identifier'] == '9999999-1') ? AppStrings.t('Unregistered') : r['identifier']}'),
             trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows['C']!.remove(r)))),
           OutlinedButton.icon(onPressed: () => _addSimpleEntry('customer'), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add customer'))),
         ]);
@@ -1402,6 +1442,12 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             Text(AppStrings.t('A monthly minimum or fixed statutory charge may still apply under your selected service template.')),
           if (_guidedExempt) Text(AppStrings.t('Your service is exempt. No output tax or purchase-tax deduction is included.')),
           if (_guidedPurchases == false) Text(AppStrings.t('You chose No purchases. No purchase-tax deduction has been included.')),
+          Card(child: ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(AppStrings.t('Need to claim input tax? Use Regular Return Mode.')),
+            subtitle: Text(AppStrings.t('Easy Mode records purchases only and does not let you claim input tax. Switch to Regular Return Mode (Professional filing) to enter and claim eligible input tax, subject to your CPC rate and the law.')),
+          )),
+
           Card(child: ListTile(title: Text(AppStrings.t('Total services provided')), trailing: Text(_fmt(v[9] ?? 0)))),
           Card(child: ListTile(title: Text(AppStrings.t('Sales tax calculated')), trailing: Text(_fmt(v[11] ?? 0)))),
           if (_inputTaxClaimAllowed && _selectedTaxTemplate == null && (_guidedPurchases == true || _guidedCarryForward == true))
