@@ -21,5 +21,13 @@ class AppStrings {
     return _urdu[source] ?? _english[source] ?? source;
   }
 
+  static String format(String source, Map<String, Object?> values) {
+    var result = t(source);
+    for (final entry in values.entries) {
+      result = result.replaceAll('{${entry.key}}', entry.value?.toString() ?? '');
+    }
+    return result;
+  }
+
   static bool get isUrdu => languageCode == 'ur';
 }
