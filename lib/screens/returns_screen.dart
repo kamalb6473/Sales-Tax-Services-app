@@ -476,7 +476,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   }
 
   Future<bool> _persistDraftStep() async {
-    if (_busy) return;
+    if (_busy) return false;
     if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(_period.text.trim())) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter the tax period as YYYY-MM before saving this draft.')));
       return false;
