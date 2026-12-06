@@ -1069,7 +1069,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     if (_filingMode == 'one_click') result.add('template');
     result.add('activity');
     if (_guidedServices == true) {
-      result.addAll(['customers', 'purchaseQuestion']);
+      result.add('customers');
       if (_selectedTaxTemplate == null) {
         result.add('purchaseQuestion');
         if (_guidedPurchases == true) result.add('purchases');
