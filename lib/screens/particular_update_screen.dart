@@ -69,7 +69,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
       case 'registrationNumber': return widget.user['ntn']?.toString() ?? '—';
       case 'phone': return (registration['contact']?['phone'] ?? widget.user['phone'] ?? '—').toString();
       case 'address':
-        if (address is Map) return [address['officeNo'], address['street'], address['block'], address['area'], address['city'], address['district'], address['province']].where((v) => v != null && v.toString().trim().isNotEmpty).join(', ');
+        if (address is Map) { if (address['line'] != null) return address['line'].toString(); return [address['officeNo'], address['street'], address['block'], address['area'], address['city'], address['district'], address['province']].where((v) => v != null && v.toString().trim().isNotEmpty).join(', '); }
         return widget.user['address']?.toString() ?? '—';
       case 'principalService': return registration['principalService']?.toString() ?? '—';
       case 'serviceCode': return registration['serviceCode']?.toString() ?? '—';
