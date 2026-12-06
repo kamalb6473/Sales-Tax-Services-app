@@ -720,7 +720,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         _questionAmountField(2, 'For imports: how much tax did you pay at import?'),
         _questionAmountField(3, 'For eligible machinery, plant or equipment: enter only the tax instalment due this month. Certain qualifying capital goods are adjusted in 12 equal monthly instalments.'),
         _questionAmountField(4, 'How much of the purchase tax is not claimable? Include personal or non-business costs, exempt or reduced/fixed-rate activity inputs, blocked items and unsupported invoices.'),
-        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(AppStrings.t('Input-tax evidence check: claim only tax supported by a valid invoice or import document, used for taxable services, from an eligible active supplier, and meeting the applicable payment and supplier-declaration rules.'), style: const TextStyle(fontSize: 12, color: Colors.black54))),
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(AppStrings.t('Input-tax evidence check: claim only tax supported by a valid invoice or import document, used for taxable services, from an eligible active supplier, and declared by the supplier in their return. For aggregate payments exceeding Rs. 50,000 to the same person in a tax period (excluding utilities), use the required crossed banking instrument from the registered business bank account; online transfers and credit-card payments qualify if verifiable. Credit purchases must be paid within 180 days.'), style: const TextStyle(fontSize: 12, color: Colors.black54))),
       ] else ...[for (final n in [1,2,3,4]) _amountField(n)],
       _computedLine(5, _calculate()),
       if (easy) Card(child: ListTile(
