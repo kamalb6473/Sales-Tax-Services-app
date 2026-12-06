@@ -1536,7 +1536,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Expanded(child: FilledButton(onPressed: _busy ? null : () async {
             if (stage == 'specialRateQuestion' && _guidedSpecialRate == null) return;
             if (stage == 'template' && !_guidedExempt && (_selectedTaxTemplate == null || !_eligibilityConfirmed)) return;
-            if (stage == 'activity' && _guidedServices == null) return;
+            if (_filingMode != 'one_click' && stage == 'activity' && _guidedServices == null) return;
             if (stage == 'customers' && _annexureRows['C']!.isEmpty) return;
             if (stage == 'purchaseQuestion' && _guidedPurchases == null) return;
             if (stage == 'creditQuestion' && (_guidedCarryForward == null || (_guidedCarryForward == true && ((double.tryParse(_amounts[6]!.text.trim()) ?? 0) <= 0)))) return;
