@@ -20,6 +20,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
   String? category;
   String? subcategory;
   String? code;
+  bool loadedFullMaster = false;
 
   @override
   void initState() {
@@ -79,6 +80,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
       if (!mounted || imported.isEmpty) return;
       setState(() {
         catalog = imported;
+        loadedFullMaster = true;
         category = null;
         subcategory = null;
         code = null;
@@ -190,7 +192,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
           onChanged: options.isEmpty ? null : _selectCode,
         ),
         const SizedBox(height: 6),
-        Text('Classification source: $cpcVersion • service-sector index',
+        Text('Classification source: $cpcVersion • ${loadedFullMaster ? 'full service subclass hierarchy' : 'service-sector quick index'}',
           style: Theme.of(context).textTheme.bodySmall),
       ],
     );
