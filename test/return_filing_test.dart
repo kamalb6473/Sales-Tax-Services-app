@@ -22,6 +22,51 @@ void main() {
     expect(find.text('Start filing'), findsOneWidget);
   });
 
+
+  testWidgets('Easy Filing asks one plain-language question at a time', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Bsts03FormPage(user: {
+      'id': 1, 'name': 'Demo Taxpayer', 'ntn': '1234567-8',
+      'address': 'Demo address',
+      'registration_data': '{"registeredName":"Demo Taxpayer","taxpayerType":"Individual","residency":"Resident","address":{"city":"Karachi","province":"Sindh"},"principalService":"Consultancy","serviceCode":"9983"}',
+    })));
+    await tester.tap(find.byType(RadioListTile<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start filing'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Welcome to the Balochistan Revenue Authority'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registered person'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Did you provide any services during this tax month?'), findsOneWidget);
+    expect(find.textContaining('input tax'), findsNothing);
+    expect(find.textContaining('Annexure'), findsNothing);
+  });
+
+  testWidgets('Easy Filing skips customer and purchase questions for a nil month', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Bsts03FormPage(user: {
+      'id': 1, 'name': 'Demo Taxpayer', 'ntn': '1234567-8',
+      'address': 'Demo address',
+      'registration_data': '{"registeredName":"Demo Taxpayer","taxpayerType":"Individual","residency":"Resident","address":{"city":"Karachi","province":"Sindh"},"principalService":"Consultancy","serviceCode":"9983"}',
+    })));
+    await tester.tap(find.byType(RadioListTile<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start filing'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('You reported no services this month. A nil return will be prepared.'), findsOneWidget);
+    expect(find.text('Add customer'), findsNothing);
+    expect(find.text('Add purchase'), findsNothing);
+  });
+
   testWidgets('registered taxpayer particulars are displayed as locked records', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Bsts03FormPage(user: {
