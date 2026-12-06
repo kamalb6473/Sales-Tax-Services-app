@@ -81,7 +81,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
           isThreeLine: true,
           trailing: PopupMenuButton<String>(
             onSelected: (status) => setStatus(notice['id'] as int, status),
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(value: 'Read', child: Text(AppStrings.t('Mark read'))),
               PopupMenuItem(value: 'Resolved', child: Text(AppStrings.t('Mark resolved'))),
             ],
