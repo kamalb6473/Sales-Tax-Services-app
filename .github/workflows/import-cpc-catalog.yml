@@ -1,0 +1,33 @@
+name: Import UN CPC 1.1 master catalog
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-cpc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and validate the official UN CPC 1.1 structure
+        run: python scripts/import_cpc_v1_1.py
+      - name: Commit the complete CPC master asset
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/cpc_v1_1_full.json
+          if git diff --cached --quiet; then
+            echo "CPC master asset is already up to date."
+          else
+            git commit -m "Import complete UN CPC 1.1 master data"
+            git push origin "HEAD:${TARGET_BRANCH}"
+          fi
