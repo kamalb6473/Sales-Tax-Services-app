@@ -656,6 +656,43 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Map<String, dynamic> _makeResult(String status) {
     final values = _calculate();
+    // A 1 Click Filing template represents the monthly service-tax summary
+    // in Annexure C. The identifier is deliberately marked as dummy and is
+    // never presented as a real registered taxpayer NTN.
+    final annexures = <String, dynamic>{
+      for (final entry in _annexureRows.entries)
+        entry.key: entry.value
+            .where((row) => row['templateGenerated'] != 'true')
+            .map((row) => Map<String, String>.from(row))
+            .toList(),
+    };
+    final template = _selectedTaxTemplate;
+    if (template != null) {
+      final periodParts = _period.text.trim().split('-');
+      final year = int.tryParse(periodParts[0]) ?? DateTime.now().year;
+      final month = int.tryParse(periodParts[1]) ?? DateTime.now().month;
+      final documentDate = DateTime(year, month + 1, 0);
+      annexures['C'] = [
+        ...(annexures['C'] as List<Map<String, String>>),
+        {
+          'party': template.title,
+          'identifier': '0000000-0 (DUMMY NTN)',
+          'district': '',
+          'documentType': 'BRA tax template summary',
+          'documentNumber': 'TEMPLATE-${_period.text.trim()}-${template.id}',
+          'documentDate': documentDate.toIso8601String().split('T').first,
+          'category': template.tariffHeading,
+          'cpcCode': template.tariffHeading,
+          'rate': template.ratePercent.toString(),
+          'value': (double.tryParse(_grossServiceReceipts.text.trim()) ?? 0).toStringAsFixed(2),
+          'tax': _templateTax.toStringAsFixed(2),
+          'withheld': '0',
+          'saleType': 'Services',
+          'notes': 'Automatically generated from the selected 1 Click Filing tax template; Dummy NTN used for Annexure C identification only.',
+          'templateGenerated': 'true',
+        },
+      ];
+    }
     return {
       'form': 'BSTS-03',
       'period': _period.text.trim(),
@@ -693,7 +730,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'lines': {for (final e in values.entries) '${e.key}':e.value},
       'refundBankAccount':_bankAccount.text.trim(),
       'declaration': {'authorizedPerson':_declarant.text.trim(),'cnic':_declarantCnic.text.trim(),'date':_submissionDate.text.trim()},
-      'annexures':_annexureRows,
+      'annexures':annexures,
     };
   }
 
