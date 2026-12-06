@@ -475,11 +475,11 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     };
   }
 
-  Future<void> _persistDraftStep() async {
+  Future<bool> _persistDraftStep() async {
     if (_busy) return;
     if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(_period.text.trim())) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter the tax period as YYYY-MM before saving this draft.')));
-      return;
+      return false;
     }
     setState(() => _busy = true);
     try {
@@ -497,8 +497,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       }, draftId: _draftId);
       _draftId = id;
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Draft saved after step ${_step}. You can continue or leave and resume later.')));
+      return true;
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Draft could not be saved: $error')));
+      return false;
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -709,13 +711,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 12), child: Row(children: [
           if (_step > 0) Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () => setState(() => _step--), icon: const Icon(Icons.arrow_back), label: const Text('Back'))),
           if (_step > 0) const SizedBox(width: 8),
-          Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : _persistDraftStep, icon: const Icon(Icons.save_outlined), label: const Text('Save draft'))),
+          Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () async { await _persistDraftStep(); }, icon: const Icon(Icons.save_outlined), label: const Text('Save draft'))),
           const SizedBox(width: 8),
           Expanded(child: FilledButton.icon(
             onPressed: _busy ? null : _step == 0
               ? (_filingMode.isEmpty ? null : () => setState(() => _step = 1))
               : _step == 5 ? () => _save('Submitted')
-              : () async { await _persistDraftStep(); if (mounted) setState(() => _step++); },
+              : () async { final saved = await _persistDraftStep(); if (saved && mounted) setState(() => _step++); },
             icon: Icon(_step == 5 ? Icons.check_circle_outline : Icons.arrow_forward),
             label: Text(_step == 5 ? 'Review & finish' : _step == 0 ? 'Start filing' : 'Next step'),
           )),
