@@ -239,7 +239,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Widget _text(String label, TextEditingController controller, {String? hint}) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
-    child: TextFormField(controller: controller, decoration: InputDecoration(labelText: label, hintText: hint), validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null),
+    child: TextFormField(controller: controller, decoration: InputDecoration(labelText: label, hintText: hint)),
   );
 
   Widget _amountField(int n) => Padding(
@@ -308,6 +308,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Future<void> _save(String status) async {
     if (_busy || !_formKey.currentState!.validate()) return;
+    if (_name.text.trim().isEmpty || _registration.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Registered person name and BNTN/NTN/FTN are required.')));
+      return;
+    }
     if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(_period.text.trim())) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tax period must use YYYY-MM format.')));
       return;
