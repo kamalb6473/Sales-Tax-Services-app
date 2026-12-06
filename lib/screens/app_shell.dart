@@ -224,6 +224,32 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     for (final controller in controllers.values) { controller.dispose(); }
   }
 
+  Future<void> addCpcActivity() async {
+    Map<String, String> selection = {};
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Add other service activity'),
+        content: SingleChildScrollView(
+          child: CpcServicePicker(onChanged: (value) => selection = value),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Add activity')),
+        ],
+      ),
+    );
+    if (saved == true && selection['code'] != null && mounted) {
+      setState(() => branches.add({
+        'activity': selection['description'] ?? '',
+        'code': selection['code'] ?? '',
+        'category': selection['category'] ?? '',
+        'subcategory': selection['subcategory'] ?? '',
+        'cpcVersion': selection['cpcVersion'] ?? 'UN CPC Version 1.1',
+      }));
+    }
+  }
+
   Widget recordList(String title, List<Map<String,String>> list, VoidCallback add) => section(title, [
     if (list.isEmpty) const Text('No entries added yet.'),
     for (final row in list.asMap().entries) ListTile(
@@ -305,7 +331,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     Step(title: const Text('Owners, branches and banks'), isActive: step >= 4, state: step > 4 ? StepState.complete : StepState.indexed,
       content: Column(children: [
         recordList('18–19 • Directors / shareholders / partners',owners,()=>addRecord('Add director / partner / shareholder',['type','identity','name','capital','share'],['Type','NTN / CNIC / Passport no.','Full name','Share capital','Share %'],owners)),
-        recordList('20 • Other business activities',branches,()=>addRecord('Add other activity',['code','activity'],['Activity code','Other business activity'],branches)),
+        recordList('20 • Other business activities (CPC)',branches,addCpcActivity),
         recordList('21–27 • Business / branch / outlet details',banks,()=>addRecord('Add business / branch',['action','type','name','trade','address','premises','owner','electricity','gas','phone','start','close'],['Action Add / Change / Close','Branch type (HQ / factory / office etc.)','Branch name','Trade name','Full address','Premises Owned / Rented / Other','Owner name / CNIC / NTN','Electricity reference','Gas consumer no.','Phone','Start date','Close date'],banks)),
         section('28–32 • Bank accounts',[
           field('bankAccount','Account number'),
