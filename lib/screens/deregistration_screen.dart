@@ -54,23 +54,23 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
     await load();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.t('BSTS-02 application saved on this device. It has not been submitted to BRA.'))),
+        SnackBar(content: Text(AppStrings.t('BSTS-02 application saved on this device. It has not been submitted to BRA.'))),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Taxpayer De-registration')),
+    appBar: AppBar(title: Text(AppStrings.t('Taxpayer De-registration'))),
     floatingActionButton: FloatingActionButton.extended(
       onPressed: startApplication,
       icon: const Icon(Icons.assignment_add),
-      label: const Text('Apply for deregistration'),
+      label: Text(AppStrings.t('Apply for deregistration')),
     ),
     body: loading
-        ? const Center(child: CircularProgressIndicator())
+        ? Center(child: CircularProgressIndicator())
         : applications.isEmpty
-            ? const Center(child: Padding(
+            ? Center(child: Padding(
                 padding: EdgeInsets.all(28),
                 child: Text('No deregistration applications yet. Start a BSTS-02 application when your business meets a valid deregistration ground.',
                   textAlign: TextAlign.center),
@@ -80,7 +80,7 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    const Card(child: Padding(
+                    Card(child: Padding(
                       padding: EdgeInsets.all(14),
                       child: Text(AppStrings.t('Applications are saved locally for this prototype. BRA approval is not automatic; use the official BRA process for a legally effective deregistration.')),
                     )),
@@ -90,7 +90,7 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
                         title: Text(item['application_number'].toString()),
                         subtitle: Text('${item['reason']}\n${item['created_at']}'),
                         isThreeLine: true,
-                        trailing: const Chip(label: Text(AppStrings.t('Local'))),
+                        trailing: Chip(label: Text(AppStrings.t('Local'))),
                         onTap: () => _viewApplication(item),
                       )),
                   ],
@@ -103,21 +103,21 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
     try { data = jsonDecode(item['form_data'] as String) as Map<String, dynamic>; } catch (_) {}
     if (!mounted) return;
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('BSTS-02 application'),
+      title: Text(AppStrings.t('BSTS-02 application')),
       content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('Reference: ${item['application_number']}'),
           Text('Reasons: ${(data['reasons'] as List? ?? []).join(', ')}'),
-          const Divider(),
+          Divider(),
           for (final entry in (data['answers'] as Map? ?? {}).entries)
             Padding(padding: const EdgeInsets.only(bottom: 8),
               child: Text(AppStrings.t('${entry.key}: ${entry.value}'))),
-          const Text('Declaration captured as an applicant acknowledgement; no legally binding signature or BRA filing is created.'),
+          Text(AppStrings.t('Declaration captured as an applicant acknowledgement; no legally binding signature or BRA filing is created.')),
         ],
       ))),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Close')))],
     ));
   }
 }
@@ -213,7 +213,7 @@ class _Bsts02ApplicationPageState extends State<Bsts02ApplicationPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         ...children,
       ],
     )),
@@ -222,11 +222,11 @@ class _Bsts02ApplicationPageState extends State<Bsts02ApplicationPage> {
   void save() {
     if (!formKey.currentState!.validate()) return;
     if (reasons.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Select at least one reason for de-registration.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Select at least one reason for de-registration.'))));
       return;
     }
     if (!declarationAccepted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Please acknowledge the declaration before saving.'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Please acknowledge the declaration before saving.'))));
       return;
     }
     final answers = {for (final entry in fields.entries) entry.key: entry.value.text.trim()};
@@ -241,11 +241,11 @@ class _Bsts02ApplicationPageState extends State<Bsts02ApplicationPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('BSTS-02 De-registration')),
+    appBar: AppBar(title: Text(AppStrings.t('BSTS-02 De-registration'))),
     body: Form(key: formKey, child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Card(child: Padding(
+        Card(child: Padding(
           padding: EdgeInsets.all(14),
           child: Text(AppStrings.t('Taxpayer De-Registration Form • Section 29 • Rule 11/163\\nReview the prefilled details and select the reason(s) that apply. Attachments are represented by a supporting-document description in this offline version.')),
         )),
@@ -288,7 +288,7 @@ class _Bsts02ApplicationPageState extends State<Bsts02ApplicationPage> {
           input('supportingDocuments','Supporting documents / attachment references (describe)',lines:3),
         ]),
         section('Applicant declaration', [
-          const Text('I solemnly declare that the information given above is correct and complete to the best of my knowledge and belief. I acknowledge that notices sent to the email, e-portal or address given in the registry may be accepted as legal notice under the law. I authorize BRA to obtain my/our registration data from FBR and other Provincial Tax Authorities.'),
+          Text(AppStrings.t('I solemnly declare that the information given above is correct and complete to the best of my knowledge and belief. I acknowledge that notices sent to the email, e-portal or address given in the registry may be accepted as legal notice under the law. I authorize BRA to obtain my/our registration data from FBR and other Provincial Tax Authorities.')),
           input('applicantCapacity','Applicant capacity',required:true),
           input('applicationDate','Date',required:true),
           input('applicantIdentity','Applicant CNIC / Passport number',required:true),
@@ -297,17 +297,17 @@ class _Bsts02ApplicationPageState extends State<Bsts02ApplicationPage> {
             contentPadding: EdgeInsets.zero,
             value: declarationAccepted,
             onChanged: (value) => setState(() => declarationAccepted = value ?? false),
-            title: const Text('I confirm that the declaration above is true and complete.'),
+            title: Text(AppStrings.t('I confirm that the declaration above is true and complete.')),
           ),
-          const Text('Signature and official stamp/seal are not digitally captured. This local application is not a legal BRA filing or approval.',
+          Text('Signature and official stamp/seal are not digitally captured. This local application is not a legal BRA filing or approval.',
             style: TextStyle(fontSize: 12, color: Colors.grey)),
         ]),
         FilledButton.icon(
           onPressed: save,
           icon: const Icon(Icons.save_outlined),
-          label: const Text('Save BSTS-02 application locally'),
+          label: Text(AppStrings.t('Save BSTS-02 application locally')),
         ),
-        const SizedBox(height: 30),
+        SizedBox(height: 30),
       ],
     )),
   );
