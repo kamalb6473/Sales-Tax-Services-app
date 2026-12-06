@@ -174,7 +174,7 @@ class _AuthScreenState extends State<AuthScreen> {
           Text(staffMode ? 'First-run administrator setup • Change the temporary password at sign-in' : 'Demo taxpayer: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey)),
           SizedBox(height: 12),
-          Text('Independent offline prototype only. Not developed, operated, endorsed or authorised by BRA. This app is NOT connected to the official eBRA website. Registration is stored locally and is not submitted to BRA.',
+          Text(AppStrings.t('Independent offline prototype only. Not developed, operated, endorsed or authorised by BRA. This app is NOT connected to the official eBRA website. Registration is stored locally and is not submitted to BRA.'),
             textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
         ]),
       ),
@@ -464,7 +464,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     appBar: AppBar(title: Text(AppStrings.t('BRA BSTS-01 Registration'))),
     body: SafeArea(child: Form(key:_formKey, child: Column(children:[
       Padding(padding: const EdgeInsets.fromLTRB(16,8,16,0), child: Column(children:[
-        Text('Taxpayer Registration Form • BRA',style:TextStyle(fontWeight:FontWeight.bold)),
+        Text(AppStrings.t('Taxpayer Registration Form • BRA'),style:TextStyle(fontWeight:FontWeight.bold)),
         SizedBox(height:4),
         LinearProgressIndicator(value:(step+1)/steps.length),
         Align(alignment:Alignment.centerRight,child:Text(AppStrings.t('Step ${step+1} of ${steps.length}'))),
@@ -561,12 +561,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Taxpayer status', style: TextStyle(color: Colors.grey)),
+                        Text(AppStrings.t('Taxpayer status'), style: TextStyle(color: Colors.grey)),
                         Text(widget.user['status'], style: TextStyle(
                           fontSize: 20, fontWeight: FontWeight.bold,
                           color: active ? Colors.green : Colors.red,
                         )),
-                        Text('Local demo status • not authority verified',
+                        Text(AppStrings.t('Local demo status • not authority verified'),
                           style: TextStyle(fontSize: 11, color: Colors.grey)),
                       ],
                     ),
@@ -594,7 +594,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           SizedBox(height: 18),
-          Text('Taxpayer services', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(AppStrings.t('Taxpayer services'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           SizedBox(height: 8),
           action('File a sales tax return', 'Prepare and submit a return', Icons.post_add, 1),
           action('View tax challans', 'Review dues and simulated payments', Icons.receipt, 2),
