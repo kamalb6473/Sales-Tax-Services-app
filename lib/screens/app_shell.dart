@@ -202,6 +202,9 @@ class _ChallansScreenState extends State<ChallansScreen>{
   final returns=await TaxDatabase.instance.rows('returns',widget.user['id']);
   if(returns.isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Submit a return before generating a challan.')));return;}
   final r=returns.first;final amount=(r['payable'] as num).toDouble();
+  final existing=await TaxDatabase.instance.challanForReturn(r['id'] as int);
+  if(existing!=null){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Challan ${existing['number']} already exists for the latest return.')));return;}
+  if(amount<=0){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('No payment is due for this return.')));return;}
   final number='DEMO-${DateTime.now().millisecondsSinceEpoch}';
   await TaxDatabase.instance.saveChallan({'taxpayer_id':widget.user['id'],'return_id':r['id'],'number':number,'amount':amount,'due_date':DateTime.now().add(const Duration(days:15)).toIso8601String(),'status':'Unpaid','created_at':DateTime.now().toIso8601String()});
   await load();
@@ -232,7 +235,15 @@ class _ChallansScreenState extends State<ChallansScreen>{
    FilledButton.icon(onPressed:()=>TaxDocuments.shareChallan(c,widget.user),icon:const Icon(Icons.picture_as_pdf),label:const Text('Export PDF')),
    if(c['status']=='Unpaid')FilledButton(onPressed:()=>pay(c),child:const Text('Simulate payment')),
   ]))),
-))).toList());
+))).toList()..addAll([
+  if(payments.isNotEmpty) const Padding(padding:EdgeInsets.fromLTRB(8,20,8,8),child:Text('Payment history',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold))),
+  ...payments.map((p)=>Card(child:ListTile(
+    leading:const Icon(Icons.check_circle,color:Colors.green),
+    title:Text('Rs. ${(p['amount'] as num).toStringAsFixed(2)}'),
+    subtitle:Text('${p['method']} • ${p['reference']}'),
+    trailing:Text((p['paid_at'] as String).split('T').first,style:const TextStyle(fontSize:11)),
+  ))),
+]));
 }
 
 class NoticesScreen extends StatefulWidget{const NoticesScreen({super.key,required this.user});final Map<String,dynamic> user;@override State<NoticesScreen> createState()=>_NoticesScreenState();}
@@ -288,6 +299,19 @@ class _ProfileScreenState extends State<ProfileScreen>{
   const Text('This profile and its status are stored only on this device. They are not verified by a tax authority.',style:TextStyle(color:Colors.grey,fontSize:12)),
   const SizedBox(height:12),
   OutlinedButton.icon(onPressed:edit,icon:const Icon(Icons.edit),label:const Text('Edit business details')),
+  const SizedBox(height:8),
+  OutlinedButton.icon(
+   onPressed:()async{
+    final next=widget.user['status']=='Active'?'Blocked':'Active';
+    await TaxDatabase.instance.updateTaxpayerStatus(widget.user['id'] as int,next);
+    widget.onChanged({'status':next});
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Demo taxpayer status changed to $next.')));
+   },
+   icon:Icon(widget.user['status']=='Active'?Icons.block:Icons.verified_user),
+   label:Text('Set demo status: ${widget.user['status']=='Active'?'Blocked':'Active'}'),
+  ),
+  const SizedBox(height:6),
+  const Text('Status control is for testing only; a real tax authority would set this status.',style:TextStyle(fontSize:11,color:Colors.grey)),
   const SizedBox(height:8),OutlinedButton.icon(onPressed:widget.onSignOut,icon:const Icon(Icons.logout),label:const Text('Sign out')),
  ]);
  Widget _detail(String a,String b)=>Padding(padding:const EdgeInsets.symmetric(vertical:7),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
