@@ -508,11 +508,11 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
             decoration: InputDecoration(labelText: AppStrings.t('Administrator tax rate (%)'), border: OutlineInputBorder()),
             validator: (value) {
               final parsed = double.tryParse(value?.trim() ?? '');
-              return parsed == null || !parsed.isFinite || parsed < 0 || parsed > 100
-                ? AppStrings.t('Enter a rate from 0 to 100.') : null;
+              return parsed == null || !parsed.isFinite || parsed < 0 || parsed > 100 || parsed == 15
+                ? AppStrings.t('Enter a rate below 15% or above 15%; exactly 15% is the default and must not be configured.') : null;
             }),
           SizedBox(height: 8),
-          Text(AppStrings.t('Rates below 15% automatically prohibit input-tax claims and carry-forward in Professional and Template filing. Easy Filing never asks for input tax.'),
+          Text(AppStrings.t('Configure only a rate below 15% or above 15%. CPC codes without an administrator rate use the default 15%. Rates below 15% block input-tax claims and carry-forward.'),
             style: Theme.of(context).textTheme.bodySmall),
         ]),
       ))),
