@@ -360,7 +360,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         SizedBox(height: 190, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           for (int i = 0; i < 12; i++) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
             Text(values[i] == 0 ? '—' : (values[i] / 1000).toStringAsFixed(0) + 'k', style: const TextStyle(fontSize: 8)),
-            Container(height: maxValue == 0 ? 2 : (values[i] / maxValue * 130).clamp(2, 130).toDouble(), decoration: BoxDecoration(color: const Color(0xFF16834A), borderRadius: BorderRadius.circular(4))),
+            Container(height: maxValue == 0 ? 2.0 : (values[i] / maxValue * 130).clamp(2, 130).toDouble(), decoration: BoxDecoration(color: const Color(0xFF16834A), borderRadius: BorderRadius.circular(4))),
             const SizedBox(height: 5),
             Text(['J','F','M','A','M','J','J','A','S','O','N','D'][i], style: const TextStyle(fontSize: 10)),
           ]))),
