@@ -194,9 +194,9 @@ class _ReturnsScreenState extends State<ReturnsScreen>{
 
 class ChallansScreen extends StatefulWidget{const ChallansScreen({super.key,required this.user});final Map<String,dynamic> user;@override State<ChallansScreen> createState()=>_ChallansScreenState();}
 class _ChallansScreenState extends State<ChallansScreen>{
- List<Map<String,dynamic>> items=[];bool loading=true;
+ List<Map<String,dynamic>> items=[];List<Map<String,dynamic>> payments=[];bool loading=true;
  @override void initState(){super.initState();load();}
- Future<void> load()async{final v=await TaxDatabase.instance.rows('challans',widget.user['id']);if(mounted)setState(() { items=v; loading=false; });}
+ Future<void> load()async{final v=await TaxDatabase.instance.rows('challans',widget.user['id']);final p=await TaxDatabase.instance.rows('payments',widget.user['id']);if(mounted)setState(() { items=v; payments=p; loading=false; });}
  Widget _challanLine(String label,String value)=>Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text(label),Text(value,style:const TextStyle(fontWeight:FontWeight.w600))]);
  Future<void> generate()async{
   final returns=await TaxDatabase.instance.rows('returns',widget.user['id']);
@@ -217,7 +217,7 @@ class _ChallansScreenState extends State<ChallansScreen>{
   await TaxDatabase.instance.payChallan(c,widget.user['id'],method);await load();
   if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Demo payment recorded locally. No money was transferred.')));
  }
- @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.transparent,floatingActionButton:FloatingActionButton.extended(onPressed:generate,icon:const Icon(Icons.add),label:const Text('Generate challan')),body:loading?const Center(child:CircularProgressIndicator()):items.isEmpty?const Center(child:Text('No challans generated yet.')):ListView(padding:const EdgeInsets.all(12),children:items.map((c)=>Card(child:ListTile(
+ @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.transparent,floatingActionButton:FloatingActionButton.extended(onPressed:generate,icon:const Icon(Icons.add),label:const Text('Generate challan')),body:loading?const Center(child:CircularProgressIndicator()):(items.isEmpty&&payments.isEmpty)?const Center(child:Text('No challans or payments yet.')):ListView(padding:const EdgeInsets.all(12),children:[...items.map((c)=>Card(child:ListTile(
   leading:const Icon(Icons.receipt),
   title:Text(c['number']),
   subtitle:Text('Rs. ${(c['amount'] as num).toStringAsFixed(2)} • ${c['status']}'),
