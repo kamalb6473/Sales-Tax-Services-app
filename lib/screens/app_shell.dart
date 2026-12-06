@@ -371,23 +371,43 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           field('phone','Taxpayer phone / mobile',required:true,type:TextInputType.phone),
         ]),
       ])),
-    Step(title: Text(AppStrings.t('Owners, branches and banks')), isActive: step >= 4, state: step > 4 ? StepState.complete : StepState.indexed,
-      content: Column(children: [
-        recordList('18–19 • Directors / shareholders / partners',owners,()=>addRecord('Add director / partner / shareholder',['type','identity','name','capital','share'],['Type','NTN / CNIC / Passport no.','Full name','Share capital','Share %'],owners)),
-        recordList('20 • Other business activities (CPC)',branches,addCpcActivity),
-        recordList('21–27 • Business / branch / outlet details',banks,()=>addRecord('Add business / branch',['action','type','name','trade','address','premises','owner','electricity','gas','phone','start','close'],['Action Add / Change / Close','Branch type (HQ / factory / office etc.)','Branch name','Trade name','Full address','Premises Owned / Rented / Other','Owner name / CNIC / NTN','Electricity reference','Gas consumer no.','Phone','Start date','Close date'],banks)),
-        section('28–32 • Bank accounts',[
-          field('bankAccount','Account number'),
-          field('bankTitle','Account title'),
-          field('bankType','Account type'),
-          field('bankName','Bank name'),
-          field('bankCity','City'),
-          field('bankBranch','Branch'),
-          field('bankOpen','Account opening date'),
-          field('bankClose','Account closing date (if closing)'),
-          Text(AppStrings.t('Use Add account below to record additional accounts.')),
-          recordList('Additional bank accounts',bankAccounts,()=>addRecord('Add bank account',['account','title','type','bank','city','branch','open','close'],['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],bankAccounts)),
-        ]),
+    Step(title: Text(AppStrings.t('Other details (if applicable)')), isActive: step >= 4, state: step > 4 ? StepState.complete : StepState.indexed,
+      content: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(AppStrings.t('Most individual service providers can skip this step. Open the sections only if they apply to your business.')),
+        const SizedBox(height: 8),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text(AppStrings.t('Directors, partners or shareholders')),
+          children: [
+            recordList('18–19 • Directors / shareholders / partners',owners,()=>addRecord('Add director / partner / shareholder',['type','identity','name','capital','share'],['Type','NTN / CNIC / Passport no.','Full name','Share capital','Share %'],owners)),
+          ],
+        ),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text(AppStrings.t('Other services and business branches')),
+          children: [
+            recordList('20 • Other business activities (CPC)',branches,addCpcActivity),
+            recordList('21–27 • Business / branch / outlet details',banks,()=>addRecord('Add business / branch',['action','type','name','trade','address','premises','owner','electricity','gas','phone','start','close'],['Action Add / Change / Close','Branch type (HQ / factory / office etc.)','Branch name','Trade name','Full address','Premises Owned / Rented / Other','Owner name / CNIC / NTN','Electricity reference','Gas consumer no.','Phone','Start date','Close date'],banks)),
+          ],
+        ),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text(AppStrings.t('Bank account details')),
+          children: [
+            section('28–32 • Bank accounts',[
+              field('bankAccount','Account number'),
+              field('bankTitle','Account title'),
+              field('bankType','Account type'),
+              field('bankName','Bank name'),
+              field('bankCity','City'),
+              field('bankBranch','Branch'),
+              field('bankOpen','Account opening date'),
+              field('bankClose','Account closing date (if closing)'),
+              Text(AppStrings.t('Use Add account below to record additional accounts.')),
+              recordList('Additional bank accounts',bankAccounts,()=>addRecord('Add bank account',['account','title','type','bank','city','branch','open','close'],['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],bankAccounts)),
+            ]),
+          ],
+        ),
       ])),
     Step(title: Text(AppStrings.t('Declaration')), isActive: step >= 5, state: step == 5 ? StepState.indexed : StepState.indexed,
       content: Column(children: [
