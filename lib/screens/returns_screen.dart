@@ -1070,7 +1070,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     result.add('activity');
     if (_guidedServices == true) {
       result.addAll(['customers', 'purchaseQuestion']);
-      if (_guidedPurchases == true) result.add('purchases');
+      if (_selectedTaxTemplate == null) {
+        result.add('purchaseQuestion');
+        if (_guidedPurchases == true) result.add('purchases');
+      }
     }
     result.add('review');
     return result;
@@ -1091,7 +1094,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'value': TextEditingController(), 'tax': TextEditingController(text: '0'),
       'withheld': TextEditingController(text: '0'),
     };
-    bool unregistered = false, withholding = false, eligible = true;
+    bool unregistered = false, withholding = false, eligible = false;
     final isSale = kind == 'customer';
     final result = await showDialog<Map<String,String>>(context: context, builder: (ctx) =>
       StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
@@ -1121,7 +1124,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           ] else
             CheckboxListTile(contentPadding: EdgeInsets.zero, value: eligible,
               onChanged: (v) => refresh(() => eligible = v ?? false),
-              title: Text(AppStrings.t('Valid tax invoice and used for taxable services'))),
+              title: Text(AppStrings.t('I confirm the invoice is valid, the seller is active, the purchase was used for taxable services, and all payment and time-limit conditions are met'))),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Cancel'))),
@@ -1198,6 +1201,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (_selectedTaxTemplate != null) ...[
             const SizedBox(height: 10), Text(AppStrings.t(_selectedTaxTemplate!.formulaLabel)),
             Text(AppStrings.t(_selectedTaxTemplate!.conditions)),
+            if (_selectedTaxTemplate!.formula == BraTaxFormula.fixedPerUnit || _selectedTaxTemplate!.formula == BraTaxFormula.fixedPerUnitOrPercentage)
+              TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: AppStrings.format('Number of {unit}', {'unit': AppStrings.t(_selectedTaxTemplate!.unitLabel)})),
+                onChanged: (_) => setState(() {})),
             if (_selectedTaxTemplate!.requiresConfirmation)
               CheckboxListTile(value: _eligibilityConfirmed, contentPadding: EdgeInsets.zero,
                 onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false),
@@ -1207,7 +1214,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       case 'activity':
         return _yesNo('Did you provide any services during this tax month?', _guidedServices, (v) => setState(() {
           _guidedServices = v;
-          if (!v) { _annexureRows['C']!.clear(); _annexureRows['A']!.clear(); _grossServiceReceipts.text = '0'; _outputTax.text = '0'; _amounts[9]!.text = '0'; }
+          if (!v) { _annexureRows['C']!.clear(); _annexureRows['A']!.clear(); _grossServiceReceipts.text = '0'; _outputTax.text = '0'; _amounts[9]!.text = '0'; _templateUnits.text = '0'; }
           _guidedPurchases = null;
         }));
       case 'customers':
