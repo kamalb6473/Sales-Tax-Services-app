@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/tax_database.dart';
 import 'returns_screen.dart';
+import '../widgets/cpc_service_picker.dart';
 import 'challans_screen.dart';
 import 'notices_screen.dart';
 import 'profile_screen.dart';
@@ -175,18 +176,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
   final List<Map<String, String>> branches = [];
   final List<Map<String, String>> banks = [];
   final List<Map<String, String>> bankAccounts = [];
-  final List<String> services = [
-    'Telecommunication Services','Hotels, Clubs and Restaurants etc.','Advertisement Services',
-    'Transportation Services','Authorised Agents and Operators','Renting of Movable and Immovable property',
-    'Property Builders, Developers and Promoters','Courier / Cargo and Logistic Services',
-    'Contractual Execution of Work','Beauty Parlours and Beauty Clinics etc.',
-    'Banks / Financial Institutions and Insurance Companies','Professionals and Consultants',
-    'Laboratories and X-Ray centers etc.','Brokers and Commission Agents etc.',
-    'Auto Workshops and Service Stations etc.','Franchise / Royalty and Technical Services',
-    'Construction Services','Labour and Manpower Supply','Survey / Mining of Minerals','IT / Software',
-  ];
-  String? selectedService;
-  final Set<String> selectedOtherServices = {};
+  Map<String, String> serviceSelection = {};
 
   @override
   void dispose() { for (final value in c.values) { value.dispose(); } super.dispose(); }
@@ -290,24 +280,9 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
           field('district','District',required:true),
           field('city','City / Tehsil (with ZIP code)',required:true),
           field('area','Area / town'),
-          DropdownButtonFormField<String>(
-            value:selectedService, isExpanded:true, decoration:const InputDecoration(labelText:'Principal service'),
-            items:services.map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),
-            onChanged:(v)=>setState(()=>selectedService=v),
-            validator:(v)=>v==null?'Select principal service':null,
+          CpcServicePicker(
+            onChanged: (selection) => setState(() => serviceSelection = selection),
           ),
-          field('serviceCode','Service code'),
-          const Align(alignment:Alignment.centerLeft, child:Text('Other service categories (select all that apply)', style:TextStyle(fontWeight:FontWeight.w600))),
-          for (final service in services.where((s)=>s != selectedService))
-            CheckboxListTile(
-              dense:true, contentPadding:EdgeInsets.zero,
-              value:selectedOtherServices.contains(service),
-              title:Text(service,style:const TextStyle(fontSize:13)),
-              onChanged:(checked)=>setState(() {
-                if (checked == true) { selectedOtherServices.add(service); }
-                else { selectedOtherServices.remove(service); }
-              }),
-            ),
         ]),
       ])),
     Step(title: const Text('Agent and contact'), isActive: step >= 3, state: step > 3 ? StepState.complete : StepState.indexed,
@@ -367,7 +342,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter the registered name and applicable identity / incorporation number.')));
       return;
     }
-    if (step == 2 && (value('province').isEmpty || value('district').isEmpty || value('city').isEmpty || selectedService == null)) {
+    if (step == 2 && (value('province').isEmpty || value('district').isEmpty || value('city').isEmpty || serviceSelection['code'] == null)) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Complete province, district, city and principal service.')));
       return;
     }
@@ -392,7 +367,12 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
       'registeredName':value('name'),'tradeName':value('tradeName'),'fbrNtn':value('fbrNtn'),
       'address':{'officeNo':value('officeNo'),'street':value('street'),'block':value('block'),
         'province':value('province'),'district':value('district'),'city':value('city'),'area':value('area')},
-      'principalService':selectedService,'otherServices':selectedOtherServices.toList(),'serviceCode':value('serviceCode'),
+      'principalService':serviceSelection['description'] ?? '',
+      'serviceCategory':serviceSelection['category'] ?? '',
+      'serviceSubcategory':serviceSelection['subcategory'] ?? '',
+      'serviceCode':serviceSelection['code'] ?? '',
+      'cpcVersion':serviceSelection['cpcVersion'] ?? 'UN CPC Version 1.1',
+      'otherServices':[],
       'representative':representative,'agent':{for (final key in ['capacity','agentCnicNtn','agentName','agentAddress','agentPhone','agentMobile','agentFax','agentEmail']) key:value(key)},
       'contact':{'phone':value('phone'),'email':value('email')},
       'directorsPartnersShareholders':owners,'otherActivities':branches,'branches':banks,
