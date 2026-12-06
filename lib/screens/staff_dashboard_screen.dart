@@ -355,7 +355,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     for (final u in users) Card(child: ListTile(
       leading: Icon(u['role'] == 'admin' ? Icons.admin_panel_settings_outlined : Icons.badge_outlined),
       title: Text(u['name'].toString()),
-      subtitle: Text('${u['email']} • ${u['role']} • ${u['active'] == 1 ? 'Active' : 'Disabled'}'),
+      subtitle: Text('${u['email']} • ${AppStrings.t(u['role'].toString())} • ${AppStrings.t(u['active'] == 1 ? 'Active' : 'Disabled')}'),
       trailing: Text(u['must_change_password'] == 1 ? 'Password reset required' : 'Ready', style: const TextStyle(fontSize: 10)),
     )),
   ]);
@@ -405,7 +405,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       for (final dip in dips) Card(child: ListTile(
         leading: const Icon(Icons.trending_down, color: Color(0xFFB45309)),
         title: Text(dip['taxpayer'].toString()),
-        subtitle: Text('${dip['period']} • Previous ${money(dip['previous'])} → Current ${money(dip['current'])}'),
+        subtitle: Text('${dip['period']} • ${AppStrings.t('Previous')} ${money(dip['previous'])} → ${AppStrings.t('Current')} ${money(dip['current'])}'),
         trailing: Text('-${(dip['drop'] as num).toStringAsFixed(1)}%', style: const TextStyle(color: Color(0xFFB45309), fontWeight: FontWeight.w800)),
       )),
       Padding(padding: EdgeInsets.only(top: 8), child: Text(AppStrings.t('A dip is a monitoring flag, not evidence of non-compliance. Zero, missing or draft returns are not treated as verified revenue.'), style: TextStyle(fontSize: 12, color: Colors.black54))),
