@@ -286,7 +286,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final entry in fields.entries.where((entry) => entry.key != 'category')) Padding(
+          for (final entry in fields.entries) Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: TextField(
               controller: entry.value,
