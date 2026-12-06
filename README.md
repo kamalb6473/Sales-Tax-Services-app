@@ -53,6 +53,18 @@ The offline PDF export includes the BSTS-03 heading, registry, numbered computat
 
 These are guided presets, not a substitute for determining the correct tariff classification or legal eligibility. The Act contains other fixed/per-event/per-case treatments and notifications that are not yet represented as automatic templates. The app does not verify POS integration, government funding, elections, exemptions or BRA approvals. Verify the current Act, schedules, notifications and taxpayer facts before filing.
 
+## Official BRA PSID and BSTS-04 payment process
+
+Under Rules 16 and 17 of the Balochistan Sales Tax on Services Rules, 2018, the taxpayer prepares the return and annexures, verifies the return using the authorised PIN, and then uses the e-payment action. The BRA computerized system automatically generates the prescribed BSTS-04 payment challan with its PSID. The taxpayer pays through NBP or another designated bank/payment channel; the bank issues the CPR, which is entered against the return before final submission. The ordinary payment due date under Rule 17 is the 15th day of the month following the tax period, unless otherwise specified.
+
+Official rule text: https://ebra.com.pk/storage/uploads/downloads/1715239876.pdf
+Official BSTS-04 form (Rule 165): https://ebra.com.pk/storage/uploads/downloads/1715240057.pdf
+Official eBRA portal: https://ebra.com.pk/
+
+**Important technical limitation:** the public rules and form specify the workflow and challan fields, but do not publish the PSID numbering algorithm, signing key, issuance endpoint/API contract, or payment-gateway credentials. A PSID is a server-issued payment identifier, not a value that can be safely reverse-engineered from the taxpayer number, period, or amount. This app therefore must not fabricate a PSID or barcode and must not present a local reference as payable.
+
+The app's challan feature creates a clearly labelled LOCAL-DRAFT reference and a BSTS-04-layout preview for record keeping only. It shows the B02387 head of account and the rule-based due-date reference, but explicitly states that no PSID has been issued. The local reference is not accepted by banks and does not prove payment. Actual PSID generation, payment status, CPR reconciliation and final e-filing require an authorised BRA integration or the official eBRA portal. No private API, credential, or cryptographic format has been guessed.
+
 ## UN Central Product Classification (CPC)
 
 The old HS-code/business-category input has been replaced by an easy-mode service selector in BSTS-01 registration and BSTS-03 return preparation. Taxpayers choose a broad service category, then a subcategory, and then the closest CPC code/description. The selected CPC version, category, subcategory, code and description are saved with the registration or return. Annexure entries now accept CPC codes; the service picker can suggest a service code, while a code can also be entered manually for goods transactions.
