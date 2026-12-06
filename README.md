@@ -48,4 +48,4 @@ All taxpayer records are stored in the app's local SQLite database. There are no
 - Do not enter real taxpayer secrets or production financial data.
 
 ## CI
-The GitHub Actions workflow is manual-only while development continues. It runs Flutter analysis, widget tests and an Android release build when dispatched.
+The GitHub Actions workflow is manual-only while development continues. It runs Flutter analysis and widget tests, builds an Android release APK, and compiles the iOS release target without code signing when dispatched.
