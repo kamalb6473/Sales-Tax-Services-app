@@ -73,118 +73,354 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   final email = TextEditingController();
   final password = TextEditingController();
-  final fields = <String, TextEditingController>{
-    'name': TextEditingController(),
-    'ntn': TextEditingController(),
-    'phone': TextEditingController(),
-    'business_name': TextEditingController(),
-    'address': TextEditingController(),
-  };
-  bool registering = false;
   bool busy = false;
+  bool registering = false;
 
   @override
-  void dispose() {
-    email.dispose();
-    password.dispose();
-    for (final controller in fields.values) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
+  void dispose() { email.dispose(); password.dispose(); super.dispose(); }
 
-  Future<void> submit() async {
+  Future<void> login() async {
     if (busy) return;
     setState(() => busy = true);
     try {
-      if (registering) {
-        final values = <String, dynamic>{
-          for (final entry in fields.entries) entry.key: entry.value.text.trim(),
-          'email': email.text.trim(),
-          'password': password.text,
-        };
-        if (values.values.any((value) => value.toString().trim().isEmpty)) {
-          throw Exception('Please complete all registration fields.');
-        }
-        if (!email.text.contains('@')) throw Exception('Enter a valid email address.');
-        if (password.text.length < 8) throw Exception('Password must contain at least 8 characters.');
-        await TaxDatabase.instance.register(values);
-      }
       final result = await TaxDatabase.instance.login(email.text, password.text);
       if (result == null) throw Exception('Invalid email or password.');
       if (mounted) widget.onSignedIn(result);
     } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))));
+    } finally { if (mounted) setState(() => busy = false); }
+  }
+
+  Future<void> openRegistration() async {
+    final result = await Navigator.push<Map<String, dynamic>>(
+      context, MaterialPageRoute(builder: (_) => Bsts01RegistrationPage()),
+    );
+    if (result == null || !mounted) return;
+    try {
+      await TaxDatabase.instance.register(result);
+      email.text = result['email'] as String;
+      password.text = result['password'] as String;
+      await login();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Registration could not be saved: $error')));
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Icon(Icons.account_balance, size: 64, color: Color(0xFF087E8B)),
-                  const SizedBox(height: 12),
-                  Text('Taxpayer Portal', textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  const Text('Public Taxpayer Services', textAlign: TextAlign.center),
-                  const SizedBox(height: 28),
-                  if (registering)
-                    ...fields.entries.map((entry) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: TextField(
-                        controller: entry.value,
-                        decoration: InputDecoration(labelText: entry.key.replaceAll('_', ' ').toUpperCase()),
-                      ),
-                    )),
-                  TextField(
-                    controller: email,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'Email address'),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: password,
-                    obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Password'),
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: busy ? null : submit,
-                    child: Text(busy ? 'Please wait...' : registering ? 'Create account' : 'Login'),
-                  ),
-                  TextButton(
-                    onPressed: busy ? null : () => setState(() => registering = !registering),
-                    child: Text(registering ? 'Already registered? Login' : 'Create a taxpayer account'),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text('Demo: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey)),
-                  const SizedBox(height: 12),
-                  const Text('Offline demonstration only. No tax authority or payment network is connected.',
-                    textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
-                ],
-              ),
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(child: Center(child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Icon(Icons.account_balance, size: 64, color: Color(0xFF087E8B)),
+          const SizedBox(height: 12),
+          Text('Taxpayer Portal', textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const Text('Public Taxpayer Services', textAlign: TextAlign.center),
+          const SizedBox(height: 28),
+          TextField(controller: email, keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(labelText: 'Email address')),
+          const SizedBox(height: 12),
+          TextField(controller: password, obscureText: true,
+            decoration: const InputDecoration(labelText: 'Password')),
+          const SizedBox(height: 20),
+          FilledButton(onPressed: busy ? null : login, child: Text(busy ? 'Please wait...' : 'Login')),
+          OutlinedButton.icon(onPressed: busy ? null : openRegistration,
+            icon: const Icon(Icons.person_add_alt_1), label: const Text('New taxpayer? Register using BRA BSTS-01')),
+          const SizedBox(height: 12),
+          const Text('Demo: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.grey)),
+          const SizedBox(height: 12),
+          const Text('Offline demonstration only. Registration is stored locally and is not submitted to BRA.',
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey)),
+        ]),
       ),
-    );
+    ))),
+  );
+}
+
+class Bsts01RegistrationPage extends StatefulWidget {
+  const Bsts01RegistrationPage({super.key});
+  @override
+  State<Bsts01RegistrationPage> createState() => _Bsts01RegistrationPageState();
+}
+
+class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
+  final _formKey = GlobalKey<FormState>();
+  int step = 0;
+  String applyFor = 'New Registration with BRA as Service Provider';
+  String basis = 'As per Law';
+  String taxpayerType = 'Individual';
+  String residency = 'Resident';
+  String representative = 'Self';
+  String premises = 'Owned';
+  bool authorizeTransfer = false;
+  final Map<String, TextEditingController> c = {
+    for (final key in [
+      'token','turnover','country','cnic','dob','passport','incorporation','incorporationDate',
+      'name','tradeName','officeNo','street','block','province','district','city','area',
+      'principalService','serviceCode','capacity','agentCnicNtn','agentName','agentAddress',
+      'agentPhone','agentMobile','agentFax','agentEmail','email','password','phone',
+      'fax','declarantCapacity','declarantCnic','declarantName','declarationDate',
+      'fbrNtn','areaType','electricity','gas','premisesOwner','branchName','branchTradeName',
+      'branchAddress','branchPhone','branchStart','branchClose','bankAccount','bankTitle',
+      'bankType','bankName','bankCity','bankBranch','bankOpen','bankClose'
+    ]) key: TextEditingController(),
+  };
+  final List<Map<String, String>> owners = [];
+  final List<Map<String, String>> branches = [];
+  final List<Map<String, String>> banks = [];
+  final List<String> services = [
+    'Telecommunication Services','Hotels, Clubs and Restaurants etc.','Advertisement Services',
+    'Transportation Services','Authorised Agents and Operators','Renting of Movable and Immovable property',
+    'Property Builders, Developers and Promoters','Courier / Cargo and Logistic Services',
+    'Contractual Execution of Work','Beauty Parlours and Beauty Clinics etc.',
+    'Banks / Financial Institutions and Insurance Companies','Professionals and Consultants',
+    'Laboratories and X-Ray centers etc.','Brokers and Commission Agents etc.',
+    'Auto Workshops and Service Stations etc.','Franchise / Royalty and Technical Services',
+    'Construction Services','Labour and Manpower Supply','Survey / Mining of Minerals','IT / Software',
+  ];
+  String? selectedService;
+
+  @override
+  void dispose() { for (final value in c.values) { value.dispose(); } super.dispose(); }
+
+  String value(String key) => c[key]!.text.trim();
+  Widget field(String key, String label, {bool required = false, TextInputType type = TextInputType.text, int lines = 1}) =>
+    Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
+      controller: c[key], keyboardType: type, maxLines: lines,
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      validator: required ? (v) => v == null || v.trim().isEmpty ? 'This field is required' : null : null,
+    ));
+  Widget choice(String label, String selected, List<String> options, ValueChanged<String?> changed) =>
+    Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
+      value: selected, isExpanded: true, decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      items: options.map((x) => DropdownMenuItem(value: x, child: Text(x, overflow: TextOverflow.ellipsis))).toList(),
+      onChanged: changed,
+    ));
+  Widget section(String title, List<Widget> children) => Card(
+    margin: const EdgeInsets.only(bottom: 12),
+    child: Padding(padding: const EdgeInsets.all(14), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12), ...children,
+      ],
+    )),
+  );
+
+  Future<void> addRecord(String title, List<String> keys, List<String> labels, List<Map<String,String>> target) async {
+    final controllers = {for (var i=0;i<keys.length;i++) keys[i]:TextEditingController()};
+    final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: SizedBox(width: 500, child: SingleChildScrollView(child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [for (var i=0;i<keys.length;i++) Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: TextField(controller: controllers[keys[i]], decoration: InputDecoration(labelText: labels[i])),
+        )],
+      ))),
+      actions: [
+        TextButton(onPressed:()=>Navigator.pop(ctx,false), child: const Text('Cancel')),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,true), child: const Text('Add')),
+      ],
+    ));
+    if (saved == true) setState(() => target.add({for (final e in controllers.entries) e.key:e.value.text.trim()}));
+    for (final controller in controllers.values) { controller.dispose(); }
   }
+
+  Widget recordList(String title, List<Map<String,String>> list, VoidCallback add) => section(title, [
+    if (list.isEmpty) const Text('No entries added yet.'),
+    for (final row in list.asMap().entries) ListTile(
+      contentPadding: EdgeInsets.zero, title: Text(row.value.values.firstWhere((v)=>v.isNotEmpty,orElse:()=>'Entry ${row.key+1}')),
+      subtitle: Text(row.value.values.where((v)=>v.isNotEmpty).skip(1).take(3).join(' • ')),
+      trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed:()=>setState(()=>list.removeAt(row.key))),
+    ),
+    OutlinedButton.icon(onPressed:add, icon: const Icon(Icons.add), label: const Text('Add entry')),
+  ]);
+
+  List<Step> get steps => [
+    Step(title: const Text('Application'), isActive: step >= 0, state: step > 0 ? StepState.complete : StepState.indexed,
+      content: Column(children: [
+        section('1 • Apply for BRA registration', [
+          choice('Application type', applyFor, ['New Registration with BRA as Service Provider','Change in particulars','Duplicate Certificate'], (v)=>setState(()=>applyFor=v!)),
+          if (applyFor == 'New Registration with BRA as Service Provider')
+            choice('Registration basis', basis, ['As per Law','Voluntary Registration','Compulsory Registration'], (v)=>setState(()=>basis=v!)),
+          if (basis == 'As per Law') field('turnover','Annual turnover (Rs.)',type:TextInputType.number),
+          CheckboxListTile(contentPadding: EdgeInsets.zero, value: authorizeTransfer,
+            onChanged:(v)=>setState(()=>authorizeTransfer=v??false),
+            title: const Text('Authorize BRA to obtain registration particulars from FBR / other provincial authorities')),
+          const Text('Authorization is intended for taxpayers already registered with FBR.'),
+          field('email','Portal login email',required:true,type:TextInputType.emailAddress),
+          field('password','Portal password (local app account)',required:true),
+        ]),
+      ])),
+    Step(title: const Text('Taxpayer identity'), isActive: step >= 1, state: step > 1 ? StepState.complete : StepState.indexed,
+      content: Column(children: [
+        section('2–8 • Registry and taxpayer particulars', [
+          choice('Taxpayer type',taxpayerType,['Individual','AOP','Company'],(v)=>setState(()=>taxpayerType=v!)),
+          choice('Status',residency,['Resident','Non-Resident'],(v)=>setState(()=>residency=v!)),
+          if (residency == 'Non-Resident') field('country','Country',required:true),
+          if (residency == 'Resident' && taxpayerType == 'Individual') field('cnic','CNIC number',required:true),
+          if (residency == 'Non-Resident') field('passport','Passport number',required:true),
+          if (taxpayerType != 'Individual') ...[
+            field('incorporation','Registration / incorporation number',required:true),
+            field('incorporationDate','Date of incorporation'),
+          ],
+          field('name','Registered person name',required:true),
+          field('tradeName','Trade name'),
+          field('fbrNtn','FBR NTN (if already allotted)'),
+        ]),
+      ])),
+    Step(title: const Text('Services and address'), isActive: step >= 2, state: step > 2 ? StepState.complete : StepState.indexed,
+      content: Column(children: [
+        section('9–12 • Business address and services', [
+          field('officeNo','Office / shop / house / flat / plot no.',required:true),
+          field('street','Street / lane / plaza / floor / village',required:true),
+          field('block','Block / mohalla / sector / road / post office'),
+          field('province','Province',required:true),
+          field('district','District',required:true),
+          field('city','City / Tehsil (with ZIP code)',required:true),
+          field('area','Area / town'),
+          DropdownButtonFormField<String>(
+            value:selectedService, isExpanded:true, decoration:const InputDecoration(labelText:'Principal service'),
+            items:services.map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),
+            onChanged:(v)=>setState(()=>selectedService=v),
+            validator:(v)=>v==null?'Select principal service':null,
+          ),
+          field('serviceCode','Service code'),
+        ]),
+      ])),
+    Step(title: const Text('Agent and contact'), isActive: step >= 3, state: step > 3 ? StepState.complete : StepState.indexed,
+      content: Column(children: [
+        section('13–17 • Agent particulars under section 73', [
+          choice('Representative type',representative,['Self','Authorised Person U/s 73'],(v)=>setState(()=>representative=v!)),
+          if (representative != 'Self') ...[
+            field('capacity','Capacity / designation',required:true),
+            field('agentCnicNtn','Agent CNIC / NTN',required:true),
+            field('agentName','Agent name',required:true),
+            field('agentAddress','Agent address',required:true,lines:2),
+            field('agentPhone','Phone'),
+            field('agentMobile','Mobile'),
+            field('agentFax','Fax'),
+            field('agentEmail','Email',type:TextInputType.emailAddress),
+          ],
+          field('phone','Taxpayer phone / mobile',required:true,type:TextInputType.phone),
+        ]),
+      ])),
+    Step(title: const Text('Owners, branches and banks'), isActive: step >= 4, state: step > 4 ? StepState.complete : StepState.indexed,
+      content: Column(children: [
+        recordList('18–19 • Directors / shareholders / partners',owners,()=>addRecord('Add director / partner / shareholder',['type','identity','name','capital','share'],['Type','NTN / CNIC / Passport no.','Full name','Share capital','Share %'],owners)),
+        recordList('20 • Other business activities',branches,()=>addRecord('Add other activity',['code','activity'],['Activity code','Other business activity'],branches)),
+        recordList('21–27 • Business / branch / outlet details',banks,()=>addRecord('Add business / branch',['action','type','name','trade','address','premises','owner','electricity','gas','phone','start','close'],['Action Add / Change / Close','Branch type (HQ / factory / office etc.)','Branch name','Trade name','Full address','Premises Owned / Rented / Other','Owner name / CNIC / NTN','Electricity reference','Gas consumer no.','Phone','Start date','Close date'],banks)),
+        section('28–32 • Bank accounts',[
+          field('bankAccount','Account number'),
+          field('bankTitle','Account title'),
+          field('bankType','Account type'),
+          field('bankName','Bank name'),
+          field('bankCity','City'),
+          field('bankBranch','Branch'),
+          field('bankOpen','Account opening date'),
+          field('bankClose','Account closing date (if closing)'),
+          const Text('Use Add account below to record additional accounts.'),
+          OutlinedButton.icon(onPressed:()=>addRecord('Add bank account',['account','title','type','bank','city','branch','open','close'],['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],banks),icon:const Icon(Icons.add),label:const Text('Add another account')),
+        ]),
+      ])),
+    Step(title: const Text('Declaration'), isActive: step >= 5, state: step == 5 ? StepState.indexed : StepState.indexed,
+      content: Column(children: [
+        section('33 • Applicant declaration',[
+          const Text('I solemnly declare that the information given above is correct and complete. I acknowledge that notices sent to the email, e-portal or address provided in the registry may be treated as legal notice under applicable law. I authorize BRA to obtain registration data from FBR and other provincial tax authorities.'),
+          field('declarantCapacity','Applicant capacity',required:true),
+          field('declarantCnic','Applicant CNIC / Passport',required:true),
+          field('declarantName','Applicant name',required:true),
+          field('declarationDate','Date',required:true),
+          const Text('The signature and stamp/seal are not captured as a legally binding signature in this offline prototype.'),
+        ]),
+      ])),
+  ];
+
+  void next() {
+    if (step == 0 && (value('email').isEmpty || !value('email').contains('@') || value('password').length < 8)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid portal email and password of at least 8 characters.')));
+      return;
+    }
+    if (step == 1 && (value('name').isEmpty || value('cnic').isEmpty && value('passport').isEmpty && value('incorporation').isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter the registered name and applicable identity / incorporation number.')));
+      return;
+    }
+    if (step == 2 && (value('province').isEmpty || value('district').isEmpty || value('city').isEmpty || selectedService == null)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Complete province, district, city and principal service.')));
+      return;
+    }
+    if (step == 3 && value('phone').isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a contact phone number.')));
+      return;
+    }
+    if (step < steps.length - 1) setState(()=>step++);
+    else submit();
+  }
+
+  void submit() {
+    if (value('declarantName').isEmpty || value('declarantCnic').isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Complete the applicant declaration before saving.')));
+      return;
+    }
+    final registration = <String,dynamic>{
+      'form':'BSTS-01','applyFor':applyFor,'basis':basis,'authorization':authorizeTransfer,
+      'taxpayerType':taxpayerType,'residency':residency,'country':value('country'),
+      'cnic':value('cnic'),'dob':value('dob'),'passport':value('passport'),
+      'incorporation':value('incorporation'),'incorporationDate':value('incorporationDate'),
+      'registeredName':value('name'),'tradeName':value('tradeName'),'fbrNtn':value('fbrNtn'),
+      'address':{'officeNo':value('officeNo'),'street':value('street'),'block':value('block'),
+        'province':value('province'),'district':value('district'),'city':value('city'),'area':value('area')},
+      'principalService':selectedService,'serviceCode':value('serviceCode'),
+      'representative':representative,'agent':{for (final key in ['capacity','agentCnicNtn','agentName','agentAddress','agentPhone','agentMobile','agentFax','agentEmail']) key:value(key)},
+      'contact':{'phone':value('phone'),'email':value('email')},
+      'directorsPartnersShareholders':owners,'otherActivities':branches,'branches':banks,
+      'bankAccounts':[if (value('bankAccount').isNotEmpty) {
+        'account':value('bankAccount'),'title':value('bankTitle'),'type':value('bankType'),
+        'bank':value('bankName'),'city':value('bankCity'),'branch':value('bankBranch'),
+        'open':value('bankOpen'),'close':value('bankClose'),
+      }],
+      'declaration':{'capacity':value('declarantCapacity'),'cnic':value('declarantCnic'),
+        'name':value('declarantName'),'date':value('declarationDate')},
+    };
+    final address = [value('officeNo'),value('street'),value('block'),value('area'),value('city'),value('district'),value('province')].where((x)=>x.isNotEmpty).join(', ');
+    final registrationId = value('fbrNtn').isNotEmpty ? value('fbrNtn')
+      : value('cnic').isNotEmpty ? value('cnic') : value('passport').isNotEmpty ? value('passport') : value('incorporation');
+    Navigator.pop(context, <String,dynamic>{
+      'name':value('name'),'ntn':registrationId,'phone':value('phone'),
+      'business_name':value('tradeName').isEmpty ? value('name') : value('tradeName'),
+      'address':address,'email':value('email'),'password':value('password'),
+      'registration_data':jsonEncode(registration),
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('BRA BSTS-01 Registration')),
+    body: SafeArea(child: Form(key:_formKey, child: Column(children:[
+      Padding(padding: const EdgeInsets.fromLTRB(16,8,16,0), child: Column(children:[
+        const Text('Taxpayer Registration Form • BRA',style:TextStyle(fontWeight:FontWeight.bold)),
+        const SizedBox(height:4),
+        LinearProgressIndicator(value:(step+1)/steps.length),
+        Align(alignment:Alignment.centerRight,child:Text('Step ${step+1} of ${steps.length}')),
+      ])),
+      Expanded(child: Stepper(
+        currentStep:step, type:StepperType.vertical, steps:steps,
+        onStepTapped:(v)=>setState(()=>step=v),
+        controlsBuilder:(context, details)=>Padding(padding:const EdgeInsets.only(top:12),child:Row(children:[
+          if (step > 0) TextButton(onPressed:details.onStepCancel,child:const Text('Back')),
+          const Spacer(),
+          FilledButton(onPressed:details.onStepContinue,child:Text(step==steps.length-1?'Save registration':'Continue')),
+        ])),
+        onStepContinue:next,
+        onStepCancel:()=>setState(()=>step--),
+      )),
+    ]))),
+  );
 }
 
 class DashboardScreen extends StatefulWidget {
