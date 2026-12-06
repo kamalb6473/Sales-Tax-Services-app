@@ -71,6 +71,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
+    expect(find.text('Does your official BRA account show approved unused tax credit from an earlier month?'), findsOneWidget);
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
     expect(find.text('You reported no services this month. A nil return will be prepared.'), findsOneWidget);
     expect(find.text('Add customer'), findsNothing);
     expect(find.text('Add purchase'), findsNothing);
