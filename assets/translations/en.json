@@ -867,5 +867,6 @@
   "I confirm that I did not provide any taxable service during this month.": "I confirm that I did not provide any taxable service during this month.",
   "Sales tax payable under the registered service rate": "Sales tax payable under the registered service rate",
   "The app applies the statutory monthly minimum or percentage amount, whichever is higher.": "The app applies the statutory monthly minimum or percentage amount, whichever is higher.",
-  "Confirm that no taxable service was provided before continuing with zero sales.": "Confirm that no taxable service was provided before continuing with zero sales."
+  "Confirm that no taxable service was provided before continuing with zero sales.": "Confirm that no taxable service was provided before continuing with zero sales.",
+  "Enter this month’s sales total. The app uses the service and tax treatment already recorded in your BRA profile.": "Enter this month’s sales total. The app uses the service and tax treatment already recorded in your BRA profile."
 }
