@@ -21,4 +21,25 @@ void main() {
     expect(find.text('BNTN / NTN / FTN'), findsNothing);
     expect(find.text('Start filing'), findsOneWidget);
   });
+
+  testWidgets('registered taxpayer particulars are displayed as locked records', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Bsts03FormPage(user: {
+        'id': 1,
+        'name': 'Demo Taxpayer',
+        'ntn': '1234567-8',
+        'address': 'Demo address',
+        'registration_data': '{"registeredName":"Demo Taxpayer","taxpayerType":"Individual","residency":"Resident","address":{"city":"Karachi","province":"Sindh"},"principalService":"Consultancy","serviceCode":"9983"}',
+      }),
+    ));
+    await tester.tap(find.text('Easy Filing'));
+    await tester.tap(find.text('Start filing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registered person'), findsOneWidget);
+    expect(find.text('1234567-8'), findsOneWidget);
+    expect(find.text('Consultancy'), findsOneWidget);
+    expect(find.text('Name of registered person'), findsNothing);
+    expect(find.text('BNTN / NTN / FTN'), findsNothing);
+    expect(find.byIcon(Icons.lock_outline), findsWidgets);
+  });
 }
