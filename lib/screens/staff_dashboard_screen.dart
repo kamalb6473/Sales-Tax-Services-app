@@ -498,7 +498,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       content: SizedBox(width: 520, child: SingleChildScrollView(child: Form(
         key: formKey,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(AppStrings.t('Choose the exact five-digit UN CPC service subclass. The configured rate is applied to every taxpayer filing against this CPC code.')),
+          Text(AppStrings.t('Choose the exact five-digit UN CPC service subclass. The configured rate is applied to returns on this device that use this CPC code.')),
           SizedBox(height: 12),
           CpcServicePicker(initialValue: existing == null ? null : {
             'code': existing['cpc_code'].toString(),
@@ -544,9 +544,9 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       FilledButton.icon(onPressed: () => editCpcTaxRate(), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add CPC rate'))),
     ]),
     SizedBox(height: 8),
-    Text(AppStrings.t('Tax rates are configured against CPC codes, not individual taxpayer accounts. When a taxpayer return loads its registered CPC code, the app retrieves the matching configured rate.')),
+    Text(AppStrings.t('Tax rates are configured against CPC codes, not individual taxpayer accounts. When a return loads its registered CPC code, the app retrieves the matching configured rate from this device's local database.')),
     Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(AppStrings.t('A configured rate below 15% disables input-tax credit and carry-forward for that CPC code in Professional and Template filing. Easy Filing records purchases only.')))),
-    if (cpcRates.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(AppStrings.t('No CPC-specific rates configured yet. The app uses its standard default rate until an administrator adds a CPC override.')))),
+    if (cpcRates.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(AppStrings.t('No CPC-specific rates configured yet. This device uses its standard default rate until an administrator adds a CPC override. Rates do not synchronize to other devices in this offline prototype.')))),
     for (final item in cpcRates) Card(child: ListTile(
       leading: Icon(Icons.category_outlined, color: ((item['rate_percent'] as num).toDouble() < 15) ? Colors.deepOrange : Colors.green),
       title: Text('${item['cpc_code']} • ${(item['rate_percent'] as num).toString()}%'),
