@@ -120,7 +120,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
           spacing: 12,
           runSpacing: 10,
           children: [
-            Text('BSTS-04 local draft • ${challan['number']}', style: Theme.of(context).textTheme.titleLarge),
+            Text('${AppStrings.t('BSTS-04 local draft')} • ${challan['number']}', style: Theme.of(context).textTheme.titleLarge),
             Text(AppStrings.t('This is not a BRA-issued PSID and cannot be used to pay at a bank or payment gateway.'), style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
             detailRow('Amount', 'Rs. ${(challan['amount'] as num).toStringAsFixed(2)}'),
             detailRow('Status', challan['status']),
@@ -161,7 +161,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
                   child: ListTile(
                     leading: const Icon(Icons.receipt),
                     title: Text(challan['number']),
-                    subtitle: Text('Rs. ${(challan['amount'] as num).toStringAsFixed(2)} • ${challan['status']}'),
+                    subtitle: Text('Rs. ${(challan['amount'] as num).toStringAsFixed(2)} • ${AppStrings.t(challan['status'].toString())}'),
                     trailing: PopupMenuButton<String>(
                       onSelected: (action) {
                         if (action == 'pdf') TaxDocuments.shareChallan(challan, widget.user);
