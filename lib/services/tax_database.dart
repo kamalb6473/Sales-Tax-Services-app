@@ -184,6 +184,19 @@ class TaxDatabase {
   Future<int> createStaff({required String name,required String email,required String password}) async =>
     (await database).insert('staff_users', {'name':name.trim(),'email':email.trim().toLowerCase(),'password_hash':hash(password),'role':'staff','active':1,'created_at':DateTime.now().toIso8601String(),'must_change_password':1});
 
+  bool _isNilSubmittedReturn(Map<String, dynamic> record) {
+    bool zero(Object? value) => ((value as num?)?.toDouble() ?? 0) == 0;
+    if (!zero(record['sales']) || !zero(record['purchases']) ||
+        !zero(record['output_tax']) || !zero(record['input_tax']) ||
+        !zero(record['payable'])) return false;
+    try {
+      final form = jsonDecode(record['form_data'] as String? ?? '{}') as Map;
+      final annexures = form['annexures'];
+      if (annexures is Map && annexures.values.any((rows) => rows is List && rows.isNotEmpty)) return false;
+    } catch (_) {}
+    return true;
+  }
+
   Future<List<Map<String,dynamic>>> staffRegister(List<String> periods) async {
     final db=await database;
     final taxpayers=await db.query('taxpayers',orderBy:'name COLLATE NOCASE');
@@ -197,7 +210,7 @@ class TaxDatabase {
         final filed=returns.where((r)=>r['taxpayer_id']==id && r['period']==period && r['status']=='Submitted').toList();
         if(filed.isEmpty){months[period]='not_filed';continue;}
         final paid=filed.any((r)=>challans.where((c)=>c['return_id']==r['id']).any((c)=>c['status']=='Paid'||payments.any((p)=>p['challan_id']==c['id'])));
-        final nil=filed.every((r)=>((r['sales'] as num?)??0)==0 && ((r['output_tax'] as num?)??0)==0 && ((r['payable'] as num?)??0)==0);
+        final nil=filed.every(_isNilSubmittedReturn);
         months[period]=paid?'paid':nil?'nil_filed':'filed_unpaid';
       }
       return {...taxpayer,'months':months};
@@ -211,7 +224,7 @@ class TaxDatabase {
     final result = <String,int>{
       'taxpayers':await count('SELECT COUNT(*) FROM taxpayers'),
       'filed':await count("SELECT COUNT(*) FROM returns WHERE status='Submitted'"),
-      'nil':await count("SELECT COUNT(*) FROM returns WHERE status='Submitted' AND sales=0 AND output_tax=0 AND payable=0"),
+      'nil':(await db.query('returns', where: "status = 'Submitted'")).where(_isNilSubmittedReturn).length,
       'paid':await count("SELECT COUNT(DISTINCT return_id) FROM challans WHERE status='Paid' AND return_id IS NOT NULL"),
       'method_easy':0,'method_manual':0,'method_template':0,
     };
