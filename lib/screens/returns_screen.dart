@@ -524,7 +524,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             child: TextField(
               controller: entry.value,
               onChanged: entry.key == 'category' ? (_) => annexureCpc = {} : null,
-              keyboardType: ['rate','value','tax','withheld'].contains(entry.key) ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
+              keyboardType: ['rate','value','tax','withheld','adjustableTax','previousCreditClaimed'].contains(entry.key) ? const TextInputType.numberWithOptions(decimal: true) : entry.key == 'instalmentNo' ? TextInputType.number : TextInputType.text,
               decoration: InputDecoration(labelText: AppStrings.t(labels[entry.key] ?? '')),
             ),
           ),
@@ -555,6 +555,818 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           for (final c in fields.values) { c.dispose(); }
           if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Annexure amounts must be valid non-negative numbers.'))));
           return;
+        }
+      }
+      if (['A','B','E'].contains(key)) {
+        final documentDate = DateTime.tryParse(row['documentDate'] ?? '');
+        final taxPeriod = RegExp(r'^([0-9]{4})-(0[1-9]|1[0-2])
+        if (double.tryParse(row['adjustableTax'] ?? '') == null || instalment == null || instalment < 1 || instalment > 12 ||
+            (double.tryParse(row['previousCreditClaimed'] ?? '') ?? -1) < 0) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('For Annex-E, enter adjustable tax, an instalment number from 1 to 12, and a non-negative amount already claimed.'))));
+          for (final c in fields.values) { c.dispose(); }
+          return;
+        }
+      }
+      setState(() {
+        _annexureRows[key]!.add(row);
+        if (key == 'C') {
+          _outputTax.text = _annexureRows['C']!.fold<double>(
+            0,
+            (total, item) => total + (double.tryParse(item['tax'] ?? '') ?? 0),
+          ).toStringAsFixed(2);
+        }
+      });
+    }
+    for (final c in fields.values) { c.dispose(); }
+  }
+
+  Map<String, dynamic> _makeResult(String status) {
+    final values = _calculate();
+    return {
+      'form': 'BSTS-03',
+      'period': _period.text.trim(),
+      'status': status,
+      'filingMode': _filingMode,
+      'step': _step,
+      'registry': {
+        'name':_name.text.trim(),'registration':_registration.text.trim(),
+        'taxOffice':_taxOffice.text.trim(),'returnType':_returnType,
+        'submissionDate':_submissionDate.text.trim(),'taxpayerType':_taxpayerType,
+        'residency':_residency,'country':_country.text.trim(),
+        'principalService':(_cpcService['description'] ?? '').isNotEmpty ? _cpcService['description'] : (_selectedTaxTemplate?.title ?? ''),
+        'serviceCategory':(_cpcService['category'] ?? '').isNotEmpty ? _cpcService['category'] : (_selectedTaxTemplate == null ? '' : 'BRA reduced-rate template'),
+        'serviceSubcategory':(_cpcService['subcategory'] ?? '').isNotEmpty ? _cpcService['subcategory'] : (_selectedTaxTemplate?.tariffHeading ?? ''),
+        'serviceCode':_cpcService['code'] ?? '',
+        'cpcVersion':_cpcService['cpcVersion'] ?? 'UN CPC Version 1.1',
+        'taxTemplateId':_selectedTaxTemplate?.id,
+        'taxTreatment':_taxTreatment,
+        'section16DConfirmed':_section16DConfirmed,
+        'otherServiceValue':double.tryParse(_otherServiceValue.text.trim()) ?? 0,
+        'taxTemplateTitle':_selectedTaxTemplate?.title,
+        'braTariffHeading':_selectedTaxTemplate?.tariffHeading,
+        'taxFormula':_selectedTaxTemplate?.formulaLabel,
+        'grossServiceReceipts':_selectedTaxTemplate == null ? null : (double.tryParse(_grossServiceReceipts.text.trim()) ?? 0),
+        'templateUnits':_selectedTaxTemplate == null ? null : (double.tryParse(_templateUnits.text.trim()) ?? 0),
+        'templateUnitLabel':_selectedTaxTemplate?.unitLabel,
+        'templateTaxAmount':_selectedTaxTemplate == null ? null : _templateTax,
+        'templateEligibilityConfirmed':_selectedTaxTemplate == null ? null : _eligibilityConfirmed,
+        'taxLegalBasis':_selectedTaxTemplate?.legalBasis,
+        'taxTemplateConditions':_selectedTaxTemplate?.conditions,
+        'placeOfBusiness':_place.text.trim(),
+        'officeAddress':_officeAddress.text.trim(),'cnic':_cnic.text.trim(),
+        'dateOfBirth':_dob.text.trim(),'incorporation':_incorporation.text.trim(),
+      },
+      'lines': {for (final e in values.entries) '${e.key}':e.value},
+      'refundBankAccount':_bankAccount.text.trim(),
+      'declaration': {'authorizedPerson':_declarant.text.trim(),'cnic':_declarantCnic.text.trim(),'date':_submissionDate.text.trim()},
+      'annexures':_annexureRows,
+    };
+  }
+
+  Future<bool> _persistDraftStep() async {
+    if (_busy) return false;
+    if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(_period.text.trim())) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter the tax period as YYYY-MM before saving this draft.'))));
+      return false;
+    }
+    setState(() => _busy = true);
+    try {
+      final result = _makeResult('Draft');
+      final lines = result['lines'] as Map<String, dynamic>;
+      final values = _calculate();
+      final id = await TaxDatabase.instance.saveReturnDraft({
+        'taxpayer_id': widget.user['id'] as int,
+        'period': _period.text.trim(),
+        'sales': ((lines['9'] as num) + (lines['10'] as num)).toDouble(),
+        'purchases': ((lines['1'] as num) + (lines['2'] as num) + (lines['3'] as num)).toDouble(),
+        'output_tax': values[11], 'input_tax': values[5], 'payable': values[29],
+        'status': 'Draft', 'created_at': DateTime.now().toIso8601String(),
+        'form_data': jsonEncode(result),
+      }, draftId: _draftId);
+      _draftId = id;
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${AppStrings.t('Draft saved after step')} ${_step}. ${AppStrings.t('You can continue or leave and resume later.')}')));
+      return true;
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Draft could not be saved:') + ' $error')));
+      return false;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _save(String status) async {
+    if (_busy || !_formKey.currentState!.validate()) return;
+    final hasCpcService = (_cpcService['code'] ?? '').isNotEmpty;
+    if (_name.text.trim().isEmpty || _registration.text.trim().isEmpty ||
+        (!hasCpcService && _selectedTaxTemplate == null)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Registered person name and BNTN/NTN/FTN are required. Select a CPC service or an eligible 1 Click Filing template.'))));
+      return;
+    }
+    if (_filingMode == 'one_click' && _selectedTaxTemplate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Select a template to use 1 Click Filing.'))));
+      return;
+    }
+    if (_taxTreatment == 'reduced_elected_standard' && !_section16DConfirmed) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Confirm the section 16D permission or company advance-intimation condition before claiming input tax.'))));
+      return;
+    }
+    if (_taxTreatment == 'mixed' && (double.tryParse(_otherServiceValue.text.trim()) == null || double.parse(_otherServiceValue.text.trim()) < 0)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter the value of the other service categories for Rule 26 apportionment.'))));
+      return;
+    }
+    if (_selectedTaxTemplate != null && _selectedTaxTemplate!.requiresConfirmation && !_eligibilityConfirmed) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Confirm that you meet this reduced-rate template condition before saving.'))));
+      return;
+    }
+    if (_selectedTaxTemplate != null && (double.tryParse(_grossServiceReceipts.text.trim()) == null || double.parse(_grossServiceReceipts.text.trim()) < 0)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter valid non-negative gross service receipts.'))));
+      return;
+    }
+    if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(_period.text.trim())) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Tax period must use YYYY-MM format.'))));
+      return;
+    }
+    final values = _calculate();
+    if (values[5]! < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Input tax for the month cannot be negative; review lines 1–4.'))));
+      return;
+    }
+    setState(() => _busy = true);
+    final result = _makeResult(status);
+    if (_draftId != null) result['draftId'] = _draftId;
+    if (mounted) Navigator.pop(context, result);
+  }
+
+  Widget _registryValue(String label, String value) => Card(
+    child: ListTile(
+      dense: true,
+      title: Text(label, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+      subtitle: Text(value.trim().isEmpty ? AppStrings.t('Not recorded in taxpayer register') : AppStrings.t(value), style: const TextStyle(fontWeight: FontWeight.w700)),
+      trailing: const Icon(Icons.lock_outline, size: 17),
+    ),
+  );
+
+  Widget _registryStep() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Text(AppStrings.t('These particulars are loaded from your taxpayer register and cannot be edited in a return. To correct them, submit the Particular Update Form from your profile.')),
+    _registryValue('Registered person', _name.text),
+    _registryValue('BNTN / NTN / FTN', _registration.text),
+    _registryValue('Taxpayer type', _taxpayerType),
+    _registryValue('Residency / status', _residency),
+    _registryValue('Country', _country.text),
+    _registryValue('CNIC / Passport', _cnic.text),
+    _registryValue('Date of birth', _dob.text),
+    _registryValue('Incorporation number', _incorporation.text),
+    _registryValue('Principal service', _cpcService['description'] ?? ''),
+    _registryValue('CPC category / subcategory', '${_cpcService['category'] ?? ''} / ${_cpcService['subcategory'] ?? ''}'),
+    _registryValue('CPC service code', _cpcService['code'] ?? ''),
+    _registryValue('Place of business', _place.text),
+    _registryValue('Registered address', _officeAddress.text),
+    _registryValue('Tax office', _taxOffice.text),
+    _registryValue('Registered bank account', _bankAccount.text),
+    SizedBox(height: 10),
+    DropdownButtonFormField<String>(value: _returnType, decoration: InputDecoration(labelText: AppStrings.t('Return type')), items: [DropdownMenuItem(value:'Normal',child:Text(AppStrings.t('Normal'))),DropdownMenuItem(value:'Amended',child:Text(AppStrings.t('Amended')))], onChanged:(v)=>setState(()=>_returnType=v??'Normal')),
+    TextFormField(
+      controller: _period,
+      decoration: InputDecoration(labelText: AppStrings.t('Tax period (YYYY-MM)')),
+      validator: (value) {
+        final period = value?.trim() ?? '';
+        final parts = period.split('-');
+        if (parts.length != 2 || parts[0].length != 4) {
+          return AppStrings.t('Enter a valid tax period in YYYY-MM format');
+        }
+        final year = int.tryParse(parts[0]);
+        final month = int.tryParse(parts[1]);
+        return year != null && month != null && month >= 1 && month <= 12
+            ? null
+            : AppStrings.t('Enter a valid tax period in YYYY-MM format');
+      },
+    ),
+  ]);
+
+  Widget _purchaseStep() {
+    if (_filingMode == 'one_click') {
+      final templates = braTaxTemplates;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(AppStrings.t('Choose the predefined service treatment that applies to this taxpayer. This mode is exclusively template-based; it does not show Easy or Manual filing questions.')),
+        SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          value: _selectedTaxTemplateId ?? '',
+          isExpanded: true,
+          decoration: InputDecoration(labelText: AppStrings.t('1 Click Filing template')),
+          items: [DropdownMenuItem(value: '', child: Text(AppStrings.t('Select a service / taxpayer template'))), for (final t in templates) DropdownMenuItem(value: t.id, child: Text(AppStrings.t(t.title)))],
+          onChanged: (v) => setState(() { _selectedTaxTemplateId = v == null || v.isEmpty ? null : v; _eligibilityConfirmed = false; }),
+        ),
+        if (_selectedTaxTemplate case final t?) ...[
+          SizedBox(height: 12),
+          Text('${AppStrings.t('Tariff heading:')} ${AppStrings.t(t.tariffHeading)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(AppStrings.t(t.formulaLabel)),
+          Text(AppStrings.t(t.conditions)),
+          Text('${AppStrings.t('Legal basis:')} ${AppStrings.t(t.legalBasis)}', style: const TextStyle(fontSize: 12)),
+          if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
+            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${AppStrings.t('Number of')} ${AppStrings.t(t.unitLabel)}'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? AppStrings.t('Enter a valid non-negative quantity') : null; }, onChanged: (_) => setState(() {})),
+          TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
+          if (t.requiresConfirmation) CheckboxListTile(contentPadding: EdgeInsets.zero, value: _eligibilityConfirmed, onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false), title: Text(AppStrings.t('I confirm that this service meets the stated legal conditions'))),
+          Card(child: ListTile(title: Text(AppStrings.t('Calculated output tax • BSTS-03 line 11')), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
+        ],
+        Divider(height: 28),
+        Card(child: ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(AppStrings.t('No input-tax adjustment under this reduced/fixed-rate template')),
+          subtitle: Text(AppStrings.t('The selected statutory template expressly disallows input-tax credit or adjustment. Do not enter purchase tax as an adjustment or carry it forward under this template.')),
+        )),
+      ]);
+    }
+    final easy = _filingMode == 'easy';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(AppStrings.t(easy ? 'Answer each question in plain language. The app maps your answers to the BSTS-03 numbered lines.' : 'Enter the corresponding amounts directly against the BSTS-03 line numbers.')),
+      SizedBox(height: 12),
+            if (easy) ...[
+        DropdownButtonFormField<String>(
+          value: _taxTreatment,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: AppStrings.t('Which tax treatment applies to your services?')),
+          items: [
+            DropdownMenuItem(value: 'standard', child: Text(AppStrings.t('Standard / general rate taxable services'))),
+            DropdownMenuItem(value: 'reduced', child: Text(AppStrings.t('Reduced, specific or fixed rate services'))),
+            DropdownMenuItem(value: 'reduced_elected_standard', child: Text(AppStrings.t('Reduced-rate service with section 16D standard-rate election'))),
+            DropdownMenuItem(value: 'exempt', child: Text(AppStrings.t('Exempt or non-taxable services'))),
+            DropdownMenuItem(value: 'mixed', child: Text(AppStrings.t('Mixed: standard taxable plus exempt / reduced / outside-Balochistan services'))),
+          ],
+          onChanged: (value) => setState(() { _taxTreatment = value ?? 'standard'; _section16DConfirmed = false; }),
+        ),
+        if (_taxTreatment == 'reduced_elected_standard')
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _section16DConfirmed,
+            onChanged: (value) => setState(() => _section16DConfirmed = value ?? false),
+            title: Text(AppStrings.t('I have BRA permission for the standard-rate option, or (if the registered person is a company) gave the required one-month advance intimation, and this tax period is within its effective period.')),
+          ),
+        if (_taxTreatment == 'mixed')
+          TextFormField(
+            controller: _otherServiceValue,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: AppStrings.t('Value of exempt, non-taxable, reduced/specific-rate and outside-Balochistan services'),
+              prefixText: 'Rs. ',
+              helperText: AppStrings.t('Rule 26(4) apportions shared input tax by taxable-service value divided by total relevant service value. Exported services in line 10 are included in the non-Balochistan side of this calculation.'),
+            ),
+            validator: (value) { final amount = double.tryParse(value ?? ''); return amount == null || amount < 0 ? AppStrings.t('Enter a non-negative amount') : null; },
+            onChanged: (_) => setState(() {}),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(AppStrings.t('Input-tax credit is generally unavailable for reduced, specific, fixed-rate and exempt services. A reduced-rate service may use input adjustment only where the standard-rate option under section 16D is valid and effective. Shared inputs must be apportioned under Rule 26(4).'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+        ),
+      ],
+      if (easy) ...[
+        Text(AppStrings.t('Did you buy any goods or services this month that you used to provide your own services? Add each purchase in Annexure A so its supplier, invoice and tax details can be recorded.')),
+        SizedBox(height: 8),
+        Text(AppStrings.t('If you did not claim an eligible invoice in its original tax period, Rule 26(1) allows it to be claimed in any of the next six tax periods, subject to all other conditions. Do not claim an invoice outside that period without BRA guidance.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+        SizedBox(height: 8),
+        _questionAmountField(1, 'For purchases made in Pakistan: how much sales tax is shown on the supplier invoices? Enter the tax amount, not the purchase price.'),
+        _questionAmountField(2, 'For imports: how much tax did you pay at import?'),
+        if (_annexureRows['E']!.isEmpty) _questionAmountField(3, 'Enter this month’s creditable input-tax instalment only for qualifying capital goods, plant, machinery and fixed assets under PCT Chapters 84 and 85 (Annex-E). Section 16C spreads eligible tax over 12 equal monthly instalments.') else _computedLine(3, _calculate()),
+        _questionAmountField(4, 'How much input tax is directly not claimable? Include personal/non-business use, exempt or reduced/fixed-rate activity inputs, blocked items, invalid invoices, unregistered or inactive suppliers, and tax not deposited where required. For shared inputs in mixed activities, do not enter the apportionment share here; the app applies the Rule 26(4) ratio separately.'),
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(AppStrings.t('Input-tax evidence check: claim only tax supported by a valid invoice or import document in your registered name/NTN, used for taxable services, from a registered active supplier, and declared by the supplier in their return. Utility bills should be in the registered person's name or supported by acceptable evidence of business consumption. For aggregate payments exceeding Rs. 50,000 to the same person in a tax period (including sales tax but excluding utilities), use the required crossed banking instrument from the registered business bank account; verifiable online transfers and credit-card payments qualify. Credit purchases must be paid within 180 days. Do not claim further/extra tax or tax above the statutory admissible rate.'), style: const TextStyle(fontSize: 12, color: Colors.black54))),
+      ] else ...[for (final n in [1,2,3,4]) _amountField(n)],
+      _computedLine(5, _calculate()),
+      if (easy) Card(child: ListTile(
+        leading: const Icon(Icons.account_balance_wallet_outlined),
+        title: Text(AppStrings.t('BRA-confirmed credit carried forward')),
+        subtitle: Text(AppStrings.t('The prescribed BSTS-03 form says this amount is determined by the department where applicable. It is not automatically copied from an offline return.')),
+        trailing: Text(_fmt(_v(6)), style: const TextStyle(fontWeight: FontWeight.bold)),
+      )),
+      if (easy) ...[
+        _questionAmountField(6, 'Enter the input-tax credit carried forward from earlier tax periods only if BRA has determined or confirmed this amount in your official portal/assessment record. Do not calculate or carry forward an unverified balance yourself.'),
+        _questionAmountField(7, 'How much BRA sales tax was withheld from payments to you by customers? Enter only tax supported by withholding evidence.'),
+      ] else ...[for (final n in [6,7]) _amountField(n)],
+      _computedLine(8, _calculate()),
+    ]);
+  }
+
+  Widget _salesStep() {
+    final easy = _filingMode == 'easy';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(AppStrings.t(easy
+        ? 'Tell us what services you provided this month. The app works out the tax on those services and subtracts eligible tax credit from your business purchases.'
+        : 'Enter taxable service values and output tax against the return lines.')),
+      SizedBox(height: 12),
+      if (_filingMode == 'one_click') ...[
+        _computedLine(9, _calculate()),
+        _amountField(10),
+        _computedLine(11, _calculate()),
+        _computedLine(12, _calculate()),
+        _amountField(15),
+        _amountField(16),
+      ] else ...[
+        if (easy) _questionAmountField(9, 'What is the value of services you provided in Balochistan?') else _amountField(9),
+        if (easy) _questionAmountField(10, 'What is the value of services exported, if any?') else _amountField(10),
+        _outputTaxQuestion(),
+        _computedLine(11, _calculate()),
+        _computedLine(12, _calculate()),
+        if (easy) Card(child: ListTile(leading: const Icon(Icons.info_outline), title: Text(AppStrings.t('90% input-tax adjustment ceiling')), subtitle: Text(AppStrings.t('The adjusted input tax cannot exceed 90% of this month’s output tax under section 16CC. Any unused eligible input credit is shown separately as carried forward.')))),
+      ],
+      _computedLine(13, _calculate()),
+      if (_filingMode != 'one_click') ...[
+        if (_annexureRows['E']!.isNotEmpty) _computedLine(14, _calculate()) else if (easy) _questionAmountField(14, 'Is there any capital-goods credit balance?') else _amountField(14),
+        if (easy) _questionAmountField(15, 'How much tax did you collect as a withholding agent?') else _amountField(15),
+        if (easy) _questionAmountField(16, 'Is any reverse-charge tax payable?') else _amountField(16),
+      ],
+      _computedLine(17, _calculate()),
+    ]);
+  }
+
+  Widget _annexureStep() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Text(AppStrings.t('Add supporting transaction details to the relevant annexure. Each annexure can be expanded independently.')),
+    for (final entry in _annexures.entries)
+      Card(child: ExpansionTile(
+        title: Text(AppStrings.t(entry.value)),
+        subtitle: Text('${_annexureRows[entry.key]!.length} ${AppStrings.t('entries recorded')}'),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        children: [
+          Text(AppStrings.t('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.')),
+          for (final row in _annexureRows[entry.key]!)
+            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text(entry.key == 'E'
+              ? '${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Adjustable tax')} ${row['adjustableTax']} • ${AppStrings.t('Monthly instalment')} Rs. ${((double.tryParse(row['adjustableTax'] ?? '') ?? 0) / 12).toStringAsFixed(2)} • ${AppStrings.t('Balance after this instalment')} Rs. ${((double.tryParse(row['adjustableTax'] ?? '') ?? 0) - (double.tryParse(row['previousCreditClaimed'] ?? '') ?? 0) - ((double.tryParse(row['adjustableTax'] ?? '') ?? 0) / 12)).clamp(0, double.infinity).toStringAsFixed(2)}'
+              : '${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Value')} ${row['value']} • ${AppStrings.t('Tax')} ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
+          OutlinedButton.icon(onPressed: () => _addAnnexureRow(entry.key), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add annexure entry'))),
+        ],
+      )),
+  ]);
+
+  Widget _adjustmentStep() {
+    final easy = _filingMode == 'easy';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_filingMode == 'one_click') Text(AppStrings.t('Review adjustments and final amount after applying the selected service template.')),
+      if (easy) ...[
+        _questionAmountField(23, 'Are there penalties or fines to include?'),
+        _questionAmountField(24, 'Is additional tax or default surcharge due?'),
+        _questionAmountField(25, 'Do you have tax arrears from an earlier period?'),
+        _questionAmountField(27, 'Have you already paid any tax for this return period?'),
+        _questionAmountField(28, 'Has any penalty or additional tax been waived?'),
+      ] else ...[
+        for (final n in [23,24,25,27,28]) _amountField(n),
+      ],
+      if (_filingMode != 'one_click') ...[
+        if (easy) _questionAmountField(18, 'If Annex-E shows no remaining capital-goods input credit (line 14 is zero), enter the capital/fixed-asset refund amount you are claiming. The app will not allow a claim above the available credit balance.') else _amountField(18),
+      ],
+      _computedLine(22, _calculate()),
+      _computedLine(18, _calculate()),
+      _computedLine(19, _calculate()),
+      _computedLine(20, _calculate()),
+      _computedLine(21, _calculate()),
+      _computedLine(26, _calculate()),
+      _computedLine(29, _calculate()),
+      if (_period.text.trim().endsWith('-06')) Text(AppStrings.t('The prescribed BSTS-03 form places the closing credit in the end-of-year refund claim line. This is a claim entry subject to BRA determination and verification; it is not confirmation that a refund has been approved.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+      _text('Bank account for refund (if applicable)', _bankAccount),
+      Divider(height: 28),
+      _text('Authorized person name', _declarant),
+      _text('Authorized person CNIC', _declarantCnic),
+      Text(AppStrings.t('Input tax not claimed in its original period may, subject to rule 26 and the Act, be claimed in any of the six succeeding tax periods. The prior-period credit in line 6 must be the amount determined by BRA where applicable. June closing credit is reported in line 20 as an end-of-year refund claim and line 21 becomes zero, as prescribed in BSTS-03; neither entry by itself means BRA has sanctioned payment.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+      Text(AppStrings.t('I declare that, to the best of my knowledge and belief, the information in this return is correct and complete. This offline prototype does not submit the return to BRA.')),
+    ]);
+  }
+
+  Widget _stepCard(String title, String subtitle, Widget content) => Card(
+    child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      SizedBox(height: 5),
+      Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      Divider(height: 24),
+      content,
+    ])),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final titles = ['Choose filing mode', 'Taxpayer details', 'Purchases and input tax', 'Services and output tax', 'Annexures', 'Adjustments and declaration'];
+    final progress = _step == 0 ? 0.0 : _step / 5;
+    return Scaffold(
+      appBar: AppBar(title: Text(AppStrings.t('BSTS-03 • Return filing')), leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))),
+      body: Form(key: _formKey, child: Column(children: [
+        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [Expanded(child: Text('${AppStrings.t('Step')} ${_step + 1} / 6', style: const TextStyle(fontWeight: FontWeight.w700))), Text(AppStrings.t(titles[_step]), style: const TextStyle(fontSize: 12, color: Colors.black54))]),
+          SizedBox(height: 8),
+          LinearProgressIndicator(value: progress, minHeight: 6, borderRadius: BorderRadius.circular(8)),
+        ])),
+        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 20), children: [
+          if (_step == 0) _stepCard('Select how you want to file', 'Choose one mode. The three filing paths remain separate.', Column(children: [
+            for (final mode in [
+              ('easy','Easy Filing','Question-and-answer guidance with plain-language prompts.',Icons.chat_bubble_outline),
+              ('one_click','1 Click Filing','Choose a predefined tax template and enter only its required figures.',Icons.flash_on_outlined),
+              ('manual','Manual Filing','Enter the BSTS-03 numbered lines and supporting information yourself.',Icons.edit_note),
+            ])
+              Card(child: RadioListTile<String>(value: mode.$1, groupValue: _filingMode, onChanged: (v) => setState(() => _filingMode = v ?? ''), title: Text(AppStrings.t(mode.$2), style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(AppStrings.t(mode.$3)), secondary: Icon(mode.$4))),
+          ])),
+          if (_step == 1) _stepCard('Taxpayer registry', 'Confirm the identity and service details for this return.', _registryStep()),
+          if (_step == 2) _stepCard(_filingMode == 'one_click' ? 'Select tax template' : 'Purchases and input tax', _filingMode == 'easy' ? 'Answer the questions below; totals are calculated for you.' : _filingMode == 'one_click' ? 'This is the dedicated template filing path.' : 'Enter values against the relevant BSTS-03 lines.', _purchaseStep()),
+          if (_step == 3) _stepCard('Services and output tax', 'Review the service value and output tax calculation.', _salesStep()),
+          if (_step == 4) _stepCard('Annexures A–E', 'Add purchase, import, sales, export and capital-goods details.', _annexureStep()),
+          if (_step == 5) _stepCard('Final review', 'Review calculated totals and complete the declaration.', _adjustmentStep()),
+        ])),
+        SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 12), child: Row(children: [
+          if (_step > 0) Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () => setState(() => _step--), icon: const Icon(Icons.arrow_back), label: Text(AppStrings.t('Back')))),
+          if (_step > 0) SizedBox(width: 8),
+          Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () async { await _persistDraftStep(); }, icon: const Icon(Icons.save_outlined), label: Text(AppStrings.t('Save draft')))),
+          SizedBox(width: 8),
+          Expanded(child: FilledButton.icon(
+            onPressed: _busy ? null : _step == 0
+              ? (_filingMode.isEmpty ? null : () => setState(() => _step = 1))
+              : _step == 5 ? () => _save('Submitted')
+              : () async { if (!_formKey.currentState!.validate()) return; final saved = await _persistDraftStep(); if (saved && mounted) setState(() => _step++); },
+            icon: Icon(_step == 5 ? Icons.check_circle_outline : Icons.arrow_forward),
+            label: Text(AppStrings.t(_step == 5 ? 'Review & finish' : _step == 0 ? 'Start filing' : 'Next step')),
+          )),
+        ]))),
+      ])),
+    );
+  }
+
+}
+).hasMatch(v?.trim() ?? '')
+          ? null
+          : 'Enter a valid tax period in YYYY-MM format',
+    ),
+  ]);
+
+  Widget _purchaseStep() {
+    if (_filingMode == 'one_click') {
+      final templates = braTaxTemplates;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(AppStrings.t('Choose the predefined service treatment that applies to this taxpayer. This mode is exclusively template-based; it does not show Easy or Manual filing questions.')),
+        SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          value: _selectedTaxTemplateId ?? '',
+          isExpanded: true,
+          decoration: InputDecoration(labelText: AppStrings.t('1 Click Filing template')),
+          items: [DropdownMenuItem(value: '', child: Text(AppStrings.t('Select a service / taxpayer template'))), for (final t in templates) DropdownMenuItem(value: t.id, child: Text(t.title))],
+          onChanged: (v) => setState(() { _selectedTaxTemplateId = v == null || v.isEmpty ? null : v; _eligibilityConfirmed = false; }),
+        ),
+        if (_selectedTaxTemplate case final t?) ...[
+          SizedBox(height: 12),
+          Text('${AppStrings.t('Tariff heading:')} ${AppStrings.t(t.tariffHeading)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(t.formulaLabel),
+          Text(t.conditions),
+          Text('${AppStrings.t('Legal basis:')} ${AppStrings.t(t.legalBasis)}', style: const TextStyle(fontSize: 12)),
+          if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
+            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${AppStrings.t('Number of')} ${AppStrings.t(t.unitLabel)}'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
+          TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
+          if (t.requiresConfirmation) CheckboxListTile(contentPadding: EdgeInsets.zero, value: _eligibilityConfirmed, onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false), title: Text(AppStrings.t('I confirm that this service meets the stated legal conditions'))),
+          Card(child: ListTile(title: Text(AppStrings.t('Calculated output tax • BSTS-03 line 11')), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
+        ],
+        Divider(height: 28),
+        Text(AppStrings.t('Additional input tax figures'), style: TextStyle(fontWeight: FontWeight.w700)),
+        Text(AppStrings.t('The selected template calculates the service tax only. Enter any separately claimable input-tax figures that apply.'), style: TextStyle(fontSize: 12, color: Colors.black54)),
+        for (final n in [1,2,3,4,6,7]) _amountField(n),
+        _computedLine(5, _calculate()),
+        _computedLine(8, _calculate()),
+      ]);
+    }
+    final easy = _filingMode == 'easy';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(AppStrings.t(easy ? 'Answer each question in plain language. The app maps your answers to the BSTS-03 numbered lines.' : 'Enter the corresponding amounts directly against the BSTS-03 line numbers.')),
+      SizedBox(height: 12),
+      if (easy) ...[
+        _questionAmountField(1, 'What is the input tax on domestic purchases this month?'),
+        _questionAmountField(2, 'What is the input tax on imports this month?'),
+        _questionAmountField(3, 'What is the input tax on capital goods?'),
+        _questionAmountField(4, 'How much input tax is not claimable?'),
+      ] else ...[for (final n in [1,2,3,4]) _amountField(n)],
+      _computedLine(5, _calculate()),
+      if (easy) ...[
+        _questionAmountField(6, 'Is there input-tax credit brought forward?'),
+        _questionAmountField(7, 'How much tax was withheld by customers?'),
+      ] else ...[for (final n in [6,7]) _amountField(n)],
+      _computedLine(8, _calculate()),
+    ]);
+  }
+
+  Widget _salesStep() {
+    final easy = _filingMode == 'easy';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(AppStrings.t(easy ? 'Tell us about services supplied and output tax.' : 'Enter taxable service values and output tax against the return lines.')),
+      SizedBox(height: 12),
+      if (_filingMode == 'one_click') ...[
+        _computedLine(9, _calculate()),
+        _amountField(10),
+        _computedLine(11, _calculate()),
+        _computedLine(12, _calculate()),
+        _amountField(15),
+        _amountField(16),
+      ] else ...[
+        if (easy) _questionAmountField(9, 'What is the value of services you provided in Balochistan?') else _amountField(9),
+        if (easy) _questionAmountField(10, 'What is the value of services exported, if any?') else _amountField(10),
+        _outputTaxQuestion(),
+        _computedLine(11, _calculate()),
+        if (easy) _questionAmountField(12, 'What other admissible input tax can you claim?') else _amountField(12),
+      ],
+      _computedLine(13, _calculate()),
+      if (_filingMode != 'one_click') ...[
+        if (easy) _questionAmountField(14, 'Is there any capital-goods credit balance?') else _amountField(14),
+        if (easy) _questionAmountField(15, 'How much tax did you collect as a withholding agent?') else _amountField(15),
+        if (easy) _questionAmountField(16, 'Is any reverse-charge tax payable?') else _amountField(16),
+      ],
+      _computedLine(17, _calculate()),
+    ]);
+  }
+
+  Widget _annexureStep() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Text(AppStrings.t('Add supporting transaction details to the relevant annexure. Each annexure can be expanded independently.')),
+    for (final entry in _annexures.entries)
+      Card(child: ExpansionTile(
+        title: Text(entry.value),
+        subtitle: Text('${_annexureRows[entry.key]!.length} ${AppStrings.t('entries recorded')}'),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        children: [
+          Text(AppStrings.t('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.')),
+          for (final row in _annexureRows[entry.key]!)
+            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text(entry.key == 'E'
+              ? '${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Adjustable tax')} Rs. ${row['adjustableTax']} • ${AppStrings.t('Monthly instalment')} Rs. ${((double.tryParse(row['adjustableTax'] ?? '') ?? 0) / 12).toStringAsFixed(2)} • ${AppStrings.t('Balance after this instalment')} Rs. ${((double.tryParse(row['adjustableTax'] ?? '') ?? 0) - (double.tryParse(row['previousCreditClaimed'] ?? '') ?? 0) - ((double.tryParse(row['adjustableTax'] ?? '') ?? 0) / 12)).clamp(0, double.infinity).toStringAsFixed(2)}'
+              : '${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Value')} ${row['value']} • ${AppStrings.t('Tax')} ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
+          OutlinedButton.icon(onPressed: () => _addAnnexureRow(entry.key), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add annexure entry'))),
+        ],
+      )),
+  ]);
+
+  Widget _adjustmentStep() {
+    final easy = _filingMode == 'easy';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_filingMode == 'one_click') Text(AppStrings.t('Review adjustments and final amount after applying the selected service template.')),
+      if (easy) ...[
+        _questionAmountField(23, 'Are there penalties or fines to include?'),
+        _questionAmountField(24, 'Is additional tax or default surcharge due?'),
+        _questionAmountField(25, 'Do you have tax arrears from an earlier period?'),
+        _questionAmountField(27, 'Have you already paid any tax for this return period?'),
+        _questionAmountField(28, 'Has any penalty or additional tax been waived?'),
+      ] else ...[
+        for (final n in [23,24,25,27,28]) _amountField(n),
+      ],
+      _computedLine(22, _calculate()),
+      _computedLine(26, _calculate()),
+      _computedLine(29, _calculate()),
+      _registryValue('Registered bank account for refund', _bankAccount.text),
+      Divider(height: 28),
+      _registryValue('Registered authorised person', _declarant.text),
+      _registryValue('Authorised person CNIC', _declarantCnic.text),
+      Text(AppStrings.t('I declare that, to the best of my knowledge and belief, the information in this return is correct and complete. This offline prototype does not submit the return to BRA.')),
+    ]);
+  }
+
+  Widget _stepCard(String title, String subtitle, Widget content) => Card(
+    child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      SizedBox(height: 5),
+      Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      Divider(height: 24),
+      content,
+    ])),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final titles = ['Choose filing mode', 'Taxpayer details', 'Purchases and input tax', 'Services and output tax', 'Annexures', 'Adjustments and declaration'];
+    final progress = _step == 0 ? 0.0 : _step / 5;
+    return Scaffold(
+      appBar: AppBar(title: Text(AppStrings.t('BSTS-03 • Return filing')), leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))),
+      body: Form(key: _formKey, child: Column(children: [
+        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [Expanded(child: Text('${AppStrings.t('Step')} ${_step + 1} ${AppStrings.t('of')} 6', style: const TextStyle(fontWeight: FontWeight.w700))), Text(AppStrings.t(titles[_step]), style: const TextStyle(fontSize: 12, color: Colors.black54))]),
+          SizedBox(height: 8),
+          LinearProgressIndicator(value: progress, minHeight: 6, borderRadius: BorderRadius.circular(8)),
+        ])),
+        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 20), children: [
+          if (_step == 0) _stepCard('Select how you want to file', 'Choose one mode. The three filing paths remain separate.', Column(children: [
+            for (final mode in [
+              ('easy','Easy Filing','Question-and-answer guidance with plain-language prompts.',Icons.chat_bubble_outline),
+              ('one_click','1 Click Filing','Choose a predefined tax template and enter only its required figures.',Icons.flash_on_outlined),
+              ('manual','Manual Filing','Enter the BSTS-03 numbered lines and supporting information yourself.',Icons.edit_note),
+            ])
+              Card(child: RadioListTile<String>(value: mode.$1, groupValue: _filingMode, onChanged: (v) => setState(() => _filingMode = v ?? ''), title: Text(AppStrings.t(mode.$2), style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(AppStrings.t(mode.$3)), secondary: Icon(mode.$4))),
+          ])),
+          if (_step == 1) _stepCard('Taxpayer registry', 'Confirm the identity and service details for this return.', _registryStep()),
+          if (_step == 2) _stepCard(_filingMode == 'one_click' ? 'Select tax template' : 'Purchases and input tax', _filingMode == 'easy' ? 'Answer the questions below; totals are calculated for you.' : _filingMode == 'one_click' ? 'This is the dedicated template filing path.' : 'Enter values against the relevant BSTS-03 lines.', _purchaseStep()),
+          if (_step == 3) _stepCard('Services and output tax', 'Review the service value and output tax calculation.', _salesStep()),
+          if (_step == 4) _stepCard('Annexures A–E', 'Add purchase, import, sales, export and capital-goods details.', _annexureStep()),
+          if (_step == 5) _stepCard('Final review', 'Review calculated totals and complete the declaration.', _adjustmentStep()),
+        ])),
+        SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 12), child: Row(children: [
+          if (_step > 0) Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () => setState(() => _step--), icon: const Icon(Icons.arrow_back), label: Text(AppStrings.t('Back')))),
+          if (_step > 0) SizedBox(width: 8),
+          Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () async { await _persistDraftStep(); }, icon: const Icon(Icons.save_outlined), label: Text(AppStrings.t('Save draft')))),
+          SizedBox(width: 8),
+          Expanded(child: FilledButton.icon(
+            onPressed: _busy ? null : _step == 0
+              ? (_filingMode.isEmpty ? null : () => setState(() => _step = 1))
+              : _step == 5 ? () => _save('Submitted')
+              : () async { if (!_formKey.currentState!.validate()) return; final saved = await _persistDraftStep(); if (saved && mounted) setState(() => _step++); },
+            icon: Icon(_step == 5 ? Icons.check_circle_outline : Icons.arrow_forward),
+            label: Text(AppStrings.t(_step == 5 ? 'Review & finish' : _step == 0 ? 'Start filing' : 'Next step')),
+          )),
+        ]))),
+      ])),
+    );
+  }
+
+}
+).hasMatch(v?.trim() ?? '') ? null : 'Use YYYY-MM'),
+    _registryValue('Submission date (system generated)', _submissionDate.text),
+    SizedBox(height: 8),
+    Text(AppStrings.t('Need to change a registered particular? Use Profile → Particular Update Form.')),
+  ]);
+
+  Widget _purchaseStep() {
+    if (_filingMode == 'one_click') {
+      final templates = braTaxTemplates;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(AppStrings.t('Choose the predefined service treatment that applies to this taxpayer. This mode is exclusively template-based; it does not show Easy or Manual filing questions.')),
+        SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          value: _selectedTaxTemplateId ?? '',
+          isExpanded: true,
+          decoration: InputDecoration(labelText: AppStrings.t('1 Click Filing template')),
+          items: [DropdownMenuItem(value: '', child: Text(AppStrings.t('Select a service / taxpayer template'))), for (final t in templates) DropdownMenuItem(value: t.id, child: Text(t.title))],
+          onChanged: (v) => setState(() { _selectedTaxTemplateId = v == null || v.isEmpty ? null : v; _eligibilityConfirmed = false; }),
+        ),
+        if (_selectedTaxTemplate case final t?) ...[
+          SizedBox(height: 12),
+          Text('${AppStrings.t('Tariff heading:')} ${AppStrings.t(t.tariffHeading)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(t.formulaLabel),
+          Text(t.conditions),
+          Text('${AppStrings.t('Legal basis:')} ${AppStrings.t(t.legalBasis)}', style: const TextStyle(fontSize: 12)),
+          if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
+            TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${AppStrings.t('Number of')} ${AppStrings.t(t.unitLabel)}'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
+          TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
+          if (t.requiresConfirmation) CheckboxListTile(contentPadding: EdgeInsets.zero, value: _eligibilityConfirmed, onChanged: (v) => setState(() => _eligibilityConfirmed = v ?? false), title: Text(AppStrings.t('I confirm that this service meets the stated legal conditions'))),
+          Card(child: ListTile(title: Text(AppStrings.t('Calculated output tax • BSTS-03 line 11')), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
+        ],
+        Divider(height: 28),
+        Text(AppStrings.t('Additional input tax figures'), style: TextStyle(fontWeight: FontWeight.w700)),
+        Text(AppStrings.t('The selected template calculates the service tax only. Enter any separately claimable input-tax figures that apply.'), style: TextStyle(fontSize: 12, color: Colors.black54)),
+        for (final n in [1,2,3,4,6,7]) _amountField(n),
+        _computedLine(5, _calculate()),
+        _computedLine(8, _calculate()),
+      ]);
+    }
+    final easy = _filingMode == 'easy';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(AppStrings.t(easy ? 'Answer each question in plain language. The app maps your answers to the BSTS-03 numbered lines.' : 'Enter the corresponding amounts directly against the BSTS-03 line numbers.')),
+      SizedBox(height: 12),
+      if (easy) ...[
+        _questionAmountField(1, 'What is the input tax on domestic purchases this month?'),
+        _questionAmountField(2, 'What is the input tax on imports this month?'),
+        _questionAmountField(3, 'What is the input tax on capital goods?'),
+        _questionAmountField(4, 'How much input tax is not claimable?'),
+      ] else ...[for (final n in [1,2,3,4]) _amountField(n)],
+      _computedLine(5, _calculate()),
+      if (easy) ...[
+        _questionAmountField(6, 'Is there input-tax credit brought forward?'),
+        _questionAmountField(7, 'How much tax was withheld by customers?'),
+      ] else ...[for (final n in [6,7]) _amountField(n)],
+      _computedLine(8, _calculate()),
+    ]);
+  }
+
+  Widget _salesStep() {
+    final easy = _filingMode == 'easy';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(AppStrings.t(easy ? 'Tell us about services supplied and output tax.' : 'Enter taxable service values and output tax against the return lines.')),
+      SizedBox(height: 12),
+      if (_filingMode == 'one_click') ...[
+        _computedLine(9, _calculate()),
+        _amountField(10),
+        _computedLine(11, _calculate()),
+        _amountField(12),
+        _amountField(14),
+        _amountField(15),
+        _amountField(16),
+        _amountField(18),
+      ] else ...[
+        if (easy) _questionAmountField(9, 'What is the value of services you provided in Balochistan?') else _amountField(9),
+        if (easy) _questionAmountField(10, 'What is the value of services exported, if any?') else _amountField(10),
+        _outputTaxQuestion(),
+        _computedLine(11, _calculate()),
+        if (easy) _questionAmountField(12, 'What other admissible input tax can you claim?') else _amountField(12),
+      ],
+      _computedLine(13, _calculate()),
+      if (_filingMode != 'one_click') ...[
+        if (easy) _questionAmountField(14, 'Is there any capital-goods credit balance?') else _amountField(14),
+        if (easy) _questionAmountField(15, 'How much tax did you collect as a withholding agent?') else _amountField(15),
+        if (easy) _questionAmountField(16, 'Is any reverse-charge tax payable?') else _amountField(16),
+      ],
+      _computedLine(17, _calculate()),
+    ]);
+  }
+
+  Widget _annexureStep() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Text(AppStrings.t('Add supporting transaction details to the relevant annexure. Each annexure can be expanded independently.')),
+    for (final entry in _annexures.entries)
+      Card(child: ExpansionTile(
+        title: Text(entry.value),
+        subtitle: Text('${_annexureRows[entry.key]!.length} ${AppStrings.t('entries recorded')}'),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        children: [
+          Text(AppStrings.t('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.')),
+          for (final row in _annexureRows[entry.key]!)
+            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text('${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Value')} ${row['value']} • ${AppStrings.t('Tax')} ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
+          OutlinedButton.icon(onPressed: () => _addAnnexureRow(entry.key), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add annexure entry'))),
+        ],
+      )),
+  ]);
+
+  Widget _adjustmentStep() {
+    final easy = _filingMode == 'easy';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_filingMode == 'one_click') Text(AppStrings.t('Review adjustments and final amount after applying the selected service template.')),
+      if (easy) ...[
+        _questionAmountField(23, 'Are there penalties or fines to include?'),
+        _questionAmountField(24, 'Is additional tax or default surcharge due?'),
+        _questionAmountField(25, 'Do you have tax arrears from an earlier period?'),
+        _questionAmountField(27, 'Have you already paid any tax for this return period?'),
+        _questionAmountField(28, 'Has any penalty or additional tax been waived?'),
+      ] else ...[
+        for (final n in [23,24,25,27,28]) _amountField(n),
+      ],
+      _computedLine(22, _calculate()),
+      _computedLine(26, _calculate()),
+      _computedLine(29, _calculate()),
+      _text('Bank account for refund (if applicable)', _bankAccount),
+      Divider(height: 28),
+      _text('Authorized person name', _declarant),
+      _text('Authorized person CNIC', _declarantCnic),
+      Text(AppStrings.t('I declare that, to the best of my knowledge and belief, the information in this return is correct and complete. This offline prototype does not submit the return to BRA.')),
+    ]);
+  }
+
+  Widget _stepCard(String title, String subtitle, Widget content) => Card(
+    child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      SizedBox(height: 5),
+      Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      Divider(height: 24),
+      content,
+    ])),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final titles = ['Choose filing mode', 'Taxpayer details', 'Purchases and input tax', 'Services and output tax', 'Annexures', 'Adjustments and declaration'];
+    final progress = _step == 0 ? 0.0 : _step / 5;
+    return Scaffold(
+      appBar: AppBar(title: Text(AppStrings.t('BSTS-03 • Return filing')), leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))),
+      body: Form(key: _formKey, child: Column(children: [
+        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [Expanded(child: Text('${AppStrings.t('Step')} ${_step + 1} ${AppStrings.t('of')} 6', style: const TextStyle(fontWeight: FontWeight.w700))), Text(AppStrings.t(titles[_step]), style: const TextStyle(fontSize: 12, color: Colors.black54))]),
+          SizedBox(height: 8),
+          LinearProgressIndicator(value: progress, minHeight: 6, borderRadius: BorderRadius.circular(8)),
+        ])),
+        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 20), children: [
+          if (_step == 0) _stepCard('Select how you want to file', 'Choose one mode. The three filing paths remain separate.', Column(children: [
+            for (final mode in [
+              ('easy','Easy Filing','Question-and-answer guidance with plain-language prompts.',Icons.chat_bubble_outline),
+              ('one_click','1 Click Filing','Choose a predefined tax template and enter only its required figures.',Icons.flash_on_outlined),
+              ('manual','Manual Filing','Enter the BSTS-03 numbered lines and supporting information yourself.',Icons.edit_note),
+            ])
+              Card(child: RadioListTile<String>(value: mode.$1, groupValue: _filingMode, onChanged: (v) => setState(() => _filingMode = v ?? ''), title: Text(AppStrings.t(mode.$2), style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(AppStrings.t(mode.$3)), secondary: Icon(mode.$4))),
+          ])),
+          if (_step == 1) _stepCard('Taxpayer registry', 'Confirm the identity and service details for this return.', _registryStep()),
+          if (_step == 2) _stepCard(_filingMode == 'one_click' ? 'Select tax template' : 'Purchases and input tax', _filingMode == 'easy' ? 'Answer the questions below; totals are calculated for you.' : _filingMode == 'one_click' ? 'This is the dedicated template filing path.' : 'Enter values against the relevant BSTS-03 lines.', _purchaseStep()),
+          if (_step == 3) _stepCard('Services and output tax', 'Review the service value and output tax calculation.', _salesStep()),
+          if (_step == 4) _stepCard('Annexures A–E', 'Add purchase, import, sales, export and capital-goods details.', _annexureStep()),
+          if (_step == 5) _stepCard('Final review', 'Review calculated totals and complete the declaration.', _adjustmentStep()),
+        ])),
+        SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 12), child: Row(children: [
+          if (_step > 0) Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () => setState(() => _step--), icon: const Icon(Icons.arrow_back), label: Text(AppStrings.t('Back')))),
+          if (_step > 0) SizedBox(width: 8),
+          Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () async { await _persistDraftStep(); }, icon: const Icon(Icons.save_outlined), label: Text(AppStrings.t('Save draft')))),
+          SizedBox(width: 8),
+          Expanded(child: FilledButton.icon(
+            onPressed: _busy ? null : _step == 0
+              ? (_filingMode.isEmpty ? null : () => setState(() => _step = 1))
+              : _step == 5 ? () => _save('Submitted')
+              : () async { if (!_formKey.currentState!.validate()) return; final saved = await _persistDraftStep(); if (saved && mounted) setState(() => _step++); },
+            icon: Icon(_step == 5 ? Icons.check_circle_outline : Icons.arrow_forward),
+            label: Text(AppStrings.t(_step == 5 ? 'Review & finish' : _step == 0 ? 'Start filing' : 'Next step')),
+          )),
+        ]))),
+      ])),
+    );
+  }
+
+}
+).firstMatch(_period.text.trim());
+        if (documentDate == null || row['documentNumber']!.isEmpty || taxPeriod == null) {
+          for (final c in fields.values) { c.dispose(); }
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter a valid document date and invoice or goods-declaration number.'))));
+          return;
+        }
+        if (key != 'E') {
+          final monthsOld = (int.parse(taxPeriod.group(1)!) - documentDate.year) * 12 +
+              (int.parse(taxPeriod.group(2)!) - documentDate.month);
+          if (monthsOld < 0 || monthsOld > 6) {
+            for (final c in fields.values) { c.dispose(); }
+            if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('This purchase invoice or import declaration is outside the current period and six succeeding tax-period claim window under Rule 26(1).'))));
+            return;
+          }
         }
       }
       if (key == 'E') {
