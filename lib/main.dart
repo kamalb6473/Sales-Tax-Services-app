@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/tax_database.dart';
 import 'app_strings.dart';
 import 'screens/app_shell.dart';
@@ -18,7 +19,13 @@ class SalesTaxApp extends StatelessWidget {
   Widget build(BuildContext context) {
     const navy = Color(0xFF0B2340);
     const teal = Color(0xFF087044);
-    return MaterialApp(
+    return ValueListenableBuilder<Locale>(
+      valueListenable: AppStrings.localeNotifier,
+      builder: (context, locale, _) => MaterialApp(
+      locale: locale,
+      supportedLocales: const [Locale('en'), Locale('ur')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+
       title: 'BRA e-Portal',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -60,6 +67,6 @@ class SalesTaxApp extends StatelessWidget {
         ),
       ),
       home: const AppShell(),
-    );
+    ));
   }
 }
