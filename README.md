@@ -32,7 +32,7 @@ The app uses a restrained navy and revenue-green palette with a soft green-grey 
 
 Each return stage can be saved locally as a draft. Drafts are keyed to taxpayer and tax period, updated as the user progresses, and can be reopened from return history to continue editing. The final action stores the return as a local submitted demonstration record only.
 
-The staff drawer provides Overview, Return mega register, All returns, Issue notices, Payments and Search payments. Administrators additionally have Users, Taxpayers and Revenue monitoring. The mega register can select historical years from 2018 onward. Revenue monitoring compares adjacent months where both submitted-return records exist; it flags a reported decline of 20% or more and does not treat missing filing months as zero revenue.
+The staff drawer provides Overview, Return mega register, All returns, Issue notices, Payments and Search payments. Administrators additionally have Users, Taxpayers and Revenue monitoring. The mega register can select historical years from 2018 onward. Revenue monitoring compares adjacent months where both submitted-return records exist; it flags any reported month-on-month decline and does not treat missing filing months as zero revenue.
 
 All staff and administrator functions operate on the same device-local SQLite data. Notices are local records, payment records are simulated, and revenue charts are based on locally saved returns. None of these screens are connected to BRA or a bank.
 
