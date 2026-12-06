@@ -849,5 +849,16 @@
   "Not filed - no return record": "Not filed - no return record",
   "Annual return archive saved successfully.": "Annual return archive saved successfully.",
   "Could not export annual returns:": "Could not export annual returns:",
-  "entries": "entries"
+  "entries": "entries",
+  "Enter what you purchased.": "Enter what you purchased.",
+  "Enter the customer or seller name.": "Enter the customer or seller name.",
+  "Enter the NTN or select the unregistered option.": "Enter the NTN or select the unregistered option.",
+  "Enter the invoice number.": "Enter the invoice number.",
+  "Enter a valid invoice date as YYYY-MM-DD.": "Enter a valid invoice date as YYYY-MM-DD.",
+  "Enter an amount greater than zero.": "Enter an amount greater than zero.",
+  "Enter a valid non-negative tax amount.": "Enter a valid non-negative tax amount.",
+  "Enter a valid non-negative withholding amount.": "Enter a valid non-negative withholding amount.",
+  "Select a valid five-digit CPC service code before adding this customer.": "Select a valid five-digit CPC service code before adding this customer.",
+  "Please correct the highlighted fields and try again.": "Please correct the highlighted fields and try again.",
+  "Could not load the CPC tax rate:": "Could not load the CPC tax rate:"
 }
