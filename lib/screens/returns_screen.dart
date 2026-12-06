@@ -275,13 +275,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'cpcVersion': service['cpcVersion']?.toString() ?? 'UN CPC Version 1.1',
     };
     final accounts = registration['bankAccounts'] as List? ?? [];
-    if (accounts.isNotEmpty) _bankAccount.text = accounts.first['account']?.toString() ?? '';
     final declarant = registration['declaration'] as Map? ?? {};
-    _declarant.text = declarant['name']?.toString() ?? '';
-    _declarantCnic.text = declarant['cnic']?.toString() ?? '';
-    _declarant = TextEditingController();
-    _declarantCnic = TextEditingController();
-    _bankAccount = TextEditingController();
+    _declarant = TextEditingController(text: declarant['name']?.toString() ?? '');
+    _declarantCnic = TextEditingController(text: declarant['cnic']?.toString() ?? '');
+    _bankAccount = TextEditingController(text: accounts.isNotEmpty ? (accounts.first['account']?.toString() ?? '') : '');
     _submissionDate = TextEditingController(text: DateTime.now().toIso8601String().split('T').first);
     _grossServiceReceipts = TextEditingController(text: '0');
     _templateUnits = TextEditingController(text: '1');
@@ -296,7 +293,6 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       _step = ((saved['step'] as num?)?.toInt() ?? 1).clamp(1, 5).toInt();
       _period.text = saved['period']?.toString() ?? _period.text;
       _returnType = registry['returnType']?.toString() ?? _returnType;
-      _submissionDate.text = registry['submissionDate']?.toString() ?? _submissionDate.text;
       _selectedTaxTemplateId = registry['taxTemplateId']?.toString();
       _eligibilityConfirmed = registry['templateEligibilityConfirmed'] == true;
       _grossServiceReceipts.text = registry['grossServiceReceipts']?.toString() ?? '0';
