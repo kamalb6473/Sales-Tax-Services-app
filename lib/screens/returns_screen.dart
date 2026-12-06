@@ -1209,7 +1209,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               return;
             }
             Navigator.pop(ctx, {
-              'party': unregistered && isSale ? 'Unregistered customer' : controllers['name']!.text.trim(), 'identifier': unregistered ? '' : controllers['ntn']!.text.trim(),
+              'party': unregistered && isSale ? 'Unregistered customer' : controllers['name']!.text.trim(), 'identifier': unregistered && isSale ? '9999999-1' : (unregistered ? '' : controllers['ntn']!.text.trim()),
               'value': amount.toString(), 'tax': tax.toString(), 'withheld': (wh ?? 0).toString(),
               'documentType': isSale ? 'Service invoice' : 'Purchase invoice',
               'documentNumber': isSale ? 'EASY-C-${DateTime.now().microsecondsSinceEpoch}' : controllers['invoice']!.text.trim(),
@@ -1321,7 +1321,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(AppStrings.t('Add each customer. If the customer is unregistered or you do not know the NTN, choose that option and enter only the amount.')),
           for (final r in _annexureRows['C']!) ListTile(title: Text(r['party'] ?? ''),
-            subtitle: Text('Rs. ${r['value']} • ${r['identifier']!.isEmpty ? AppStrings.t('Unregistered') : r['identifier']}'),
+            subtitle: Text('Rs. ${r['value']} • ${(r['identifier']!.isEmpty || r['identifier'] == '9999999-1') ? AppStrings.t('Unregistered') : r['identifier']}'),
             trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows['C']!.remove(r)))),
           OutlinedButton.icon(onPressed: () => _addSimpleEntry('customer'), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add customer'))),
         ]);
