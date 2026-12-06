@@ -489,7 +489,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             onChanged: (_) => setState(() {}),
             validator: (value) {
               final amount = double.tryParse(value ?? '');
-              return amount == null || amount < 0 ? 'Enter a non-negative amount' : null;
+              return amount == null || amount < 0 ? AppStrings.t('Enter a non-negative amount') : null;
             },
           ),
           if (hasAnnexureC)
@@ -767,7 +767,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   Widget _registryValue(String label, String value) => Card(
     child: ListTile(
       dense: true,
-      title: Text(label, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+      title: Text(AppStrings.t(label), style: const TextStyle(fontSize: 12, color: Colors.black54)),
       subtitle: Text(value.trim().isEmpty ? AppStrings.t('Not recorded in taxpayer register') : AppStrings.t(value), style: const TextStyle(fontWeight: FontWeight.w700)),
       trailing: const Icon(Icons.lock_outline, size: 17),
     ),
@@ -961,7 +961,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         children: [
           Text(AppStrings.t('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.')),
           for (final row in _annexureRows[entry.key]!)
-            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text(entry.key == 'E'
+            ListTile(title: Text(row['party']!.isEmpty ? AppStrings.t('Unnamed transaction') : row['party']!), subtitle: Text(entry.key == 'E'
               ? '${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Adjustable tax')} ${row['adjustableTax']} • ${AppStrings.t('Monthly instalment')} Rs. ${((double.tryParse(row['adjustableTax'] ?? '') ?? 0) / 12).toStringAsFixed(2)} • ${AppStrings.t('Balance after this instalment')} Rs. ${((double.tryParse(row['adjustableTax'] ?? '') ?? 0) - (double.tryParse(row['previousCreditClaimed'] ?? '') ?? 0) - ((double.tryParse(row['adjustableTax'] ?? '') ?? 0) / 12)).clamp(0, double.infinity).toStringAsFixed(2)}'
               : '${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Value')} ${row['value']} • ${AppStrings.t('Tax')} ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
           OutlinedButton.icon(onPressed: () => _addAnnexureRow(entry.key), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add annexure entry'))),
@@ -1004,9 +1004,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Widget _stepCard(String title, String subtitle, Widget content) => Card(
     child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      Text(AppStrings.t(title), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       SizedBox(height: 5),
-      Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      Text(AppStrings.t(subtitle), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       Divider(height: 24),
       content,
     ])),
