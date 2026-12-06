@@ -171,7 +171,7 @@ class _AuthScreenState extends State<AuthScreen> {
           if (!staffMode) OutlinedButton.icon(onPressed: busy ? null : openRegistration,
             icon: const Icon(Icons.person_add_alt_1), label: Text(AppStrings.t('New taxpayer? Register using BRA BSTS-01'))),
           SizedBox(height: 12),
-          Text(staffMode ? 'First-run administrator setup • Change the temporary password at sign-in' : 'Demo taxpayer: demo@taxpayer.pk  •  Demo@123', textAlign: TextAlign.center,
+          Text(AppStrings.t(staffMode ? 'First-run administrator setup • Change the temporary password at sign-in' : 'Demo taxpayer: demo@taxpayer.pk  •  Demo@123'), textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey)),
           SizedBox(height: 12),
           Text(AppStrings.t('Independent offline prototype only. Not developed, operated, endorsed or authorised by BRA. This app is NOT connected to the official eBRA website. Registration is stored locally and is not submitted to BRA.'),
@@ -224,7 +224,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
       controller: c[key], keyboardType: type, maxLines: lines,
       decoration: InputDecoration(labelText: AppStrings.t(label), border: const OutlineInputBorder()),
-      validator: required ? (v) => v == null || v.trim().isEmpty ? 'This field is required' : null : null,
+      validator: required ? (v) => v == null || v.trim().isEmpty ? AppStrings.t('This field is required') : null : null,
     ));
   Widget choice(String label, String selected, List<String> options, ValueChanged<String?> changed) =>
     Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
