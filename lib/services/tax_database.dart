@@ -191,8 +191,11 @@ class TaxDatabase {
     return result.first;
   }
 
-  Future<int> saveReturn(Map<String,dynamic> data) async =>
-    (await database).insert('returns', data);
+  Future<int> saveReturn(Map<String,dynamic> data) async {
+    final id = await (await database).insert('returns', data);
+    await _syncCreditBalance(data, id);
+    return id;
+  }
 
   Future<int> saveReturnDraft(Map<String, dynamic> data, {int? draftId}) async {
     final db = await database;
@@ -219,11 +222,26 @@ class TaxDatabase {
 
   Future<void> updateReturnRecord(int id, Map<String, dynamic> data) async {
     await (await database).update('returns', data, where: 'id = ?', whereArgs: [id]);
+    await _syncCreditBalance(data, id);
   }
 
   Future<bool> returnPeriodExists(int taxpayerId, String period) async {
     final found = await (await database).query('returns', columns:['id'], where:'taxpayer_id = ? AND period = ?', whereArgs:[taxpayerId, period], limit:1);
     return found.isNotEmpty;
+  }
+
+  Future<void> _syncCreditBalance(Map<String, dynamic> data, int returnId) async {
+    if (data['status'] != 'Submitted') return;
+    final form = jsonDecode(data['form_data'] as String? ?? '{}') as Map<String, dynamic>;
+    final lines = Map<String, dynamic>.from(form['lines'] as Map? ?? {});
+    final balance = (lines['21'] as num?)?.toDouble() ?? 0;
+    await (await database).insert('tax_credit_balances', {
+      'taxpayer_id': data['taxpayer_id'],
+      'period': data['period'],
+      'amount': balance,
+      'source_return_id': returnId,
+      'updated_at': DateTime.now().toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   /// Gets the unused eligible credit from the immediately preceding submitted month.
@@ -234,14 +252,9 @@ class TaxDatabase {
     var month = int.parse(match.group(2)!)-1;
     if (month == 0) { month=12; year--; }
     final previous = '${year.toString().padLeft(4,'0')}-${month.toString().padLeft(2,'0')}';
-    final rows = await (await database).query('returns', columns:['form_data'],
-      where:'taxpayer_id = ? AND period = ? AND status = ?', whereArgs:[taxpayerId,previous,'Submitted'], orderBy:'id DESC', limit:1);
-    if (rows.isEmpty) return 0;
-    try {
-      final data = jsonDecode(rows.first['form_data'] as String? ?? '{}') as Map<String,dynamic>;
-      final lines = Map<String,dynamic>.from(data['lines'] as Map? ?? {});
-      return (lines['21'] as num?)?.toDouble() ?? 0;
-    } catch (_) { return 0; }
+    final rows = await (await database).query('tax_credit_balances', columns:['amount'],
+      where:'taxpayer_id = ? AND period = ?', whereArgs:[taxpayerId,previous], limit:1);
+    return rows.isEmpty ? 0 : (rows.first['amount'] as num?)?.toDouble() ?? 0;
   }
 
   Future<void> updateReturnStatus(int id, String status) async {
