@@ -307,6 +307,14 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         _annexureRows[key]!.addAll((annexures[key] as List? ?? []).map((row) => Map<String, String>.from(row as Map)));
       }
     }
+    if (saved == null) _loadPreviousMonthCredit();
+  }
+
+  Future<void> _loadPreviousMonthCredit() async {
+    final amount = await TaxDatabase.instance.previousPeriodCredit(widget.user['id'] as int, _period.text.trim());
+    if (!mounted || widget.initialData != null) return;
+    _amounts[6]!.text = amount.toStringAsFixed(2);
+    setState(() {});
   }
 
   @override
@@ -688,14 +696,22 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       Text(easy ? 'Answer each question in plain language. The app maps your answers to the BSTS-03 numbered lines.' : 'Enter the corresponding amounts directly against the BSTS-03 line numbers.'),
       const SizedBox(height: 12),
       if (easy) ...[
-        _questionAmountField(1, 'What is the input tax on domestic purchases this month?'),
-        _questionAmountField(2, 'What is the input tax on imports this month?'),
-        _questionAmountField(3, 'What is the input tax on capital goods?'),
-        _questionAmountField(4, 'How much input tax is not claimable?'),
+        const Text('Did you buy any goods or services this month that you used to provide your own services? Add each purchase in Annexure A so its supplier, invoice and tax details can be recorded.'),
+        const SizedBox(height: 8),
+        _questionAmountField(1, 'For purchases made in Pakistan: how much sales tax is shown on the supplier invoices? Enter the tax amount, not the purchase price.'),
+        _questionAmountField(2, 'For imports: how much tax did you pay at import?'),
+        _questionAmountField(3, 'How much tax did you pay on equipment, machinery or other major business assets?'),
+        _questionAmountField(4, 'Is any of the tax above not allowed as a tax credit? If yes, enter that amount.'),
       ] else ...[for (final n in [1,2,3,4]) _amountField(n)],
       _computedLine(5, _calculate()),
+      if (easy) Card(child: ListTile(
+        leading: const Icon(Icons.account_balance_wallet_outlined),
+        title: const Text('Previous month tax credit balance'),
+        subtitle: const Text('Unused eligible tax credit from the immediately preceding submitted return. It is brought into this return automatically.'),
+        trailing: Text(_fmt(_v(6)), style: const TextStyle(fontWeight: FontWeight.bold)),
+      )),
       if (easy) ...[
-        _questionAmountField(6, 'Is there input-tax credit brought forward?'),
+        _questionAmountField(6, 'Previous month credit balance (automatically brought forward). Change only if your official BRA record shows a different amount.'),
         _questionAmountField(7, 'How much tax was withheld by customers?'),
       ] else ...[for (final n in [6,7]) _amountField(n)],
       _computedLine(8, _calculate()),
@@ -705,7 +721,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   Widget _salesStep() {
     final easy = _filingMode == 'easy';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(easy ? 'Tell us about services supplied and output tax.' : 'Enter taxable service values and output tax against the return lines.'),
+      Text(easy
+        ? 'Tell us what services you provided this month. The app works out the tax on those services and subtracts eligible tax credit from your business purchases.'
+        : 'Enter taxable service values and output tax against the return lines.'),
       const SizedBox(height: 12),
       if (_filingMode == 'one_click') ...[
         _computedLine(9, _calculate()),
