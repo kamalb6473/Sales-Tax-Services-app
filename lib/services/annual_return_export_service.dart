@@ -202,6 +202,9 @@ class AnnualReturnExportService {
       }
     }
 
+    if (workbook.tables.containsKey('Sheet1') && workbook.tables.length > 1) {
+      workbook.delete('Sheet1');
+    }
     final bytes = workbook.save();
     if (bytes == null) throw StateError('Excel workbook could not be generated.');
     return Uint8List.fromList(bytes);
@@ -323,9 +326,9 @@ class AnnualReturnExportService {
       }
     }
     if (count == 0) {
-      final submitted = monthRecords;
+      final submitted = monthRecords.where((r) => r['status'] == 'Submitted').toList();
       final status = submitted.isEmpty
-          ? (records.any((r) => r['period'] == period && r['status'] == 'Draft')
+          ? (monthRecords.any((r) => r['status'] == 'Draft')
               ? 'Draft only - not filed'
               : 'Not filed - no return record')
           : submitted.every(_isNil)
