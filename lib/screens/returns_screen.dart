@@ -587,11 +587,50 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       }
       if (['A','B','E'].contains(key)) {
         final documentDate = DateTime.tryParse(row['documentDate'] ?? '');
-        final taxPeriod = RegExp(r'^([0-9]{4})-(0[1-9]|1[0-2])
-        if (double.tryParse(row['adjustableTax'] ?? '') == null || instalment == null || instalment < 1 || instalment > 12 ||
+        final taxPeriod = RegExp(r'^([0-9]{4})-(0[1-9]|1[0-2])$').firstMatch(_period.text.trim());
+        if (documentDate == null || row['documentNumber']!.isEmpty || taxPeriod == null) {
+          for (final controller in fields.values) { controller.dispose(); }
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(AppStrings.t('Enter a valid document date and invoice or goods-declaration number.'))),
+            );
+          }
+          return;
+        }
+        if (key != 'E') {
+          final monthsOld = (int.parse(taxPeriod.group(1)!) - documentDate.year) * 12 +
+              (int.parse(taxPeriod.group(2)!) - documentDate.month);
+          if (monthsOld < 0 || monthsOld > 6) {
+            for (final controller in fields.values) { controller.dispose(); }
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(AppStrings.t('This purchase invoice or import declaration is outside the current period and six succeeding tax-period claim window under Rule 26(1).'))),
+              );
+            }
+            return;
+          }
+        }
+      }
+      if (key == 'C' && !['services', 'goods'].contains((row['saleType'] ?? '').toLowerCase())) {
+        for (final controller in fields.values) { controller.dispose(); }
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppStrings.t('For Annex-C, identify each row as Services or Goods. Split mixed invoices into separate rows.'))),
+          );
+        }
+        return;
+      }
+      if (key == 'E') {
+        final instalment = int.tryParse(row['instalmentNo'] ?? '');
+        if (double.tryParse(row['adjustableTax'] ?? '') == null ||
+            instalment == null || instalment < 1 || instalment > 12 ||
             (double.tryParse(row['previousCreditClaimed'] ?? '') ?? -1) < 0) {
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('For Annex-E, enter adjustable tax, an instalment number from 1 to 12, and a non-negative amount already claimed.'))));
-          for (final c in fields.values) { c.dispose(); }
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(AppStrings.t('For Annex-E, enter adjustable tax, an instalment number from 1 to 12, and a non-negative amount already claimed.'))),
+            );
+          }
+          for (final controller in fields.values) { controller.dispose(); }
           return;
         }
       }
