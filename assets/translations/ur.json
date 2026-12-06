@@ -849,5 +849,16 @@
   "Not filed - no return record": "ریٹرن جمع نہیں، کوئی ریکارڈ موجود نہیں",
   "Annual return archive saved successfully.": "سالانہ ریٹرن فائل کامیابی سے محفوظ ہوگئی۔",
   "Could not export annual returns:": "سالانہ ریٹرن برآمد نہیں ہو سکے:",
-  "entries": "اندراجات"
+  "entries": "اندراجات",
+  "Enter what you purchased.": "براہِ کرم خریدی گئی چیز یا خدمت کی تفصیل درج کریں۔",
+  "Enter the customer or seller name.": "براہِ کرم گاہک یا فروخت کنندہ کا نام درج کریں۔",
+  "Enter the NTN or select the unregistered option.": "این ٹی این درج کریں یا غیر رجسٹرڈ ہونے کا اختیار منتخب کریں۔",
+  "Enter the invoice number.": "براہِ کرم انوائس نمبر درج کریں۔",
+  "Enter a valid invoice date as YYYY-MM-DD.": "انوائس کی درست تاریخ YYYY-MM-DD کی صورت میں درج کریں۔",
+  "Enter an amount greater than zero.": "صفر سے زیادہ درست رقم درج کریں۔",
+  "Enter a valid non-negative tax amount.": "ٹیکس کی درست غیر منفی رقم درج کریں۔",
+  "Enter a valid non-negative withholding amount.": "کٹوتی شدہ ٹیکس کی درست غیر منفی رقم درج کریں۔",
+  "Select a valid five-digit CPC service code before adding this customer.": "گاہک شامل کرنے سے پہلے پانچ ہندسوں کا درست سی پی سی سروس کوڈ منتخب کریں۔",
+  "Please correct the highlighted fields and try again.": "براہِ کرم نمایاں کردہ خانوں کی درستگی کرکے دوبارہ کوشش کریں۔",
+  "Could not load the CPC tax rate:": "سی پی سی ٹیکس کی شرح لوڈ نہیں ہو سکی:"
 }
