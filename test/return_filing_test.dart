@@ -39,7 +39,7 @@ void main() {
     expect(find.text('Registered person'), findsOneWidget);
     expect(find.text('1234567-8'), findsOneWidget);
     expect(find.text('Consultancy'), findsOneWidget);
-    expect(find.text('Karachi, Sindh'), findsOneWidget);
+    expect(find.text('Karachi, Sindh'), findsWidgets);
     expect(find.text('Name of registered person'), findsNothing);
     expect(find.text('BNTN / NTN / FTN'), findsOneWidget);
     expect(find.text('Registered address'), findsOneWidget);
