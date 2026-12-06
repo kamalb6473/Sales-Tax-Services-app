@@ -38,8 +38,25 @@ void main() {
     expect(find.text('Registered person'), findsOneWidget);
     expect(find.text('1234567-8'), findsOneWidget);
     expect(find.text('Consultancy'), findsOneWidget);
+    expect(find.text('Karachi, Sindh'), findsOneWidget);
     expect(find.text('Name of registered person'), findsNothing);
     expect(find.text('BNTN / NTN / FTN'), findsOneWidget);
+    expect(find.text('Registered address'), findsOneWidget);
+    expect(find.text('Registered bank account'), findsOneWidget);
+    expect(find.text('Particular Update Form'), findsOneWidget);
+
+    // The only editable inputs at this stage are filing choices, not taxpayer
+    // identity or registration particulars. Those come from the master record.
+    final editableLabels = tester.widgetList<TextFormField>(find.byType(TextFormField))
+        .map((field) => field.decoration?.labelText ?? '')
+        .toList();
+    expect(editableLabels, contains('Return type'));
+    expect(editableLabels, contains('Tax period (YYYY-MM)'));
+    expect(editableLabels, isNot(contains('Registered person')));
+    expect(editableLabels, isNot(contains('BNTN / NTN / FTN')));
+    expect(editableLabels, isNot(contains('CNIC / Passport')));
+    expect(editableLabels, isNot(contains('Registered address')));
+    expect(editableLabels, isNot(contains('Registered bank account')));
     expect(find.byIcon(Icons.lock_outline), findsWidgets);
   });
 }
