@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/tax_database.dart';
 import '../widgets/bra_brand.dart';
@@ -257,6 +258,32 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
 
   Widget _legend(String label, String status) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(statusIcon(status), color: statusColor(status), size: 16), const SizedBox(width: 4), Text(label, style: const TextStyle(fontSize: 11))]);
 
+  void showReturnDetails(Map<String, dynamic> record) {
+    Map<String, dynamic> data = {};
+    try { data = jsonDecode(record['form_data'] as String? ?? '{}') as Map<String, dynamic>; } catch (_) {}
+    final lines = Map<String, dynamic>.from(data['lines'] as Map? ?? {});
+    showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: Text('BSTS-03 • ${record['period']}'),
+      content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(taxpayerName(record['taxpayer_id']), style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text('Status: ${record['status']} • Filing mode: ${data['filingMode'] ?? 'Legacy'}'),
+          const Divider(),
+          for (final n in [5,8,11,13,17,22,26,29])
+            Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [
+              Expanded(child: Text('Line $n')),
+              Text(money(lines['$n']), style: const TextStyle(fontWeight: FontWeight.w700)),
+            ])),
+          const Divider(),
+          Text('Annexure A–E entries: ${(data['annexures'] as Map? ?? {}).values.fold<int>(0, (sum, rows) => sum + ((rows as List?)?.length ?? 0))}'),
+        ],
+      ))),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+    ));
+  }
+
   Widget returnsPage() {
     final filtered = returns.where((r) => (query.isEmpty || taxpayerName(r['taxpayer_id']).toLowerCase().contains(query.toLowerCase()) || r['period'].toString().contains(query) || r['status'].toString().toLowerCase().contains(query.toLowerCase()))).toList();
     return ListView(padding: const EdgeInsets.all(14), children: [
@@ -269,6 +296,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         title: Text('${taxpayerName(r['taxpayer_id'])} • ${r['period']}'),
         subtitle: Text('Status: ${r['status']} • Payable: ${money(r['payable'])}'),
         trailing: Text('#${r['id']}'),
+        onTap: () => showReturnDetails(r),
       )),
     ]);
   }
