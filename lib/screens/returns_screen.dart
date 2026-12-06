@@ -346,8 +346,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Future<void> _save(String status) async {
     if (_busy || !_formKey.currentState!.validate()) return;
-    if (_name.text.trim().isEmpty || _registration.text.trim().isEmpty || _cpcService['code'] == null || _cpcService['code']!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Registered person name, BNTN/NTN/FTN and principal CPC service are required.')));
+    final hasCpcService = (_cpcService['code'] ?? '').isNotEmpty;
+    if (_name.text.trim().isEmpty || _registration.text.trim().isEmpty ||
+        (!hasCpcService && (!_easyMode || _selectedTaxTemplate == null))) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Registered person name and BNTN/NTN/FTN are required. Select a CPC service or an Easy mode BRA tax template.')));
       return;
     }
     if (_easyMode && _selectedTaxTemplate != null && _selectedTaxTemplate!.requiresConfirmation && !_eligibilityConfirmed) {
@@ -377,9 +379,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'taxOffice':_taxOffice.text.trim(),'returnType':_returnType,
         'submissionDate':_submissionDate.text.trim(),'taxpayerType':_taxpayerType,
         'residency':_residency,'country':_country.text.trim(),
-        'principalService':_cpcService['description'] ?? '',
-        'serviceCategory':_cpcService['category'] ?? '',
-        'serviceSubcategory':_cpcService['subcategory'] ?? '',
+        'principalService':(_cpcService['description'] ?? '').isNotEmpty ? _cpcService['description'] : (_selectedTaxTemplate?.title ?? ''),
+        'serviceCategory':(_cpcService['category'] ?? '').isNotEmpty ? _cpcService['category'] : (_selectedTaxTemplate == null ? '' : 'BRA reduced-rate template'),
+        'serviceSubcategory':(_cpcService['subcategory'] ?? '').isNotEmpty ? _cpcService['subcategory'] : (_selectedTaxTemplate?.tariffHeading ?? ''),
         'serviceCode':_cpcService['code'] ?? '',
         'cpcVersion':_cpcService['cpcVersion'] ?? 'UN CPC Version 1.1',
         'taxTemplateId':_easyMode ? _selectedTaxTemplate?.id : null,
