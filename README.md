@@ -4,7 +4,7 @@ Offline-first Flutter taxpayer application for Android and iOS, backed by a devi
 
 ## BRA visual identity and app status
 
-The app uses an offline-rendered BRA wordmark treatment, the public BRA tagline **“Generating Revenue for People of Balochistan”**, and a green/navy palette informed by the public eBRA website and BRA identity materials. The wordmark is rendered locally so it remains visible without an internet connection. It is a vector-style text recreation rather than a copy of the original logo artwork file. The app is an independent offline prototype, not an official BRA application, is not endorsed by BRA, and does not connect to the eBRA portal.
+The app bundles the supplied BRA logo artwork as transparent full-wordmark and symbol-only PNG assets, so the branding remains visible without an internet connection. The app is an independent prototype and does not imply BRA endorsement or official integration. The app is an independent offline prototype, not an official BRA application, is not endorsed by BRA, and does not connect to the eBRA portal.
 
 Brand references: https://ebra.com.pk/ and https://www.psw.gov.pk/our-partners (BRA partner logo).
 
@@ -20,6 +20,8 @@ Brand references: https://ebra.com.pk/ and https://www.psw.gov.pk/our-partners (
 - Simulated payment methods and local payment history
 - Notices with read/resolved status
 - Demo-only Active/Blocked status switch for testing
+- Separate local administrator/staff sign-in and a 12-month taxpayer filing register with not-filed, nil-filed, filed-unpaid and locally-paid indicators
+- Administrator-created local staff accounts; staff register is read-only
 
 ## Official BRA registration form
 
@@ -63,9 +65,11 @@ Official CPC chronology and downloads: https://unstats.un.org/unsd/classificatio
 
 To fetch and normalize the **complete** official CPC 1.1 hierarchy (goods and services) into `assets/data/cpc_v1_1_full.json`, run `python3 scripts/import_cpc_v1_1.py` from the repository root. The picker automatically loads all five-digit service subclasses from this generated asset when it is present. Until the full import has been generated, it falls back to the bundled 214-code service-sector quick index. A separate `Import UN CPC 1.1 master catalog` GitHub Actions workflow is available through manual dispatch; it has not been run.
 
-## Demo account
-- Email: `demo@taxpayer.pk`
-- Password: `Demo@123`
+## Demonstration accounts
+- Taxpayer: `demo@taxpayer.pk` / `Demo@123`
+- Local administrator: `admin@taxpayer.pk` / `Admin@123`
+
+The administrator account is seeded for local demonstration and must not be used with real taxpayer data or in a production deployment. The staff register reads only the current device's SQLite database.
 
 You can also create a separate local taxpayer account from the registration screen.
 

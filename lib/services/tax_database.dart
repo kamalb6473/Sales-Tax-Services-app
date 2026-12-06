@@ -14,7 +14,7 @@ class TaxDatabase {
     if (_db != null) return _db!;
     final root = await getDatabasesPath();
     _db = await openDatabase(join(root, 'sales_tax_services.db'),
-      version: 5, onUpgrade: (db, oldVersion, newVersion) async {
+      version: 6, onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 3) { await db.execute("ALTER TABLE taxpayers ADD COLUMN registration_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 4) {
@@ -31,9 +31,12 @@ class TaxDatabase {
           await db.execute('''CREATE TABLE staff_users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL)''');
           await db.insert('staff_users', {'name':'System Administrator','email':'admin@taxpayer.pk','password_hash':hash('Admin@123'),'role':'admin','active':1,'created_at':DateTime.now().toIso8601String()});
         }
+        if (oldVersion < 6) {
+          await db.execute('ALTER TABLE staff_users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 1');
+        }
       }, onCreate: (db, version) async {
-        await db.execute('''CREATE TABLE staff_users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL)''');
-        await db.insert('staff_users', {'name':'System Administrator','email':'admin@taxpayer.pk','password_hash':hash('Admin@123'),'role':'admin','active':1,'created_at':DateTime.now().toIso8601String()});
+        await db.execute('''CREATE TABLE staff_users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,role TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,must_change_password INTEGER NOT NULL DEFAULT 1)''');
+        await db.insert('staff_users', {'name':'System Administrator','email':'admin@taxpayer.pk','password_hash':hash('Admin@123'),'role':'admin','active':1,'created_at':DateTime.now().toIso8601String(),'must_change_password':1});
         await db.execute('''CREATE TABLE taxpayers(
           id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
           email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
@@ -89,8 +92,15 @@ class TaxDatabase {
     return rows.isEmpty ? null : {...rows.first,'account_type':'staff'};
   }
 
+  Future<void> updateStaffPassword(int id, String password) async {
+    await (await database).update('staff_users', {
+      'password_hash': hash(password),
+      'must_change_password': 0,
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<int> createStaff({required String name,required String email,required String password}) async =>
-    (await database).insert('staff_users', {'name':name.trim(),'email':email.trim().toLowerCase(),'password_hash':hash(password),'role':'staff','active':1,'created_at':DateTime.now().toIso8601String()});
+    (await database).insert('staff_users', {'name':name.trim(),'email':email.trim().toLowerCase(),'password_hash':hash(password),'role':'staff','active':1,'created_at':DateTime.now().toIso8601String(),'must_change_password':1});
 
   Future<List<Map<String,dynamic>>> staffRegister(List<String> periods) async {
     final db=await database;

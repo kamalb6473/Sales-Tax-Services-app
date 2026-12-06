@@ -155,7 +155,9 @@ class TaxDocuments {
     doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Center(child: pw.Image(braLogo, width: 300, height: 78, fit: pw.BoxFit.contain)),\n        pw.SizedBox(height: 12),\n        pw.Text('SALES TAX PAYMENT CHALLAN', style: pw.TextStyle(fontSize: 21, fontWeight: pw.FontWeight.bold)),
+        pw.Center(child: pw.Image(braLogo, width: 300, height: 78, fit: pw.BoxFit.contain)),
+        pw.SizedBox(height: 12),
+        pw.Text('SALES TAX PAYMENT CHALLAN', style: pw.TextStyle(fontSize: 21, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 8),
         _notice('OFFLINE DEMONSTRATION — NOT VALID FOR BANK PAYMENT'),
         pw.Divider(),

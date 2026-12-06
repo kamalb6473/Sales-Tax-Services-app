@@ -12,7 +12,70 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen>{
   late final List<DateTime> months=List.generate(12,(i){final n=DateTime.now();return DateTime(n.year,n.month-11+i,1);});
   List<String> get periods=>months.map((m)=>'${m.year.toString().padLeft(4,'0')}-${m.month.toString().padLeft(2,'0')}').toList();
   String label(DateTime m)=>const ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m.month-1];
-  @override void initState(){super.initState();refresh();}
+  @override void initState(){
+    super.initState();
+    refresh();
+    if (widget.user['must_change_password'] == 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _requirePasswordChange();
+      });
+    }
+  }
+
+  Future<void> _requirePasswordChange() async {
+    final controller = TextEditingController();
+    final confirm = TextEditingController();
+    final key = GlobalKey<FormState>();
+    final changed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: const Text('Set a new staff password'),
+          content: Form(
+            key: key,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('For security, change the demonstration or temporary password before continuing. Use at least 10 characters.'),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: controller,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'New password'),
+                validator: (value) => value == null || value.length < 10
+                    ? 'Use at least 10 characters' : null,
+              ),
+              TextFormField(
+                controller: confirm,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Confirm password'),
+                validator: (value) => value != controller.text
+                    ? 'Passwords do not match' : null,
+              ),
+            ]),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () async {
+                if (!key.currentState!.validate()) return;
+                await TaxDatabase.instance.updateStaffPassword(
+                  widget.user['id'] as int, controller.text);
+                if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Save password'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+    confirm.dispose();
+    if (changed != true && mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _requirePasswordChange();
+      });
+    }
+  }
   Future<void> refresh() async {if(mounted)setState(()=>loading=true);final r=await Future.wait([TaxDatabase.instance.staffRegister(periods),TaxDatabase.instance.staffCounts()]);if(!mounted)return;setState(()=>{taxpayers=r[0] as List<Map<String,dynamic>>,counts=r[1] as Map<String,int>,loading=false});}
   Color color(String s)=>switch(s){'paid'=>const Color(0xFF16834A),'nil_filed'=>const Color(0xFFB7791F),'filed_unpaid'=>const Color(0xFF2463A6),_=>const Color(0xFFB7BEC8)};
   IconData glyph(String s)=>switch(s){'paid'=>Icons.payments_rounded,'nil_filed'=>Icons.do_not_disturb_on_rounded,'filed_unpaid'=>Icons.receipt_long_rounded,_=>Icons.remove_circle_outline_rounded};
