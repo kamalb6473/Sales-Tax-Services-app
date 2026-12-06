@@ -240,6 +240,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   bool? _guidedServices;
   bool? _guidedPurchases;
   bool? _guidedCarryForward;
+  double? _adminCpcRate;
 
   // A template is opt-in and never changes the ordinary guided/manual return path.
   BraTaxTemplate? get _selectedTaxTemplate => (_filingMode == 'one_click' || (_filingMode == 'easy' && _guidedSpecialRate == true))
@@ -247,17 +248,19 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       : null;
 
   double get _serviceRate {
-    Map<String, dynamic> registration = {};
-    try {
-      registration = jsonDecode(widget.user['registration_data'] as String? ?? '{}') as Map<String, dynamic>;
-    } catch (_) {}
-    final explicitRate = double.tryParse((registration['taxRate'] ?? registration['ratePercent'] ?? registration['rate'] ?? '').toString().replaceAll('%', '').trim());
     if (_guidedExempt) return 0.0;
-    if (explicitRate != null) return explicitRate < 0 ? 0.0 : explicitRate;
+    if (_adminCpcRate != null) return _adminCpcRate!;
     final description = (_cpcService['description'] ?? '').toLowerCase();
     if (description.contains('telecommunication') || description.contains('telecom') || description.contains('telephone') ||
         description.contains('cellular') || description.contains('mobile network')) return 19.5;
     return 15.0;
+  }
+
+  Future<void> _loadConfiguredCpcRate() async {
+    final code = (_cpcService['code'] ?? '').trim();
+    final rate = await TaxDatabase.instance.cpcTaxRate(code);
+    if (!mounted) return;
+    setState(() => _adminCpcRate = rate);
   }
 
   // Admin-configured reduced rates cannot generate input-tax credit.
@@ -303,6 +306,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'description': service['principalService']?.toString() ?? '',
       'cpcVersion': service['cpcVersion']?.toString() ?? 'UN CPC Version 1.1',
     };
+    _loadConfiguredCpcRate();
     final registeredTemplateId = service['taxTemplateId']?.toString();
     final registeredTariff = (service['taxTariffHeading'] ?? service['serviceSubcategory'] ?? '').toString().trim();
     BraTaxTemplate? matchingTemplate = registeredTemplateId == null
@@ -771,6 +775,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'taxTemplateId':_selectedTaxTemplate?.id,
         'taxTreatment':_taxTreatment,
         'registeredTaxRate':_serviceRate,
+        'rateCpcCode':_cpcService['code'] ?? '',
         'inputTaxClaimAllowed':_inputTaxClaimAllowed,
         'section16DConfirmed':_section16DConfirmed,
         'otherServiceValue':double.tryParse(_otherServiceValue.text.trim()) ?? 0,
