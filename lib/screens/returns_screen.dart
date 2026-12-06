@@ -38,7 +38,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('BSTS-03 • ${item['period']}', style: Theme.of(context).textTheme.titleLarge),
-            Text('Return reference RET-${item['id']} • ${item['status']}'),
+            Text('${AppStrings.t('Return reference')} RET-${item['id']} • ${AppStrings.t(item['status'].toString())}'),
             Divider(),
             _detail('Registered person', data['registry']?['name']?.toString() ?? widget.user['name'].toString()),
             _detail('BNTN / NTN / FTN', data['registry']?['registration']?.toString() ?? widget.user['ntn'].toString()),
@@ -152,7 +152,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
         child: ListTile(
           leading: const Icon(Icons.receipt_long),
           title: Text('BSTS-03 • ${item['period']}'),
-          subtitle: Text('Balance payable / refundable: Rs. ${(item['payable'] as num).toStringAsFixed(2)} • ${item['status']}'),
+          subtitle: Text('${AppStrings.t('Balance payable / refundable:')} Rs. ${(item['payable'] as num).toStringAsFixed(2)} • ${AppStrings.t(item['status'].toString())}'),
           trailing: PopupMenuButton<String>(
             onSelected: (action) { if (action == 'pdf') TaxDocuments.shareReturn(item, widget.user); else showDetails(item); },
             itemBuilder: (_) => [
@@ -422,7 +422,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (hasAnnexureC)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('Annexure C total: Rs. ${annexureTax.toStringAsFixed(2)}',
+              child: Text('${AppStrings.t('Annexure C total:')} Rs. ${annexureTax.toStringAsFixed(2)}',
                 style: const TextStyle(fontSize: 12, color: Colors.black54)),
             ),
         ],
@@ -767,7 +767,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         children: [
           Text(AppStrings.t('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.')),
           for (final row in _annexureRows[entry.key]!)
-            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text('${row['documentNumber']} • ${row['documentDate']} • Value ${row['value']} • Tax ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
+            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text('${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Value')} ${row['value']} • ${AppStrings.t('Tax')} ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
           OutlinedButton.icon(onPressed: () => _addAnnexureRow(entry.key), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add annexure entry'))),
         ],
       )),
@@ -874,10 +874,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         ),
         if (_selectedTaxTemplate case final t?) ...[
           SizedBox(height: 12),
-          Text('Tariff heading: ${t.tariffHeading}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text('${AppStrings.t('Tariff heading:')} ${AppStrings.t(t.tariffHeading)}', style: const TextStyle(fontWeight: FontWeight.w700)),
           Text(t.formulaLabel),
           Text(t.conditions),
-          Text('Legal basis: ${t.legalBasis}', style: const TextStyle(fontSize: 12)),
+          Text('${AppStrings.t('Legal basis:')} ${AppStrings.t(t.legalBasis)}', style: const TextStyle(fontSize: 12)),
           if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
             TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${AppStrings.t('Number of')} ${AppStrings.t(t.unitLabel)}'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
           TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
@@ -952,7 +952,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         children: [
           Text(AppStrings.t('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.')),
           for (final row in _annexureRows[entry.key]!)
-            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text('${row['documentNumber']} • ${row['documentDate']} • Value ${row['value']} • Tax ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
+            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text('${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Value')} ${row['value']} • ${AppStrings.t('Tax')} ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
           OutlinedButton.icon(onPressed: () => _addAnnexureRow(entry.key), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add annexure entry'))),
         ],
       )),
@@ -1000,7 +1000,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       appBar: AppBar(title: Text(AppStrings.t('BSTS-03 • Return filing')), leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))),
       body: Form(key: _formKey, child: Column(children: [
         Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [Expanded(child: Text('Step ${_step + 1} of 6', style: const TextStyle(fontWeight: FontWeight.w700))), Text(titles[_step], style: const TextStyle(fontSize: 12, color: Colors.black54))]),
+          Row(children: [Expanded(child: Text('${AppStrings.t('Step')} ${_step + 1} ${AppStrings.t('of')} 6', style: const TextStyle(fontWeight: FontWeight.w700))), Text(AppStrings.t(titles[_step]), style: const TextStyle(fontSize: 12, color: Colors.black54))]),
           SizedBox(height: 8),
           LinearProgressIndicator(value: progress, minHeight: 6, borderRadius: BorderRadius.circular(8)),
         ])),
@@ -1059,10 +1059,10 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         ),
         if (_selectedTaxTemplate case final t?) ...[
           SizedBox(height: 12),
-          Text('Tariff heading: ${t.tariffHeading}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text('${AppStrings.t('Tariff heading:')} ${AppStrings.t(t.tariffHeading)}', style: const TextStyle(fontWeight: FontWeight.w700)),
           Text(t.formulaLabel),
           Text(t.conditions),
-          Text('Legal basis: ${t.legalBasis}', style: const TextStyle(fontSize: 12)),
+          Text('${AppStrings.t('Legal basis:')} ${AppStrings.t(t.legalBasis)}', style: const TextStyle(fontSize: 12)),
           if (t.formula == BraTaxFormula.fixedPerUnit || t.formula == BraTaxFormula.fixedPerUnitOrPercentage)
             TextFormField(controller: _templateUnits, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '${AppStrings.t('Number of')} ${AppStrings.t(t.unitLabel)}'), validator: (value) { final units = double.tryParse(value ?? ''); return units == null || units < 0 ? 'Enter a valid non-negative quantity' : null; }, onChanged: (_) => setState(() {})),
           TextFormField(controller: _grossServiceReceipts, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: AppStrings.t('Gross service receipts for this month'), prefixText: 'Rs. '), onChanged: (v) { _amounts[9]!.text = v; setState(() {}); }),
@@ -1137,7 +1137,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         children: [
           Text(AppStrings.t('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.')),
           for (final row in _annexureRows[entry.key]!)
-            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text('${row['documentNumber']} • ${row['documentDate']} • Value ${row['value']} • Tax ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
+            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text('${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Value')} ${row['value']} • ${AppStrings.t('Tax')} ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
           OutlinedButton.icon(onPressed: () => _addAnnexureRow(entry.key), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add annexure entry'))),
         ],
       )),
@@ -1185,7 +1185,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       appBar: AppBar(title: Text(AppStrings.t('BSTS-03 • Return filing')), leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context))),
       body: Form(key: _formKey, child: Column(children: [
         Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [Expanded(child: Text('Step ${_step + 1} of 6', style: const TextStyle(fontWeight: FontWeight.w700))), Text(titles[_step], style: const TextStyle(fontSize: 12, color: Colors.black54))]),
+          Row(children: [Expanded(child: Text('${AppStrings.t('Step')} ${_step + 1} ${AppStrings.t('of')} 6', style: const TextStyle(fontWeight: FontWeight.w700))), Text(AppStrings.t(titles[_step]), style: const TextStyle(fontSize: 12, color: Colors.black54))]),
           SizedBox(height: 8),
           LinearProgressIndicator(value: progress, minHeight: 6, borderRadius: BorderRadius.circular(8)),
         ])),
