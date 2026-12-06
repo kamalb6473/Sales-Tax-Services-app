@@ -327,6 +327,21 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   double _v(int n) => double.tryParse(_amounts[n]?.text.trim() ?? '') ?? 0;
   Map<int, double> _calculate() {
     final v = <int, double>{for (final n in _editable) n: _v(n)};
+    final capitalRows = _annexureRows['E']!;
+    if (capitalRows.isNotEmpty) {
+      v[3] = capitalRows.fold<double>(0, (total, row) {
+        final tax = double.tryParse(row['adjustableTax'] ?? '') ?? 0;
+        final instalment = int.tryParse(row['instalmentNo'] ?? '') ?? 0;
+        return total + (instalment >= 1 && instalment <= 12 ? tax / 12 : 0);
+      });
+      v[14] = capitalRows.fold<double>(0, (total, row) {
+        final tax = double.tryParse(row['adjustableTax'] ?? '') ?? 0;
+        final previous = double.tryParse(row['previousCreditClaimed'] ?? '') ?? 0;
+        final instalment = int.tryParse(row['instalmentNo'] ?? '') ?? 0;
+        final current = instalment >= 1 && instalment <= 12 ? tax / 12 : 0;
+        return total + (tax - previous - current).clamp(0, double.infinity).toDouble();
+      });
+    }
     v[5] = v[1]! + v[2]! + v[3]! - v[4]!;
     v[8] = v[5]! + v[6]! + v[7]!;
 
@@ -482,6 +497,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'party':TextEditingController(),'identifier':TextEditingController(),'district':TextEditingController(),'documentType':TextEditingController(),'documentNumber':TextEditingController(),
       'documentDate':TextEditingController(),'category':TextEditingController(),'rate':TextEditingController(),'value':TextEditingController(),'tax':TextEditingController(),'withheld':TextEditingController(),'notes':TextEditingController(),
       'taxAuthority':TextEditingController(),'paidFromRegisteredBank':TextEditingController(),'supplierActiveRegistration':TextEditingController(),
+      'adjustableTax':TextEditingController(),'instalmentNo':TextEditingController(),'previousCreditClaimed':TextEditingController(),
     };
     final labels = <String, String>{
       'party':'Supplier / buyer / importer name','identifier':'NTN or CNIC',
@@ -493,6 +509,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'taxAuthority':'Tax paid to (BRA / FBR / Customs / other provincial authority)',
       'paidFromRegisteredBank':'Was payment made from your BRA-registered bank account? (Yes / No / Not sure)',
       'supplierActiveRegistration':'Was the supplier registered and active with BRA or FBR? (Yes / No / Not sure)',
+      'adjustableTax':'Adjustable input tax for this asset (PKR, after disallowed amounts)',
+      'instalmentNo':'Current instalment number (1 to 12)',
+      'previousCreditClaimed':'Input tax credit already claimed in earlier instalments (PKR)',
     };
     Map<String, String> annexureCpc = {};
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
@@ -500,7 +519,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       content: SizedBox(width: 520, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final entry in fields.entries) Padding(
+          for (final entry in fields.entries.where((entry) => key == 'E' || !['adjustableTax','instalmentNo','previousCreditClaimed'].contains(entry.key))) Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: TextField(
               controller: entry.value,
@@ -530,11 +549,20 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         'cpcCode':annexureCpc['code'] ?? fields['category']!.text.trim(),
         'cpcDescription':annexureCpc['description'] ?? '',
       };
-      final numberKeys = ['rate','value','tax','withheld'];
-      for (final k in numberKeys) {
+      final numberKeys = ['rate','value','tax','withheld','adjustableTax','previousCreditClaimed'];
+      for (final k in numberKeys.where((k) => row[k]!.isNotEmpty)) {
         if (row[k]!.isNotEmpty && (double.tryParse(row[k]!) == null || double.parse(row[k]!) < 0)) {
           for (final c in fields.values) { c.dispose(); }
           if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Annexure amounts must be valid non-negative numbers.'))));
+          return;
+        }
+      }
+      if (key == 'E') {
+        final instalment = int.tryParse(row['instalmentNo'] ?? '');
+        if (double.tryParse(row['adjustableTax'] ?? '') == null || instalment == null || instalment < 1 || instalment > 12 ||
+            (double.tryParse(row['previousCreditClaimed'] ?? '') ?? -1) < 0) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('For Annex-E, enter adjustable tax, an instalment number from 1 to 12, and a non-negative amount already claimed.'))));
+          for (final c in fields.values) { c.dispose(); }
           return;
         }
       }
@@ -857,7 +885,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         children: [
           Text(AppStrings.t('This prototype stores common transaction particulars; verify the annexure-specific columns against the official BRA form.')),
           for (final row in _annexureRows[entry.key]!)
-            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text('${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Value')} ${row['value']} • ${AppStrings.t('Tax')} ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
+            ListTile(title: Text(row['party']!.isEmpty ? 'Unnamed transaction' : row['party']!), subtitle: Text(entry.key == 'E'
+              ? '${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Adjustable tax')} ${row['adjustableTax']} • ${AppStrings.t('Monthly instalment')} Rs. ${((double.tryParse(row['adjustableTax'] ?? '') ?? 0) / 12).toStringAsFixed(2)} • ${AppStrings.t('Balance after this instalment')} Rs. ${((double.tryParse(row['adjustableTax'] ?? '') ?? 0) - (double.tryParse(row['previousCreditClaimed'] ?? '') ?? 0) - ((double.tryParse(row['adjustableTax'] ?? '') ?? 0) / 12)).clamp(0, double.infinity).toStringAsFixed(2)}'
+              : '${row['documentNumber']} • ${row['documentDate']} • ${AppStrings.t('Value')} ${row['value']} • ${AppStrings.t('Tax')} ${row['tax']}'), trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => _annexureRows[entry.key]!.remove(row)))),
           OutlinedButton.icon(onPressed: () => _addAnnexureRow(entry.key), icon: const Icon(Icons.add), label: Text(AppStrings.t('Add annexure entry'))),
         ],
       )),
