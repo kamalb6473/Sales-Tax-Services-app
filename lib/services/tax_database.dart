@@ -14,7 +14,7 @@ class TaxDatabase {
     if (_db != null) return _db!;
     final root = await getDatabasesPath();
     _db = await openDatabase(join(root, 'sales_tax_services.db'),
-      version: 8, onUpgrade: (db, oldVersion, newVersion) async {
+      version: 9, onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 3) { await db.execute("ALTER TABLE taxpayers ADD COLUMN registration_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 4) {
@@ -33,6 +33,12 @@ class TaxDatabase {
         }
         if (oldVersion < 6) {
           await db.execute('ALTER TABLE staff_users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 1');
+        }
+        if (oldVersion < 9) {
+          await db.execute('ALTER TABLE tax_credit_balances RENAME TO tax_credit_balances_old');
+          await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER NOT NULL, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL, PRIMARY KEY(taxpayer_id, period))''');
+          await db.execute('INSERT INTO tax_credit_balances SELECT taxpayer_id, period, amount, source_return_id, updated_at FROM tax_credit_balances_old');
+          await db.execute('DROP TABLE tax_credit_balances_old');
         }
         if (oldVersion < 8) {
           await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL)''');
@@ -63,9 +69,9 @@ class TaxDatabase {
           output_tax REAL NOT NULL, input_tax REAL NOT NULL, payable REAL NOT NULL,
           status TEXT NOT NULL, created_at TEXT NOT NULL, form_data TEXT NOT NULL DEFAULT '{}')''');
         await db.execute('''CREATE TABLE tax_credit_balances(
-          taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL,
+          taxpayer_id INTEGER NOT NULL, period TEXT NOT NULL,
           amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER,
-          updated_at TEXT NOT NULL)''');
+          updated_at TEXT NOT NULL, PRIMARY KEY(taxpayer_id, period))''');
         await db.execute('''CREATE TABLE challans(
           id INTEGER PRIMARY KEY AUTOINCREMENT, taxpayer_id INTEGER NOT NULL,
           return_id INTEGER, number TEXT NOT NULL UNIQUE, amount REAL NOT NULL,
