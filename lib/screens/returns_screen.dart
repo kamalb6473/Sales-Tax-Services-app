@@ -292,13 +292,17 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     };
     _loadConfiguredCpcRate();
     final registeredTemplateId = service['taxTemplateId']?.toString();
-    final registeredTariff = (service['taxTariffHeading'] ?? service['serviceSubcategory'] ?? '').toString().trim();
+    final registeredTariffs = [
+      service['taxTariffHeading'],
+      service['serviceSubcategory'],
+      service['serviceCode'],
+    ].map((value) => value?.toString().trim() ?? '').where((value) => value.isNotEmpty).toSet();
     BraTaxTemplate? matchingTemplate = registeredTemplateId == null
         ? null
         : braTaxTemplateById(registeredTemplateId);
-    if (matchingTemplate == null && registeredTariff.isNotEmpty) {
+    if (matchingTemplate == null) {
       for (final template in braTaxTemplates) {
-        if (template.tariffHeading == registeredTariff) {
+        if (registeredTariffs.contains(template.tariffHeading)) {
           matchingTemplate = template;
           break;
         }
