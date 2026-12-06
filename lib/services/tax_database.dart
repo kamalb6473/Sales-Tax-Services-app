@@ -175,12 +175,16 @@ class TaxDatabase {
   /// Local-only demonstration returns for the seeded demo taxpayer.
   /// These are illustrative records, not official BRA submissions.
   Future<void> _seedDemonstrationReturns(Database db) async {
-    final marker = await db.query('returns', columns: ['id'],
-      where: 'taxpayer_id = ? AND period = ?', whereArgs: [1, '2024-01'], limit: 1);
-    if (marker.isNotEmpty) return;
+    final demoTaxpayers = await db.query('taxpayers', columns: ['id'],
+      where: 'email = ? AND ntn = ?', whereArgs: ['demo@taxpayer.pk', '1234567-8'], limit: 1);
+    if (demoTaxpayers.isEmpty) return;
+    final demoTaxpayerId = demoTaxpayers.first['id'] as int;
     for (var year = 2024; year <= 2025; year++) {
       for (var month = 1; month <= 12; month++) {
         final period = '$year-${month.toString().padLeft(2, '0')}';
+        final existing = await db.query('returns', columns: ['id'],
+          where: 'taxpayer_id = ? AND period = ?', whereArgs: [demoTaxpayerId, period], limit: 1);
+        if (existing.isNotEmpty) continue;
         final nil = month == 4 || month == 8;
         final sales = nil ? 0.0 : 180000.0 + month * 13750.0 + (year - 2024) * 22000.0;
         final purchases = nil ? 0.0 : sales * .28;
@@ -233,7 +237,7 @@ class TaxDatabase {
           'annexures': annexures,
         };
         await db.insert('returns', {
-          'taxpayer_id': 1, 'period': period, 'sales': sales,
+          'taxpayer_id': demoTaxpayerId, 'period': period, 'sales': sales,
           'purchases': purchases, 'output_tax': outputTax,
           'input_tax': inputTax, 'payable': payable,
           'status': 'Submitted',
