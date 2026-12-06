@@ -1179,7 +1179,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               if (withholding) TextField(controller: controllers['withheld'], keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: AppStrings.t('Tax withheld (PKR)'))),
             ],
-          ] else
+          ] else if (!unregistered)
             CheckboxListTile(contentPadding: EdgeInsets.zero, value: eligible,
               onChanged: (v) => refresh(() => eligible = v ?? false),
               title: Text(AppStrings.t('I confirm this is a valid BRA tax invoice from an active registered seller, for my taxable business service, and paid within the permitted time'))),
@@ -1209,6 +1209,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             }
             Navigator.pop(ctx, {
               'party': unregistered && isSale ? 'Unregistered customer' : controllers['name']!.text.trim(), 'identifier': unregistered && isSale ? '9999999-1' : (unregistered ? '' : controllers['ntn']!.text.trim()),
+              'buyerType': isSale ? (unregistered ? 'End Consumer' : 'Intermediary') : '',
               'value': amount.toString(), 'tax': tax.toString(), 'withheld': (wh ?? 0).toString(),
               'documentType': isSale ? 'Service invoice' : 'Purchase invoice',
               'documentNumber': isSale ? 'EASY-C-${DateTime.now().microsecondsSinceEpoch}' : controllers['invoice']!.text.trim(),
