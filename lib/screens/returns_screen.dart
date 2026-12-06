@@ -361,8 +361,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
 
   Future<void> _addAnnexureRow(String key) async {
     final fields = <String, TextEditingController>{
-      'party':'','identifier':'','district':'','documentType':'','documentNumber':'',
-      'documentDate':'','category':'','rate':'','value':'','tax':'','withheld':'','notes':'',
+      'party':TextEditingController(),'identifier':TextEditingController(),'district':TextEditingController(),'documentType':TextEditingController(),'documentNumber':TextEditingController(),
+      'documentDate':TextEditingController(),'category':TextEditingController(),'rate':TextEditingController(),'value':TextEditingController(),'tax':TextEditingController(),'withheld':TextEditingController(),'notes':TextEditingController(),
     };
     final labels = <String, String>{
       'party':'Supplier / buyer / importer name','identifier':'NTN or CNIC',
