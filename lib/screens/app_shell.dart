@@ -542,10 +542,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           const BraBrand(compact: false),
           SizedBox(height: 18),
-          Text('Assalam-o-Alaikum, ${widget.user['name']}',
+          Text('${AppStrings.t('Assalam-o-Alaikum')}, ${widget.user['name']}',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
           SizedBox(height: 4),
-          Text('NTN: ${widget.user['ntn']}  •  ${widget.user['business_name']}'),
+          Text('${AppStrings.t('NTN:')} ${widget.user['ntn']}  •  ${widget.user['business_name']}'),
           SizedBox(height: 18),
           Card(
             child: Padding(
