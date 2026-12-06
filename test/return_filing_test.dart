@@ -18,7 +18,7 @@ void main() {
     expect(find.text('Easy Filing'), findsOneWidget);
     expect(find.text('1 Click Filing'), findsOneWidget);
     expect(find.text('Manual Filing'), findsOneWidget);
-    expect(find.text('BNTN / NTN / FTN'), findsNothing);
+    expect(find.text('BNTN / NTN / FTN'), findsOneWidget);
     expect(find.text('Start filing'), findsOneWidget);
   });
 
