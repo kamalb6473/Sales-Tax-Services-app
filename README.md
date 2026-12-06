@@ -157,3 +157,8 @@ This repository contains an independent, offline-first taxpayer-services prototy
 The app is **not connected to the official eBRA website or BRA systems**. Registration details, returns, notices, challans, taxpayer statuses, and payment records are stored or simulated locally for demonstration and are not transmitted to BRA. A locally generated PDF or displayed status is not an official filing, assessment, challan, receipt, or confirmation of payment.
 
 For official services, users must visit [https://ebra.com.pk/](https://ebra.com.pk/). Always verify current forms, rates, deadlines, and filing requirements with BRA before relying on a calculation or document.
+
+
+### CPC-specific Annexure-C output tax
+
+Every Annexure-C service sale must carry its own five-digit UN CPC service subclass. The return applies that code's administrator-configured rate to that row's taxable value; a CPC code without an override uses 15%. Different service codes in the same return are calculated independently. Administrators may configure only rates below or above 15%; 15% is the system default and cannot be saved as an override. Easy Mode displays an explicit notice that input-tax claims require Regular Return Mode.
