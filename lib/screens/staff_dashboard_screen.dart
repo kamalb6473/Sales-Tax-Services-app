@@ -48,18 +48,18 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       builder: (dialogContext) => PopScope(
         canPop: false,
         child: AlertDialog(
-          title: const Text('Set a new staff password'),
+          title: Text(AppStrings.t('Set a new staff password')),
           content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Change the temporary password before continuing. Use at least 10 characters.'),
-            const SizedBox(height: 12),
-            TextFormField(controller: controller, obscureText: true, decoration: const InputDecoration(labelText: AppStrings.t('New password')), validator: (v) => v == null || v.length < 10 ? 'Use at least 10 characters' : null),
-            TextFormField(controller: confirm, obscureText: true, decoration: const InputDecoration(labelText: AppStrings.t('Confirm password')), validator: (v) => v != controller.text ? 'Passwords do not match' : null),
+            Text(AppStrings.t('Change the temporary password before continuing. Use at least 10 characters.')),
+            SizedBox(height: 12),
+            TextFormField(controller: controller, obscureText: true, decoration: InputDecoration(labelText: AppStrings.t('New password')), validator: (v) => v == null || v.length < 10 ? 'Use at least 10 characters' : null),
+            TextFormField(controller: confirm, obscureText: true, decoration: InputDecoration(labelText: AppStrings.t('Confirm password')), validator: (v) => v != controller.text ? 'Passwords do not match' : null),
           ])),
           actions: [FilledButton(onPressed: () async {
             if (!key.currentState!.validate()) return;
             await TaxDatabase.instance.updateStaffPassword(widget.user['id'] as int, controller.text);
             if (dialogContext.mounted) Navigator.pop(dialogContext, true);
-          }, child: const Text('Save password'))],
+          }, child: Text(AppStrings.t('Save password')))],
         ),
       ),
     );
@@ -133,19 +133,19 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     final name = TextEditingController(), email = TextEditingController(), password = TextEditingController();
     final key = GlobalKey<FormState>();
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Create staff account'),
+      title: Text(AppStrings.t('Create staff account')),
       content: Form(key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextFormField(controller: name, decoration: const InputDecoration(labelText: AppStrings.t('Staff name')), validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null),
-        TextFormField(controller: email, decoration: const InputDecoration(labelText: AppStrings.t('Email')), validator: (v) => v == null || !v.contains('@') ? 'Enter valid email' : null),
-        TextFormField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: AppStrings.t('Temporary password (8+ characters)')), validator: (v) => v == null || v.length < 8 ? 'Use at least 8 characters' : null),
+        TextFormField(controller: name, decoration: InputDecoration(labelText: AppStrings.t('Staff name')), validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null),
+        TextFormField(controller: email, decoration: InputDecoration(labelText: AppStrings.t('Email')), validator: (v) => v == null || !v.contains('@') ? 'Enter valid email' : null),
+        TextFormField(controller: password, obscureText: true, decoration: InputDecoration(labelText: AppStrings.t('Temporary password (8+ characters)')), validator: (v) => v == null || v.length < 8 ? 'Use at least 8 characters' : null),
       ])),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')), FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(ctx, true); }, child: const Text('Create'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppStrings.t('Cancel'))), FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(ctx, true); }, child: Text(AppStrings.t('Create')))],
     ));
     if (ok == true) {
       try {
         await TaxDatabase.instance.createStaff(name: name.text, email: email.text, password: password.text);
         await refresh();
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Staff account created locally.'))));
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Staff account created locally.'))));
       } catch (error) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not create staff: $error'))));
       }
@@ -161,21 +161,21 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     DateTime due = DateTime.now().add(const Duration(days: 15));
     final key = GlobalKey<FormState>();
     final saved = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
-      title: const Text('Issue taxpayer notice'),
+      title: Text(AppStrings.t('Issue taxpayer notice')),
       content: SizedBox(width: 520, child: Form(key: key, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        DropdownButtonFormField<int>(value: taxpayerId, isExpanded: true, decoration: const InputDecoration(labelText: AppStrings.t('Taxpayer')), items: taxpayers.map((t) => DropdownMenuItem(value: t['id'] as int, child: Text('${t['business_name']} • ${t['ntn']}', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setDialog(() => taxpayerId = v)),
-        TextFormField(controller: title, decoration: const InputDecoration(labelText: AppStrings.t('Notice subject')), validator: (v) => v == null || v.trim().isEmpty ? 'Enter a subject' : null),
-        TextFormField(controller: body, minLines: 3, maxLines: 6, decoration: const InputDecoration(labelText: AppStrings.t('Notice details')), validator: (v) => v == null || v.trim().isEmpty ? 'Enter notice details' : null),
-        ListTile(contentPadding: EdgeInsets.zero, title: const Text('Response due date'), subtitle: Text(due.toIso8601String().split('T').first), trailing: const Icon(Icons.calendar_month), onTap: () async { final picked = await showDatePicker(context: ctx, initialDate: due, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 730))); if (picked != null) setDialog(() => due = picked); }),
-        const Text('This creates a notice in this device’s local database; it is not served through an official BRA channel.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+        DropdownButtonFormField<int>(value: taxpayerId, isExpanded: true, decoration: InputDecoration(labelText: AppStrings.t('Taxpayer')), items: taxpayers.map((t) => DropdownMenuItem(value: t['id'] as int, child: Text('${t['business_name']} • ${t['ntn']}', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setDialog(() => taxpayerId = v)),
+        TextFormField(controller: title, decoration: InputDecoration(labelText: AppStrings.t('Notice subject')), validator: (v) => v == null || v.trim().isEmpty ? 'Enter a subject' : null),
+        TextFormField(controller: body, minLines: 3, maxLines: 6, decoration: InputDecoration(labelText: AppStrings.t('Notice details')), validator: (v) => v == null || v.trim().isEmpty ? 'Enter notice details' : null),
+        ListTile(contentPadding: EdgeInsets.zero, title: Text(AppStrings.t('Response due date')), subtitle: Text(due.toIso8601String().split('T').first), trailing: const Icon(Icons.calendar_month), onTap: () async { final picked = await showDatePicker(context: ctx, initialDate: due, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 730))); if (picked != null) setDialog(() => due = picked); }),
+        Text('This creates a notice in this device’s local database; it is not served through an official BRA channel.', style: TextStyle(fontSize: 12, color: Colors.black54)),
       ])))),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')), FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(ctx, true); }, child: const Text('Issue notice'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppStrings.t('Cancel'))), FilledButton(onPressed: () { if (key.currentState!.validate()) Navigator.pop(ctx, true); }, child: Text(AppStrings.t('Issue notice')))],
     )));
     if (saved == true && taxpayerId != null) {
       final db = await TaxDatabase.instance.database;
       await db.insert('notices', {'taxpayer_id': taxpayerId, 'title': title.text.trim(), 'body': body.text.trim(), 'issued_at': DateTime.now().toIso8601String(), 'due_date': due.toIso8601String(), 'status': 'Unread'});
       await refresh();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Notice saved to the local taxpayer record.'))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Notice saved to the local taxpayer record.'))));
     }
     title.dispose(); body.dispose();
   }
@@ -183,36 +183,36 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   Widget metric(String label, String value, IconData icon, Color color) => Card(child: Padding(
     padding: const EdgeInsets.all(14), child: Row(children: [
       Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: color.withValues(alpha: .10), borderRadius: BorderRadius.circular(10)), child: Icon(icon, color: color)),
-      const SizedBox(width: 12),
+      SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)), Text(label, style: const TextStyle(fontSize: 12, color: Colors.black54))])),
     ]),
   ));
 
   Widget overview() => ListView(padding: const EdgeInsets.all(16), children: [
     const BraBrand(compact: true),
-    const SizedBox(height: 10),
+    SizedBox(height: 10),
     Text('Welcome, ${widget.user['name']}', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
     Text(isAdmin ? 'Administrator workspace' : 'Staff workspace', style: const TextStyle(color: Colors.black54)),
-    const SizedBox(height: 14),
+    SizedBox(height: 14),
     GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 2, childAspectRatio: 2.1, crossAxisSpacing: 8, mainAxisSpacing: 8, children: [
       metric('Registered taxpayers', '${counts['taxpayers'] ?? 0}', Icons.groups_outlined, const Color(0xFF315D7D)),
       metric('Returns filed', '${counts['filed'] ?? 0}', Icons.receipt_long_outlined, const Color(0xFF176B87)),
       metric('Nil returns', '${counts['nil'] ?? 0}', Icons.do_not_disturb_on_outlined, const Color(0xFFB7791F)),
       metric('Payments recorded', '${counts['paid'] ?? 0}', Icons.payments_outlined, const Color(0xFF16834A)),
     ]),
-    const SizedBox(height: 12),
+    SizedBox(height: 12),
     Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Quick actions', style: TextStyle(fontWeight: FontWeight.w800)),
-      const SizedBox(height: 8),
+      Text('Quick actions', style: TextStyle(fontWeight: FontWeight.w800)),
+      SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
-        OutlinedButton.icon(onPressed: () => setState(() => section = 1), icon: const Icon(Icons.table_chart_outlined), label: const Text('Mega register')),
-        OutlinedButton.icon(onPressed: () => setState(() => section = 2), icon: const Icon(Icons.receipt_long_outlined), label: const Text('View returns')),
-        FilledButton.icon(onPressed: issueNotice, icon: const Icon(Icons.mark_email_unread_outlined), label: const Text('Issue notice')),
-        OutlinedButton.icon(onPressed: () => setState(() => section = 4), icon: const Icon(Icons.payments_outlined), label: const Text('Payments')),
+        OutlinedButton.icon(onPressed: () => setState(() => section = 1), icon: const Icon(Icons.table_chart_outlined), label: Text(AppStrings.t('Mega register'))),
+        OutlinedButton.icon(onPressed: () => setState(() => section = 2), icon: const Icon(Icons.receipt_long_outlined), label: Text(AppStrings.t('View returns'))),
+        FilledButton.icon(onPressed: issueNotice, icon: const Icon(Icons.mark_email_unread_outlined), label: Text(AppStrings.t('Issue notice'))),
+        OutlinedButton.icon(onPressed: () => setState(() => section = 4), icon: const Icon(Icons.payments_outlined), label: Text(AppStrings.t('Payments'))),
       ]),
     ]))),
-    const SizedBox(height: 12),
-    const Text('All figures are drawn from this device’s offline database. They are not live BRA or bank records.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+    SizedBox(height: 12),
+    Text('All figures are drawn from this device’s offline database. They are not live BRA or bank records.', style: TextStyle(fontSize: 12, color: Colors.black54)),
   ]);
 
   Widget megaRegister() {
@@ -227,24 +227,24 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         final visible = register.where((t) => rows.any((x) => x['id'] == t['id'])).toList();
         return ListView(padding: const EdgeInsets.all(14), children: [
           Text('Taxpayer filing mega register', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          const Text('Select any year to review monthly filing status, including previous years.'),
-          const SizedBox(height: 10),
+          Text(AppStrings.t('Select any year to review monthly filing status, including previous years.')),
+          SizedBox(height: 10),
           Row(children: [
-            const Text('Tax year', style: TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(width: 12),
+            Text('Tax year', style: TextStyle(fontWeight: FontWeight.w700)),
+            SizedBox(width: 12),
             DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text(y.toString()))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear)),
           ]),
-          TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, business, NTN or email')), onChanged: (v) => setState(() => query = v)),
-          const SizedBox(height: 10),
+          TextField(decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, business, NTN or email')), onChanged: (v) => setState(() => query = v)),
+          SizedBox(height: 10),
           Wrap(spacing: 10, runSpacing: 6, children: [
             _legend('Not filed', 'not_filed'), _legend('Nil filed', 'nil_filed'), _legend('Filed, unpaid', 'filed_unpaid'), _legend('Paid locally', 'paid'),
           ]),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           if (snapshot.connectionState == ConnectionState.waiting) const LinearProgressIndicator(),
-          if (visible.isEmpty && snapshot.connectionState == ConnectionState.done) const Padding(padding: EdgeInsets.all(20), child: Text(AppStrings.t('No taxpayers match this filter.'))),
+          if (visible.isEmpty && snapshot.connectionState == ConnectionState.done) Padding(padding: EdgeInsets.all(20), child: Text(AppStrings.t('No taxpayers match this filter.'))),
           if (visible.isNotEmpty) Card(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: DataTable(
             headingRowHeight: 48, dataRowMinHeight: 54, dataRowMaxHeight: 62,
-            columns: [const DataColumn(label: Text(AppStrings.t('Taxpayer'))), for (int month = 1; month <= 12; month++) DataColumn(label: Text(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1]))],
+            columns: [DataColumn(label: Text(AppStrings.t('Taxpayer'))), for (int month = 1; month <= 12; month++) DataColumn(label: Text(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month-1]))],
             rows: [for (final t in visible) DataRow(cells: [
               DataCell(SizedBox(width: 180, child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text((t['business_name']?.toString().isNotEmpty == true ? t['business_name'] : t['name']).toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -253,14 +253,14 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
               for (final period in periods) DataCell(Tooltip(message: '$period • ${statusText((t['months'] as Map<String, String>)[period] ?? 'not_filed')}', child: Icon(statusIcon((t['months'] as Map<String, String>)[period] ?? 'not_filed'), color: statusColor((t['months'] as Map<String, String>)[period] ?? 'not_filed'), size: 19))),
             ])],
           ))),
-          const SizedBox(height: 10),
-          const Text('“Paid locally” means a local payment record exists. It is not bank or BRA confirmation.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+          SizedBox(height: 10),
+          Text('“Paid locally” means a local payment record exists. It is not bank or BRA confirmation.', style: TextStyle(fontSize: 11, color: Colors.black54)),
         ]);
       },
     );
   }
 
-  Widget _legend(String label, String status) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(statusIcon(status), color: statusColor(status), size: 16), const SizedBox(width: 4), Text(label, style: const TextStyle(fontSize: 11))]);
+  Widget _legend(String label, String status) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(statusIcon(status), color: statusColor(status), size: 16), SizedBox(width: 4), Text(label, style: const TextStyle(fontSize: 11))]);
 
   void showReturnDetails(Map<String, dynamic> record) {
     Map<String, dynamic> data = {};
@@ -274,17 +274,17 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         children: [
           Text(taxpayerName(record['taxpayer_id']), style: const TextStyle(fontWeight: FontWeight.w800)),
           Text('Status: ${record['status']} • Filing mode: ${data['filingMode'] ?? 'Legacy'}'),
-          const Divider(),
+          Divider(),
           for (final n in [5,8,11,13,17,22,26,29])
             Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [
               Expanded(child: Text(AppStrings.t('Line $n'))),
               Text(money(lines['$n']), style: const TextStyle(fontWeight: FontWeight.w700)),
             ])),
-          const Divider(),
+          Divider(),
           Text('Annexure A–E entries: ${(data['annexures'] as Map? ?? {}).values.fold<int>(0, (sum, rows) => sum + ((rows as List?)?.length ?? 0))}'),
         ],
       ))),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Close')))],
     ));
   }
 
@@ -293,8 +293,8 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     return ListView(padding: const EdgeInsets.all(14), children: [
       Text('All returns', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       Text(AppStrings.t('${filtered.length} matching local return records')),
-      TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, tax period or status')), onChanged: (v) => setState(() => query = v)),
-      const SizedBox(height: 8),
+      TextField(decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, tax period or status')), onChanged: (v) => setState(() => query = v)),
+      SizedBox(height: 8),
       for (final r in filtered) Card(child: ListTile(
         leading: const Icon(Icons.receipt_long_outlined),
         title: Text('${taxpayerName(r['taxpayer_id'])} • ${r['period']}'),
@@ -313,22 +313,22 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     return ListView(padding: const EdgeInsets.all(14), children: [
       Text(searchOnly ? 'Search payments' : 'Payments register', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       Text(AppStrings.t('${filtered.length} local payment records')),
-      TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, payment reference, method, amount or date')), onChanged: (v) => setState(() => query = v)),
-      const SizedBox(height: 8),
-      if (filtered.isEmpty) const Padding(padding: EdgeInsets.all(20), child: Text(AppStrings.t('No matching payment records.'))),
+      TextField(decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: AppStrings.t('Search taxpayer, payment reference, method, amount or date')), onChanged: (v) => setState(() => query = v)),
+      SizedBox(height: 8),
+      if (filtered.isEmpty) Padding(padding: EdgeInsets.all(20), child: Text(AppStrings.t('No matching payment records.'))),
       for (final p in filtered) Card(child: ListTile(
         leading: const Icon(Icons.payments_outlined, color: Color(0xFF16834A)),
         title: Text('${taxpayerName(p['taxpayer_id'])} • ${money(p['amount'])}'),
         subtitle: Text('${p['reference']} • ${p['method']} • ${p['paid_at']}'),
-        trailing: const Chip(label: Text(AppStrings.t('Local'))),
+        trailing: Chip(label: Text(AppStrings.t('Local'))),
       )),
-      const Padding(padding: EdgeInsets.only(top: 8), child: Text('These records are locally simulated and do not confirm receipt by a bank or BRA.', style: TextStyle(fontSize: 12, color: Colors.black54))),
+      Padding(padding: EdgeInsets.only(top: 8), child: Text('These records are locally simulated and do not confirm receipt by a bank or BRA.', style: TextStyle(fontSize: 12, color: Colors.black54))),
     ]);
   }
 
   Widget noticesPage() => ListView(padding: const EdgeInsets.all(14), children: [
-    Row(children: [Expanded(child: Text('Taxpayer notices', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), FilledButton.icon(onPressed: issueNotice, icon: const Icon(Icons.add), label: const Text('Issue notice'))]),
-    const Text('Notices created in this local prototype.'),
+    Row(children: [Expanded(child: Text('Taxpayer notices', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), FilledButton.icon(onPressed: issueNotice, icon: const Icon(Icons.add), label: Text(AppStrings.t('Issue notice')))]),
+    Text(AppStrings.t('Notices created in this local prototype.')),
     for (final n in notices) Card(child: ListTile(
       leading: const Icon(Icons.mark_email_unread_outlined),
       title: Text(n['title'].toString()),
@@ -350,7 +350,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   ]);
 
   Widget usersPage() => ListView(padding: const EdgeInsets.all(14), children: [
-    Row(children: [Expanded(child: Text('System users', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), FilledButton.icon(onPressed: addStaff, icon: const Icon(Icons.person_add_alt_1), label: const Text('Add staff'))]),
+    Row(children: [Expanded(child: Text('System users', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), FilledButton.icon(onPressed: addStaff, icon: const Icon(Icons.person_add_alt_1), label: Text(AppStrings.t('Add staff')))]),
     for (final u in users) Card(child: ListTile(
       leading: Icon(u['role'] == 'admin' ? Icons.admin_panel_settings_outlined : Icons.badge_outlined),
       title: Text(u['name'].toString()),
@@ -385,29 +385,29 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     }
     return ListView(padding: const EdgeInsets.all(14), children: [
       Text('Revenue monitoring', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-      const Text('Month-on-month local return balance monitoring; this is not live government revenue data.'),
-      Row(children: [const Text('Year', style: TextStyle(fontWeight: FontWeight.w700)), const SizedBox(width: 12), DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text(AppStrings.t('$y')))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear))]),
+      Text(AppStrings.t('Month-on-month local return balance monitoring; this is not live government revenue data.')),
+      Row(children: [Text('Year', style: TextStyle(fontWeight: FontWeight.w700)), SizedBox(width: 12), DropdownButton<int>(value: selectedYear, items: [for (int y = DateTime.now().year; y >= 2018; y--) DropdownMenuItem(value: y, child: Text(AppStrings.t('$y')))], onChanged: (v) => setState(() => selectedYear = v ?? selectedYear))]),
       Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Monthly tax payable reported in submitted returns', style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 14),
+        Text('Monthly tax payable reported in submitted returns', style: TextStyle(fontWeight: FontWeight.w700)),
+        SizedBox(height: 14),
         SizedBox(height: 190, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           for (int i = 0; i < 12; i++) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
             Text(values[i] == 0 ? '—' : (values[i] / 1000).toStringAsFixed(0) + 'k', style: const TextStyle(fontSize: 8)),
             Container(height: maxValue == 0 ? 2.0 : (values[i] / maxValue * 130).clamp(2, 130).toDouble(), decoration: BoxDecoration(color: const Color(0xFF16834A), borderRadius: BorderRadius.circular(4))),
-            const SizedBox(height: 5),
+            SizedBox(height: 5),
             Text(['J','F','M','A','M','J','J','A','S','O','N','D'][i], style: const TextStyle(fontSize: 10)),
           ]))),
         ])),
       ]))),
       Text('Taxpayer month-on-month declines', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-      if (dips.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(14), child: Text(AppStrings.t('No month-on-month declines found across adjacent filed months in the selected year.')))),
+      if (dips.isEmpty) Card(child: Padding(padding: EdgeInsets.all(14), child: Text(AppStrings.t('No month-on-month declines found across adjacent filed months in the selected year.')))),
       for (final dip in dips) Card(child: ListTile(
         leading: const Icon(Icons.trending_down, color: Color(0xFFB45309)),
         title: Text(dip['taxpayer'].toString()),
         subtitle: Text('${dip['period']} • Previous ${money(dip['previous'])} → Current ${money(dip['current'])}'),
         trailing: Text('-${(dip['drop'] as num).toStringAsFixed(1)}%', style: const TextStyle(color: Color(0xFFB45309), fontWeight: FontWeight.w800)),
       )),
-      const Padding(padding: EdgeInsets.only(top: 8), child: Text('A dip is a monitoring flag, not evidence of non-compliance. Zero, missing or draft returns are not treated as verified revenue.', style: TextStyle(fontSize: 12, color: Colors.black54))),
+      Padding(padding: EdgeInsets.only(top: 8), child: Text('A dip is a monitoring flag, not evidence of non-compliance. Zero, missing or draft returns are not treated as verified revenue.', style: TextStyle(fontSize: 12, color: Colors.black54))),
     ]);
   }
 
@@ -415,9 +415,9 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     padding: const EdgeInsets.all(14),
     children: [
       Text('Particular Update Requests', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-      const Text('Review taxpayer requests to amend the local taxpayer register. Approval updates this prototype’s local record only; it does not amend BRA/eBRA records.'),
-      const SizedBox(height: 10),
-      if (updateRequests.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text(AppStrings.t('No update applications have been submitted.')))),
+      Text(AppStrings.t('Review taxpayer requests to amend the local taxpayer register. Approval updates this prototype’s local record only; it does not amend BRA/eBRA records.')),
+      SizedBox(height: 10),
+      if (updateRequests.isEmpty) Card(child: Padding(padding: EdgeInsets.all(16), child: Text(AppStrings.t('No update applications have been submitted.')))),
       for (final request in updateRequests) Card(child: ExpansionTile(
         leading: Icon(request['status'] == 'Pending' ? Icons.pending_actions : request['status'] == 'Approved' ? Icons.check_circle_outline : Icons.cancel_outlined),
         title: Text('${request['taxpayer_name']} • ${request['application_number']}'),
@@ -425,13 +425,13 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
           Text('Reason: ${request['reason']}'),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text('Requested changes: ${request['requested_particulars']}'),
           if (request['status'] == 'Pending') ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Wrap(spacing: 8, children: [
-              OutlinedButton.icon(onPressed: () => _reviewParticularUpdate(request, 'Rejected'), icon: const Icon(Icons.close), label: const Text('Reject')),
-              FilledButton.icon(onPressed: () => _reviewParticularUpdate(request, 'Approved'), icon: const Icon(Icons.check), label: const Text('Approve')),
+              OutlinedButton.icon(onPressed: () => _reviewParticularUpdate(request, 'Rejected'), icon: const Icon(Icons.close), label: Text(AppStrings.t('Reject'))),
+              FilledButton.icon(onPressed: () => _reviewParticularUpdate(request, 'Approved'), icon: const Icon(Icons.check), label: Text(AppStrings.t('Approve'))),
             ]),
           ],
         ],
@@ -446,7 +446,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         ? 'This will update the taxpayer details in this app’s local register. It will not change any official BRA record.'
         : 'This will mark the local application as rejected.'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppStrings.t('Cancel'))),
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(decision)),
       ],
     ));
@@ -490,14 +490,14 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         title: Text(labels[section]),
         leading: Builder(builder: (context) => IconButton(icon: const Icon(Icons.menu), onPressed: () => Scaffold.of(context).openDrawer())),
         actions: [
-          IconButton(onPressed: refresh, tooltip: 'Refresh', icon: const Icon(Icons.refresh)),
-          IconButton(onPressed: widget.onSignOut, tooltip: 'Sign out', icon: const Icon(Icons.logout)),
+          IconButton(onPressed: refresh, tooltip: AppStrings.t('Refresh'), icon: const Icon(Icons.refresh)),
+          IconButton(onPressed: widget.onSignOut, tooltip: AppStrings.t('Sign out'), icon: const Icon(Icons.logout)),
         ],
       ),
       drawer: Drawer(child: SafeArea(child: Column(children: [
         Container(width: double.infinity, padding: const EdgeInsets.fromLTRB(18, 18, 18, 16), color: const Color(0xFF0B2340), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const BraBrand(compact: true, onDark: true),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(widget.user['name'].toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
           Text(isAdmin ? 'Administrator' : 'Staff account', style: const TextStyle(color: Color(0xFFD1E1D9), fontSize: 12)),
         ])),
@@ -510,13 +510,13 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
             onTap: () { setState(() { section = index; query = ''; }); Navigator.pop(context); },
           ),
         ])),
-        const Divider(height: 1),
-        ListTile(leading: const Icon(Icons.logout), title: const Text('Sign out'), onTap: widget.onSignOut),
+        Divider(height: 1),
+        ListTile(leading: const Icon(Icons.logout), title: Text(AppStrings.t('Sign out')), onTap: widget.onSignOut),
       ]))),
       body: Column(children: [
         if (loading) const LinearProgressIndicator(minHeight: 2),
         Expanded(child: currentPage()),
-        const Material(color: Color(0xFFFFF4D6), child: Padding(padding: EdgeInsets.all(8), child: Text('Independent offline prototype • Not connected to eBRA • Staff data is local to this device.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Color(0xFF604900))))),
+        Material(color: Color(0xFFFFF4D6), child: Padding(padding: EdgeInsets.all(8), child: Text('Independent offline prototype • Not connected to eBRA • Staff data is local to this device.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Color(0xFF604900))))),
       ]),
     );
   }
