@@ -97,7 +97,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
       'purchases': ((lines['1'] as num) + (lines['2'] as num) + (lines['3'] as num)).toDouble(),
       'output_tax': lines['11'], 'input_tax': lines['5'], 'payable': lines['29'],
       'status': result['status'], 'created_at': DateTime.now().toIso8601String(),
-      'form_data': jsonEncode(result),
+      'form_data': jsonEncode(result), 'filing_method': result['filingMode'] ?? 'easy',
     });
     await load();
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Saved return updated.'))));
@@ -119,7 +119,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
       'purchases': purchases, 'output_tax': lines['11'],
       'input_tax': lines['5'], 'payable': lines['29'],
       'status': result['status'], 'created_at': DateTime.now().toIso8601String(),
-      'form_data': jsonEncode(result),
+      'form_data': jsonEncode(result), 'filing_method': result['filingMode'] ?? 'easy',
     };
     final draftId = result['draftId'] as int?;
     if (draftId != null) {
