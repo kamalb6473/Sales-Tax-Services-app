@@ -40,9 +40,9 @@ class _NoticesScreenState extends State<NoticesScreen> {
           children: [
             Text(notice['title'], style: Theme.of(context).textTheme.titleLarge),
             Text(notice['body']),
-            Text('Issued: ${(notice['issued_at'] as String).split('T').first}'),
-            Text('Due: ${(notice['due_date'] as String).split('T').first}'),
-            Text('Status: ${notice['status']}'),
+            Text('${AppStrings.t('Issued:')} ${(notice['issued_at'] as String).split('T').first}'),
+            Text('${AppStrings.t('Due:')} ${(notice['due_date'] as String).split('T').first}'),
+            Text('${AppStrings.t('Status:')} ${AppStrings.t(notice['status'].toString())}'),
             OutlinedButton(
               onPressed: () async {
                 await setStatus(notice['id'] as int, 'Read');
