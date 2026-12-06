@@ -789,7 +789,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             onPressed: _busy ? null : _step == 0
               ? (_filingMode.isEmpty ? null : () => setState(() => _step = 1))
               : _step == 5 ? () => _save('Submitted')
-              : () async { final saved = await _persistDraftStep(); if (saved && mounted) setState(() => _step++); },
+              : () async { if (!_formKey.currentState!.validate()) return; final saved = await _persistDraftStep(); if (saved && mounted) setState(() => _step++); },
             icon: Icon(_step == 5 ? Icons.check_circle_outline : Icons.arrow_forward),
             label: Text(_step == 5 ? 'Review & finish' : _step == 0 ? 'Start filing' : 'Next step'),
           )),
