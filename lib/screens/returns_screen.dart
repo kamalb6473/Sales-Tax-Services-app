@@ -298,6 +298,18 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'description': service['principalService']?.toString() ?? '',
       'cpcVersion': service['cpcVersion']?.toString() ?? 'UN CPC Version 1.1',
     };
+    final registeredTemplateId = service['taxTemplateId']?.toString();
+    final registeredTariff = (service['taxTariffHeading'] ?? service['serviceSubcategory'] ?? '').toString().trim();
+    final matchingTemplate = registeredTemplateId != null
+        ? braTaxTemplateById(registeredTemplateId)
+        : braTaxTemplates.where((template) => template.tariffHeading == registeredTariff).firstOrNull;
+    if (matchingTemplate != null) {
+      _selectedTaxTemplateId = matchingTemplate.id;
+      _guidedSpecialRate = true;
+      _taxTreatment = 'reduced';
+    } else if (service['taxTreatment']?.toString() == 'standard') {
+      _guidedSpecialRate = false;
+    }
     final accounts = registration['bankAccounts'] as List? ?? [];
     final declarant = registration['declaration'] as Map? ?? {};
     _declarant = TextEditingController(text: declarant['name']?.toString() ?? '');
