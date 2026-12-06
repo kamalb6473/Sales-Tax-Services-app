@@ -99,7 +99,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen>{
   }
   Color color(String s)=>switch(s){'paid'=>const Color(0xFF16834A),'nil_filed'=>const Color(0xFFB7791F),'filed_unpaid'=>const Color(0xFF2463A6),_=>const Color(0xFFB7BEC8)};
   IconData glyph(String s)=>switch(s){'paid'=>Icons.payments_rounded,'nil_filed'=>Icons.do_not_disturb_on_rounded,'filed_unpaid'=>Icons.receipt_long_rounded,_=>Icons.remove_circle_outline_rounded};
-  String description(String s)=>switch(s){'paid'=>'Filed; payment recorded locally','nil_filed'=>'Nil return filed','filed_unpaid'=>'Filed; payment not recorded','_'=>'Not filed'};
+  String description(String s)=>switch(s){'paid'=>'Filed; payment recorded locally','nil_filed'=>'Nil return filed','filed_unpaid'=>'Filed; payment not recorded',_=>'Not filed'};
   Widget metric(String title,int value,IconData icon,Color tint)=>Card(child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[Icon(icon,color:tint,size:25),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('$value',style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),Text(title,style:const TextStyle(fontSize:11))]))])));
   Future<void> addStaff() async {
     final n=TextEditingController(),e=TextEditingController(),p=TextEditingController();final key=GlobalKey<FormState>();
@@ -132,7 +132,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen>{
           rows:[for(final t in visible)DataRow(cells:[
             DataCell(SizedBox(width:190,child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text((t['business_name']?.toString().isNotEmpty==true?t['business_name']:t['name']).toString(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w600)),
-              Text('${t['name']} • ${t['ntn']}',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10,color:Colors.black54))])),
+              Text('${t['name']} • ${t['ntn']}',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10,color:Colors.black54))]))),
             for(final period in periods)DataCell(Tooltip(message:'$period • ${description((t['months'] as Map<String,String>)[period]??'not_filed')}',child:Center(child:Icon(glyph((t['months'] as Map<String,String>)[period]??'not_filed'),size:20,color:color((t['months'] as Map<String,String>)[period]??'not_filed')))))
           ])]))),
         const SizedBox(height:10),const Text('“Paid” means a payment record exists locally. It is not a BRA or bank confirmation.',style:TextStyle(fontSize:11,color:Colors.black54))
