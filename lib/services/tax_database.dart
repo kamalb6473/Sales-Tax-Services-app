@@ -14,7 +14,7 @@ class TaxDatabase {
     if (_db != null) return _db!;
     final root = await getDatabasesPath();
     _db = await openDatabase(join(root, 'sales_tax_services.db'),
-      version: 7, onUpgrade: (db, oldVersion, newVersion) async {
+      version: 8, onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 3) { await db.execute("ALTER TABLE taxpayers ADD COLUMN registration_data TEXT NOT NULL DEFAULT '{}'"); }
         if (oldVersion < 4) {
@@ -33,6 +33,9 @@ class TaxDatabase {
         }
         if (oldVersion < 6) {
           await db.execute('ALTER TABLE staff_users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 1');
+        }
+        if (oldVersion < 8) {
+          await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL)''');
         }
         if (oldVersion < 7) {
           await db.execute('''CREATE TABLE particular_update_applications(
@@ -221,6 +224,24 @@ class TaxDatabase {
   Future<bool> returnPeriodExists(int taxpayerId, String period) async {
     final found = await (await database).query('returns', columns:['id'], where:'taxpayer_id = ? AND period = ?', whereArgs:[taxpayerId, period], limit:1);
     return found.isNotEmpty;
+  }
+
+  /// Gets the unused eligible credit from the immediately preceding submitted month.
+  Future<double> previousPeriodCredit(int taxpayerId, String period) async {
+    final match = RegExp(r'^([0-9]{4})-(0[1-9]|1[0-2])$').firstMatch(period);
+    if (match == null) return 0;
+    var year = int.parse(match.group(1)!);
+    var month = int.parse(match.group(2)!)-1;
+    if (month == 0) { month=12; year--; }
+    final previous = '${year.toString().padLeft(4,'0')}-${month.toString().padLeft(2,'0')}';
+    final rows = await (await database).query('returns', columns:['form_data'],
+      where:'taxpayer_id = ? AND period = ? AND status = ?', whereArgs:[taxpayerId,previous,'Submitted'], orderBy:'id DESC', limit:1);
+    if (rows.isEmpty) return 0;
+    try {
+      final data = jsonDecode(rows.first['form_data'] as String? ?? '{}') as Map<String,dynamic>;
+      final lines = Map<String,dynamic>.from(data['lines'] as Map? ?? {});
+      return (lines['21'] as num?)?.toDouble() ?? 0;
+    } catch (_) { return 0; }
   }
 
   Future<void> updateReturnStatus(int id, String status) async {
