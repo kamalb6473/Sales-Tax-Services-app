@@ -440,6 +440,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     final fields = <String, TextEditingController>{
       'party':TextEditingController(),'identifier':TextEditingController(),'district':TextEditingController(),'documentType':TextEditingController(),'documentNumber':TextEditingController(),
       'documentDate':TextEditingController(),'category':TextEditingController(),'rate':TextEditingController(),'value':TextEditingController(),'tax':TextEditingController(),'withheld':TextEditingController(),'notes':TextEditingController(),
+      'taxAuthority':TextEditingController(),'paidFromRegisteredBank':TextEditingController(),'supplierActiveRegistration':TextEditingController(),
     };
     final labels = <String, String>{
       'party':'Supplier / buyer / importer name','identifier':'NTN or CNIC',
@@ -448,6 +449,9 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'category':'CPC code (optional; use picker below for services)','rate':'Tax rate (%)',
       'value':'Value excluding sales tax (PKR)','tax':'Sales tax involved (PKR)',
       'withheld':'Tax withheld (PKR)','notes':'Other particulars / notes',
+      'taxAuthority':'Tax paid to (BRA / FBR / Customs / other provincial authority)',
+      'paidFromRegisteredBank':'Was payment made from your BRA-registered bank account? (Yes / No / Not sure)',
+      'supplierActiveRegistration':'Was the supplier registered and active with BRA or FBR? (Yes / No / Not sure)',
     };
     Map<String, String> annexureCpc = {};
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
