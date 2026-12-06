@@ -67,6 +67,7 @@ class TaxDocuments {
           _line('BRA tariff heading', registry['braTariffHeading']),
           _line('Tax calculation', registry['taxFormula']),
           _line('Gross service receipts', _money(registry['grossServiceReceipts'])),
+          _line('Quantity / unit', registry['templateUnits'] == null ? null : '${registry['templateUnits']} ${registry['templateUnitLabel'] ?? ''}'),
           _line('Template output tax', _money(registry['templateTaxAmount'])),
           _line('Legal basis', registry['taxLegalBasis']),
           _line('Eligibility conditions', registry['taxTemplateConditions']),
