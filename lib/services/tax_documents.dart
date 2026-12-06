@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../app_strings.dart';
 import 'dart:io' show Platform;
 import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
