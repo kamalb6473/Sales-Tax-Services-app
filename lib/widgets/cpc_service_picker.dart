@@ -42,6 +42,17 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
           ? const <String, String>{} : catalog[category!]![subcategory!]!;
       code = options.containsKey(initial['code'])
           ? initial['code'] : (options.isEmpty ? null : options.keys.first);
+    } else if ((initial['code'] ?? '').isNotEmpty) {
+      for (final categoryEntry in catalog.entries) {
+        for (final subcategoryEntry in categoryEntry.value.entries) {
+          if (subcategoryEntry.value.containsKey(initial['code'])) {
+            category = categoryEntry.key;
+            subcategory = subcategoryEntry.key;
+            code = initial['code'];
+            return;
+          }
+        }
+      }
     }
   }
 
