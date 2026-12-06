@@ -784,5 +784,8 @@
   "I confirm this is a valid BRA tax invoice from an active registered seller, for my taxable business service, and paid within the permitted time": "میں تصدیق کرتا/کرتی ہوں کہ یہ درست BRA ٹیکس انوائس ہے، فروخت کنندہ فعال رجسٹرڈ ہے، خریداری میری قابلِ ٹیکس کاروباری خدمت کے لیے ہے اور ادائیگی مقررہ مدت میں کی گئی ہے۔",
   "Service amount before sales tax (PKR)": "سیلز ٹیکس سے پہلے خدمات کی رقم (روپے)",
   "Registered service: {service}": "رجسٹرڈ خدمت: {service}",
-  "Standard sales tax rate: {rate}%": "معیاری سیلز ٹیکس کی شرح: {rate}%"
+  "Standard sales tax rate: {rate}%": "معیاری سیلز ٹیکس کی شرح: {rate}%",
+  "Does your official BRA account show approved unused tax credit from an earlier month?": "کیا آپ کے سرکاری BRA اکاؤنٹ میں پچھلے مہینے کا منظور شدہ غیر استعمال شدہ ٹیکس کریڈٹ موجود ہے؟",
+  "Approved previous credit (PKR)": "پچھلے عرصے کا منظور شدہ کریڈٹ (روپے)",
+  "Previous credit": "پچھلا کریڈٹ"
 }
