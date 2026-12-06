@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../app_strings.dart';
 import '../services/tax_database.dart';
 
 class ParticularUpdateScreen extends StatefulWidget {
@@ -88,7 +89,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
           _labels[entry.key]!: entry.value.text.trim(),
     };
     if (changes.isEmpty || _reason.text.trim().length < 10) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter at least one changed particular and a reason of at least 10 characters.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Enter at least one changed particular and a reason of at least 10 characters.'))));
       return;
     }
     setState(() => _saving = true);
@@ -101,9 +102,9 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
       for (final controller in _requested.values) { controller.clear(); }
       _reason.clear();
       await _load();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Particular Update Form submitted. Your registered details remain unchanged until staff review and approval.')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Particular Update Form submitted. Your registered details remain unchanged until staff review and approval.'))));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not submit update request: $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Could not submit update request: $error'))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -116,7 +117,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
       const SizedBox(height: 4),
       Text('Current: ${_current(key)}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
       const SizedBox(height: 6),
-      TextFormField(controller: _requested[key], decoration: InputDecoration(labelText: 'Requested new value for ${_labels[key]}')),
+      TextFormField(controller: _requested[key], decoration: InputDecoration(labelText: AppStrings.t('Requested new value for ${_labels[key]}'))),
     ]),
   );
 
@@ -138,13 +139,13 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
           Text('Requested changes', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
           for (final key in _requested.keys) _field(key),
-          TextField(controller: _reason, maxLines: 4, decoration: const InputDecoration(labelText: 'Reason for amendment', hintText: 'Explain why the registered particular needs correction or change.')),
+          TextField(controller: _reason, maxLines: 4, decoration: const InputDecoration(labelText: AppStrings.t('Reason for amendment'), hintText: AppStrings.t('Explain why the registered particular needs correction or change.'))),
           const SizedBox(height: 14),
           FilledButton.icon(onPressed: _saving ? null : _submit, icon: const Icon(Icons.send), label: Text(_saving ? 'Submitting…' : 'Submit Particular Update Form')),
         ]))),
         const SizedBox(height: 18),
         Text('Previous applications', style: Theme.of(context).textTheme.titleLarge),
-        if (_applications.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('No particular update applications submitted.')),
+        if (_applications.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text(AppStrings.t('No particular update applications submitted.'))),
         for (final item in _applications)
           Card(child: ExpansionTile(
             title: Text(item['application_number'].toString()),
