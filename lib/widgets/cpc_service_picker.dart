@@ -39,6 +39,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
   }
 
   void _notify() {
+    if (!mounted) return;
     if (category == null || subcategory == null || code == null) return;
     final description = cpcCodes(category!, subcategory!)[code!];
     if (description == null) return;
