@@ -14,7 +14,7 @@ class TaxDatabase {
     if (_db != null) return _db!;
     final root = await getDatabasesPath();
     _db = await openDatabase(join(root, 'sales_tax_services.db'),
-      version: 1, onCreate: (db, version) async {
+      version: 2, onUpgrade: (db, oldVersion, newVersion) async { if (oldVersion < 2) { await db.execute("ALTER TABLE returns ADD COLUMN form_data TEXT NOT NULL DEFAULT '{}'"); } }, onCreate: (db, version) async {
         await db.execute('''CREATE TABLE taxpayers(
           id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
           email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
@@ -25,7 +25,7 @@ class TaxDatabase {
           id INTEGER PRIMARY KEY AUTOINCREMENT, taxpayer_id INTEGER NOT NULL,
           period TEXT NOT NULL, sales REAL NOT NULL, purchases REAL NOT NULL,
           output_tax REAL NOT NULL, input_tax REAL NOT NULL, payable REAL NOT NULL,
-          status TEXT NOT NULL, created_at TEXT NOT NULL)''');
+          status TEXT NOT NULL, created_at TEXT NOT NULL, form_data TEXT NOT NULL DEFAULT '{}')''');
         await db.execute('''CREATE TABLE challans(
           id INTEGER PRIMARY KEY AUTOINCREMENT, taxpayer_id INTEGER NOT NULL,
           return_id INTEGER, number TEXT NOT NULL UNIQUE, amount REAL NOT NULL,
