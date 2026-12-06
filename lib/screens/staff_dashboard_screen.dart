@@ -320,7 +320,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       for (final p in filtered) Card(child: ListTile(
         leading: const Icon(Icons.payments_outlined, color: Color(0xFF16834A)),
         title: Text('${taxpayerName(p['taxpayer_id'])} • ${money(p['amount'])}'),
-        subtitle: Text('${p['reference']} • ${p['method']} • ${p['paid_at']}'),
+        subtitle: Text('${p['reference']} • ${AppStrings.t(p['method'].toString())} • ${p['paid_at']}'),
         trailing: Chip(label: Text(AppStrings.t('Local'))),
       )),
       Padding(padding: EdgeInsets.only(top: 8), child: Text(AppStrings.t('These records are locally simulated and do not confirm receipt by a bank or BRA.'), style: TextStyle(fontSize: 12, color: Colors.black54))),
