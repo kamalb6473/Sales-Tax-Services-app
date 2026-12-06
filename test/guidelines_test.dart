@@ -21,6 +21,6 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuidelinesScreen(urdu: true)));
     expect(find.text('ٹیکس دہندگان کے لیے رہنما اصول'), findsOneWidget);
     expect(find.text('رجسٹریشن کی رہنمائی'), findsOneWidget);
-    expect(find.text('BRA نوٹس کو سمجھنا اور جواب دینا'), findsOneWidget);
+    expect(find.text('BRA کے نوٹس کو سمجھنا اور جواب دینا'), findsOneWidget);
   });
 }
