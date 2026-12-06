@@ -66,10 +66,12 @@ class TaxDatabase {
 
   Future<int> register(Map<String,dynamic> data) async {
     final db = await database;
+    final password = data.remove('password') as String;
+    final email = (data['email'] as String).trim().toLowerCase();
     return db.insert('taxpayers', {
       ...data,
-      'email':(data['email'] as String).trim().toLowerCase(),
-      'password_hash':hash(data.remove('password') as String),
+      'email':email,
+      'password_hash':hash(password),
       'status':'Active',
       'created_at':DateTime.now().toIso8601String(),
     });
