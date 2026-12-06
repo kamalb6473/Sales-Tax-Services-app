@@ -803,5 +803,8 @@
   "Your registered rate is below 15%, so purchases are recorded but no input-tax credit or carry-forward is allowed.": "Your registered rate is below 15%, so purchases are recorded but no input-tax credit or carry-forward is allowed.",
   "Your registered rate is below 15%, so input tax cannot be claimed or carried forward.": "Your registered rate is below 15%, so input tax cannot be claimed or carried forward.",
   "Enter your purchase amounts in Annexure A. You do not need to calculate or enter input tax in Easy Filing.": "Enter your purchase amounts in Annexure A. You do not need to calculate or enter input tax in Easy Filing.",
-  "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax.": "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax."
+  "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax.": "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax.",
+  "Did you buy any goods or services this month that you used to provide your own services? Add each purchase in Annexure A so its supplier, invoice and purchase amount can be recorded.": "Did you buy any goods or services this month that you used to provide your own services? Add each purchase in Annexure A so its supplier, invoice and purchase amount can be recorded.",
+  "What was the total amount you spent on purchases in Pakistan this month? Enter the purchase amount, not the tax.": "What was the total amount you spent on purchases in Pakistan this month? Enter the purchase amount, not the tax.",
+  "What was the total value of goods you imported this month?": "What was the total value of goods you imported this month?"
 }
