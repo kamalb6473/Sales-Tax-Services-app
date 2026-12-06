@@ -39,7 +39,7 @@ void main() {
     expect(find.text('Registered person'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Does your BRA registration or official tax record mention a reduced rate or a fixed monthly / per-service tax amount?'), findsOneWidget);
+    expect(find.text('Does your BRA registration or official tax record show an exempt service, reduced rate or fixed monthly / per-service tax amount?'), findsOneWidget);
     expect(find.textContaining('input tax'), findsNothing);
     await tester.tap(find.text('No'));
     await tester.pumpAndSettle();
