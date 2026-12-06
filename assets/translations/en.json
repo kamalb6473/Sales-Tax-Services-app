@@ -798,5 +798,10 @@
   "Does your BRA registration or official tax record show an exempt service, reduced rate or fixed monthly / per-service tax amount?": "Does your BRA registration or official tax record show an exempt service, reduced rate or fixed monthly / per-service tax amount?",
   "Exempt / non-taxable service": "Exempt / non-taxable service",
   "Your service is exempt. No sales tax or purchase-tax deduction will be calculated for it.": "Your service is exempt. No sales tax or purchase-tax deduction will be calculated for it.",
-  "Your service is exempt. No output tax or purchase-tax deduction is included.": "Your service is exempt. No output tax or purchase-tax deduction is included."
+  "Your service is exempt. No output tax or purchase-tax deduction is included.": "Your service is exempt. No output tax or purchase-tax deduction is included.",
+  "Purchases recorded; input tax not claimable": "Purchases recorded; input tax not claimable",
+  "Your registered rate is below 15%, so purchases are recorded but no input-tax credit or carry-forward is allowed.": "Your registered rate is below 15%, so purchases are recorded but no input-tax credit or carry-forward is allowed.",
+  "Your registered rate is below 15%, so input tax cannot be claimed or carried forward.": "Your registered rate is below 15%, so input tax cannot be claimed or carried forward.",
+  "Enter your purchase amounts in Annexure A. You do not need to calculate or enter input tax in Easy Filing.": "Enter your purchase amounts in Annexure A. You do not need to calculate or enter input tax in Easy Filing.",
+  "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax.": "Record the purchase amount and supplier details. Easy Filing does not ask you to calculate input tax."
 }
