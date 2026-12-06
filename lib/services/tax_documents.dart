@@ -178,10 +178,10 @@ class TaxDocuments {
         pw.TableHelper.fromTextArray(
           headers: const ['Sr.', 'Description', 'Amount (PKR)'],
           data: [
-            ['1', 'Sales Tax on Services (Section 18)', _money(item['amount'])],
-            ['2', 'Penalty / Fine (Section 48)', '—'],
-            ['3', 'Additional Tax / Default Surcharge (Section 49)', '—'],
-            ['4', 'Arrears', '—'],
+            ['1', 'Net balance payable per locally saved BSTS-03 (line 29)', _money(item['amount'])],
+            ['2', 'Penalty / Fine (Section 48) — breakdown not available', '—'],
+            ['3', 'Additional Tax / Default Surcharge (Section 49) — breakdown not available', '—'],
+            ['4', 'Arrears — breakdown not available', '—'],
             ['','Total amount recorded locally', _money(item['amount'])],
           ],
           headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
