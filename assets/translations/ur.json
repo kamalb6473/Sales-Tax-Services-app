@@ -725,5 +725,6 @@
   "Easy": "آسان",
   "Manual": "دستی",
   "Template / 1 Click": "ٹیمپلیٹ / ایک کلک",
-  "All methods create the same BSTS-03 return record and have equal filing status. Method counts are for internal organization only.": "تمام طریقوں سے BSTS-03 کا ایک ہی گوشوارہ ریکارڈ بنتا ہے اور قانونی و انتظامی حیثیت یکساں رہتی ہے۔ طریقۂ کار کی تعداد صرف اندرونی تنظیمی مقاصد کے لیے ہے۔"
+  "All methods create the same BSTS-03 return record and have equal filing status. Method counts are for internal organization only.": "تمام طریقوں سے BSTS-03 کا ایک ہی گوشوارہ ریکارڈ بنتا ہے اور قانونی و انتظامی حیثیت یکساں رہتی ہے۔ طریقۂ کار کی تعداد صرف اندرونی تنظیمی مقاصد کے لیے ہے۔",
+  "The document date cannot be after the selected tax period.": "تاریخ دستاویز منتخب ٹیکس مدت کے بعد کی نہیں ہو سکتی۔"
 }
