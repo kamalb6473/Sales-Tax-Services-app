@@ -50,17 +50,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final record = _record ?? widget.user;
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return Center(child: CircularProgressIndicator());
     final banks = _registration['bankAccounts'] as List? ?? [];
     return RefreshIndicator(onRefresh: _refresh, child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
           const CircleAvatar(radius: 34, child: Icon(Icons.person, size: 36)),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(record['name']?.toString() ?? '', style: Theme.of(context).textTheme.titleLarge),
           Text(record['email']?.toString() ?? ''),
-          const Divider(height: 28),
+          Divider(height: 28),
           detail('NTN / Registration number', record['ntn']?.toString() ?? ''),
           detail('Registered business name', record['business_name']?.toString() ?? ''),
           detail('Phone', record['phone']?.toString() ?? ''),
@@ -72,25 +72,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (banks.isNotEmpty) detail('Bank account', banks.first['account']?.toString() ?? ''),
           detail('Taxpayer status', record['status']?.toString() ?? ''),
         ]))),
-        const SizedBox(height: 10),
+        SizedBox(height: 10),
         Card(child: ListTile(
           leading: const Icon(Icons.lock_outline),
-          title: const Text('Official particulars are read-only'),
-          subtitle: const Text('You cannot edit registered name, NTN, business, address, contact or service particulars directly. Use the Particular Update Form to request a correction.'),
+          title: Text(AppStrings.t('Official particulars are read-only')),
+          subtitle: Text(AppStrings.t('You cannot edit registered name, NTN, business, address, contact or service particulars directly. Use the Particular Update Form to request a correction.')),
         )),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         FilledButton.icon(
           onPressed: () async {
             await Navigator.push(context, MaterialPageRoute(builder: (_) => ParticularUpdateScreen(user: record)));
             await _refresh();
           },
           icon: const Icon(Icons.assignment_outlined),
-          label: const Text('Particular Update Form'),
+          label: Text(AppStrings.t('Particular Update Form')),
         ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(onPressed: widget.onSignOut, icon: const Icon(Icons.logout), label: const Text('Sign out')),
-        const SizedBox(height: 8),
-        const Text('This app currently reads the taxpayer record from its device-local register. It is not connected to BRA/eBRA, so these particulars are not live authority records until an authorised BRA integration is configured.',
+        SizedBox(height: 8),
+        OutlinedButton.icon(onPressed: widget.onSignOut, icon: const Icon(Icons.logout), label: Text(AppStrings.t('Sign out'))),
+        SizedBox(height: 8),
+        Text('This app currently reads the taxpayer record from its device-local register. It is not connected to BRA/eBRA, so these particulars are not live authority records until an authorised BRA integration is configured.',
           style: TextStyle(fontSize: 12, color: Colors.black54)),
       ],
     ));
