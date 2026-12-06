@@ -1267,7 +1267,14 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('Cancel'))),
           FilledButton(onPressed: () async {
             if (!(entryFormKey.currentState?.validate() ?? false)) return;
-            if (isSale && !RegExp(r'^[0-9]{5}
+            if (isSale) {
+              final code = selectedSaleCpc['code'] ?? '';
+              if (code.length != 5 || int.tryParse(code) == null) {
+                ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(AppStrings.t('Select a valid five-digit CPC service code before adding this customer.'))));
+                return;
+              }
+            }
+            final amount = double.tryParse(controllers['value']!.text.trim());
             final tax = isSale
                 ? (_selectedTaxTemplate == null ? amount == null ? null : amount * _serviceRate / 100 : 0.0)
                 : (_inputTaxClaimAllowed ? double.tryParse(controllers['tax']!.text.trim()) : 0.0);
