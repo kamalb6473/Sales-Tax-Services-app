@@ -824,7 +824,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         SizedBox(height: 8),
         _questionAmountField(1, 'For purchases made in Pakistan: how much sales tax is shown on the supplier invoices? Enter the tax amount, not the purchase price.'),
         _questionAmountField(2, 'For imports: how much tax did you pay at import?'),
-        _questionAmountField(3, 'Enter this month’s creditable input-tax instalment only for qualifying capital goods, plant, machinery and fixed assets under PCT Chapters 84 and 85 (Annex-E). Section 16C spreads eligible tax over 12 equal monthly instalments.'),
+        if (_annexureRows['E']!.isEmpty) _questionAmountField(3, 'Enter this month’s creditable input-tax instalment only for qualifying capital goods, plant, machinery and fixed assets under PCT Chapters 84 and 85 (Annex-E). Section 16C spreads eligible tax over 12 equal monthly instalments.') else _computedLine(3, _calculate()),
         _questionAmountField(4, 'How much input tax is directly not claimable? Include personal/non-business use, exempt or reduced/fixed-rate activity inputs, blocked items, invalid invoices, unregistered or inactive suppliers, and tax not deposited where required. For shared inputs in mixed activities, do not enter the apportionment share here; the app applies the Rule 26(4) ratio separately.'),
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(AppStrings.t('Input-tax evidence check: claim only tax supported by a valid invoice or import document in your registered name/NTN, used for taxable services, from a registered active supplier, and declared by the supplier in their return. Utility bills should be in the registered person's name or supported by acceptable evidence of business consumption. For aggregate payments exceeding Rs. 50,000 to the same person in a tax period (including sales tax but excluding utilities), use the required crossed banking instrument from the registered business bank account; verifiable online transfers and credit-card payments qualify. Credit purchases must be paid within 180 days. Do not claim further/extra tax or tax above the statutory admissible rate.'), style: const TextStyle(fontSize: 12, color: Colors.black54))),
       ] else ...[for (final n in [1,2,3,4]) _amountField(n)],
@@ -867,7 +867,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       ],
       _computedLine(13, _calculate()),
       if (_filingMode != 'one_click') ...[
-        if (easy) _questionAmountField(14, 'Is there any capital-goods credit balance?') else _amountField(14),
+        if (_annexureRows['E']!.isNotEmpty) _computedLine(14, _calculate()) else if (easy) _questionAmountField(14, 'Is there any capital-goods credit balance?') else _amountField(14),
         if (easy) _questionAmountField(15, 'How much tax did you collect as a withholding agent?') else _amountField(15),
         if (easy) _questionAmountField(16, 'Is any reverse-charge tax payable?') else _amountField(16),
       ],
