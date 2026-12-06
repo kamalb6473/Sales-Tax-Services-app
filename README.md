@@ -82,7 +82,7 @@ iOS release builds require macOS and Xcode. Android builds can run on Linux, mac
 All taxpayer records are stored in the app's local SQLite database. There are no backend requests, remote APIs, analytics, or online payment integrations. Deleting app data or uninstalling the app may remove the local database. Data does not synchronize between devices.
 
 ## Prototype limitations
-- The 18% tax calculation is a demonstration assumption, not an authoritative rate or legal tax calculation.
+- Manual return mode does not infer a tax rate. Easy-mode templates calculate only the selected, explicitly described schedule treatment; they do not establish eligibility or cover every notification, exemption, fixed/per-case treatment or special rate.
 - Taxpayer status, notices and registration numbers are not verified by a government authority.
 - Payment is simulated and does not transfer money or generate a bank-confirmed receipt.
 - PDF files are marked as offline demonstration documents and are not official returns or valid bank challans.
