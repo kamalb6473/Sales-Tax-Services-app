@@ -1,7 +1,11 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/cpc_catalog.dart';
 
 /// Three-level, offline CPC selector: category -> subcategory -> CPC code.
+/// Uses the full imported CPC 1.1 asset when present and falls back to the
+/// bundled service-sector quick index otherwise.
 class CpcServicePicker extends StatefulWidget {
   const CpcServicePicker({super.key, required this.onChanged, this.initialValue});
   final ValueChanged<Map<String, String>> onChanged;
@@ -12,6 +16,7 @@ class CpcServicePicker extends StatefulWidget {
 }
 
 class _CpcServicePickerState extends State<CpcServicePicker> {
+  Map<String, Map<String, Map<String, String>>> catalog = cpcServiceCatalog;
   String? category;
   String? subcategory;
   String? code;
@@ -19,29 +24,86 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
   @override
   void initState() {
     super.initState();
-    final initial = widget.initialValue ?? const <String, String>{};
-    if (cpcServiceCatalog.containsKey(initial['category'])) {
-      category = initial['category'];
-      final groups = cpcSubcategories(category!);
-      if (groups.contains(initial['subcategory'])) {
-        subcategory = initial['subcategory'];
-      } else if (groups.isNotEmpty) {
-        subcategory = groups.first;
-      }
-      final options = cpcCodes(category!, subcategory!);
-      if (options.containsKey(initial['code'])) {
-        code = initial['code'];
-      } else if (options.isNotEmpty) {
-        code = options.keys.first;
-      }
-    }
+    _restoreSelection();
     WidgetsBinding.instance.addPostFrameCallback((_) => _notify());
+    _loadImportedMaster();
+  }
+
+  void _restoreSelection() {
+    final initial = widget.initialValue ?? const <String, String>{};
+    if (catalog.containsKey(initial['category'])) {
+      category = initial['category'];
+      final groups = catalog[category!]!.keys.toList();
+      subcategory = groups.contains(initial['subcategory'])
+          ? initial['subcategory'] : (groups.isEmpty ? null : groups.first);
+      final options = subcategory == null
+          ? const <String, String>{} : catalog[category!]![subcategory!]!;
+      code = options.containsKey(initial['code'])
+          ? initial['code'] : (options.isEmpty ? null : options.keys.first);
+    }
+  }
+
+  Future<void> _loadImportedMaster() async {
+    try {
+      final decoded = jsonDecode(
+        await rootBundle.loadString('assets/data/cpc_v1_1_full.json'),
+      ) as Map<String, dynamic>;
+      final entries = decoded['entries'] as List<dynamic>? ?? const [];
+      if (entries.isEmpty) return;
+
+      final sections = <String, String>{};
+      final divisions = <String, String>{};
+      for (final item in entries) {
+        if (item is! Map) continue;
+        final codeValue = item['code']?.toString() ?? '';
+        final description = item['description']?.toString() ?? '';
+        if (codeValue.length == 1) sections[codeValue] = description;
+        if (codeValue.length == 2) divisions[codeValue] = description;
+      }
+
+      final imported = <String, Map<String, Map<String, String>>>{};
+      for (final item in entries) {
+        if (item is! Map || item['kind'] != 'service' || item['level'] != 5) continue;
+        final itemCode = item['code']?.toString() ?? '';
+        final description = item['description']?.toString() ?? '';
+        if (itemCode.length != 5 || description.isEmpty) continue;
+        final sectionCode = itemCode.substring(0, 1);
+        final divisionCode = itemCode.substring(0, 2);
+        final sectionName = '$sectionCode — ${sections[sectionCode] ?? 'CPC service section'}';
+        final divisionName = '$divisionCode — ${divisions[divisionCode] ?? 'Service division'}';
+        imported.putIfAbsent(sectionName, () => {});
+        imported[sectionName]!.putIfAbsent(divisionName, () => {});
+        imported[sectionName]![divisionName]![itemCode] = description;
+      }
+
+      if (!mounted || imported.isEmpty) return;
+      setState(() {
+        catalog = imported;
+        category = null;
+        subcategory = null;
+        code = null;
+        final savedCode = widget.initialValue?['code'];
+        for (final categoryEntry in catalog.entries) {
+          for (final subcategoryEntry in categoryEntry.value.entries) {
+            if (subcategoryEntry.value.containsKey(savedCode)) {
+              category = categoryEntry.key;
+              subcategory = subcategoryEntry.key;
+              code = savedCode;
+              return;
+            }
+          }
+        }
+      });
+      _notify();
+    } catch (_) {
+      // A fresh checkout can use the compact bundled index until the full
+      // master file has been generated with scripts/import_cpc_v1_1.py.
+    }
   }
 
   void _notify() {
-    if (!mounted) return;
-    if (category == null || subcategory == null || code == null) return;
-    final description = cpcCodes(category!, subcategory!)[code!];
+    if (!mounted || category == null || subcategory == null || code == null) return;
+    final description = catalog[category!]?[subcategory!]?[code!];
     if (description == null) return;
     widget.onChanged({
       'cpcVersion': cpcVersion,
@@ -56,9 +118,10 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
     if (value == null) return;
     setState(() {
       category = value;
-      final groups = cpcSubcategories(value);
+      final groups = catalog[value]!.keys.toList();
       subcategory = groups.isEmpty ? null : groups.first;
-      final options = subcategory == null ? const <String, String>{} : cpcCodes(value, subcategory!);
+      final options = subcategory == null
+          ? const <String, String>{} : catalog[value]![subcategory!]!;
       code = options.isEmpty ? null : options.keys.first;
     });
     _notify();
@@ -68,7 +131,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
     if (value == null) return;
     setState(() {
       subcategory = value;
-      final options = cpcCodes(category!, value);
+      final options = catalog[category!]![value]!;
       code = options.isEmpty ? null : options.keys.first;
     });
     _notify();
@@ -82,9 +145,9 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
 
   @override
   Widget build(BuildContext context) {
-    final groups = category == null ? const <String>[] : cpcSubcategories(category!);
+    final groups = category == null ? const <String>[] : catalog[category!]!.keys.toList();
     final options = category == null || subcategory == null
-        ? const <String, String>{} : cpcCodes(category!, subcategory!);
+        ? const <String, String>{} : catalog[category!]![subcategory!]!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -95,7 +158,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
             labelText: 'Business / service category',
             border: OutlineInputBorder(),
           ),
-          items: cpcCategories.map((item) =>
+          items: catalog.keys.map((item) =>
             DropdownMenuItem(value: item, child: Text(item, overflow: TextOverflow.ellipsis))).toList(),
           onChanged: _selectCategory,
         ),
