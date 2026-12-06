@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:file_saver/file_saver.dart';
+import '../services/annual_return_export_service.dart';
 import '../app_strings.dart';
 import '../services/tax_database.dart';
 import '../widgets/bra_brand.dart';
@@ -26,6 +28,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   List<Map<String, dynamic>> users = [];
   List<Map<String, dynamic>> updateRequests = [];
   List<Map<String, dynamic>> cpcRates = [];
+  List<Map<String, dynamic>> _cachedChallans = [];
   Map<String, int> counts = {};
 
   bool get isAdmin => widget.user['role'] == 'admin';
@@ -87,6 +90,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       ]);
       final requests = await TaxDatabase.instance.allParticularUpdateApplications();
       final rates = await TaxDatabase.instance.allCpcTaxRates();
+      final allChallans = await db.query('challans');
       if (!mounted) return;
       setState(() {
         taxpayers = (result[0] as List).cast<Map<String, dynamic>>();
@@ -97,6 +101,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         counts = result[5] as Map<String, int>;
         updateRequests = requests;
         cpcRates = rates;
+        _cachedChallans = allChallans;
         loading = false;
       });
     } catch (error) {
@@ -363,16 +368,175 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     )),
   ]);
 
-  Widget taxpayersPage() => ListView(padding: const EdgeInsets.all(14), children: [
-    Text(AppStrings.t('All taxpayers'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-    Text('${taxpayers.length} ${AppStrings.t('taxpayer accounts')}'),
-    for (final t in taxpayers) Card(child: ListTile(
-      leading: const CircleAvatar(child: Icon(Icons.business_outlined)),
-      title: Text(t['business_name']?.toString().isNotEmpty == true ? t['business_name'].toString() : t['name'].toString()),
-      subtitle: Text('${t['name']} • ${t['ntn']}\n${t['email']} • ${t['phone']}\n${AppStrings.t('Status:')} ${AppStrings.t(t['status'].toString())}'),
-      isThreeLine: true,
-    )),
-  ]);
+  String _annualMonthStatus(List<Map<String, dynamic>> monthRecords) {
+    final submitted = monthRecords.where((r) => r['status'] == 'Submitted').toList();
+    if (submitted.isNotEmpty) {
+      bool isNil(Map<String, dynamic> r) {
+        bool zero(Object? v) => ((v as num?)?.toDouble() ?? 0) == 0;
+        if (!zero(r['sales']) || !zero(r['purchases']) || !zero(r['output_tax']) ||
+            !zero(r['input_tax']) || !zero(r['payable'])) return false;
+        try {
+          final form = jsonDecode(r['form_data'] as String? ?? '{}') as Map;
+          final annexures = form['annexures'];
+          if (annexures is Map && annexures.values.any((v) => v is List && v.isNotEmpty)) return false;
+        } catch (_) {}
+        return true;
+      }
+      final nil = submitted.every(isNil);
+      final paid = submitted.any((r) => _cachedChallans.any((c) =>
+        c['return_id'] == r['id'] && (c['status'] == 'Paid' ||
+          payments.any((p) => p['challan_id'] == c['id']))));
+      return nil ? 'Nil return filed' : paid ? 'Filed and payment recorded' : 'Return filed';
+    }
+    return monthRecords.any((r) => r['status'] == 'Draft')
+        ? 'Draft only - not filed' : 'Not filed - no return record';
+  }
+
+  Future<void> _exportTaxpayerYear(Map<String, dynamic> taxpayer, int year, {required bool excel}) async {
+    try {
+      final records = returns.where((r) =>
+        r['taxpayer_id'] == taxpayer['id'] &&
+        r['period'].toString().startsWith('$year-')).toList()
+        ..sort((a, b) => a['period'].toString().compareTo(b['period'].toString()));
+      final bytes = excel
+          ? await AnnualReturnExportService.buildExcel(taxpayer: taxpayer, year: year, records: records)
+          : await AnnualReturnExportService.buildPdf(taxpayer: taxpayer, year: year, records: records);
+      final ntn = (taxpayer['ntn'] ?? taxpayer['id']).toString().replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+      await FileSaver.instance.saveAs(
+        name: 'BRA_ePortal_${ntn}_${year}_Annual_Returns',
+        bytes: bytes,
+        fileExtension: excel ? 'xlsx' : 'pdf',
+        mimeType: excel ? MimeType.microsoftExcel : MimeType.pdf,
+      );
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.t('Annual return archive saved successfully.'))),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.t('Could not export annual returns:') + ' $error')),
+      );
+    }
+  }
+
+  void openTaxpayerProfile(Map<String, dynamic> taxpayer) {
+    var year = selectedYear;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (dialogContext, setDialog) {
+        final yearRecords = returns.where((r) =>
+          r['taxpayer_id'] == taxpayer['id'] &&
+          r['period'].toString().startsWith('$year-')).toList()
+          ..sort((a, b) => a['period'].toString().compareTo(b['period'].toString()));
+        final monthRows = List.generate(12, (i) {
+          final period = '$year-${(i + 1).toString().padLeft(2, '0')}';
+          final matching = yearRecords.where((r) => r['period'] == period).toList();
+          return {'period': period, 'records': matching, 'status': _annualMonthStatus(matching)};
+        });
+        return AlertDialog(
+          title: Text(taxpayer['business_name']?.toString().isNotEmpty == true
+              ? taxpayer['business_name'].toString() : taxpayer['name'].toString()),
+          content: SizedBox(width: 720, height: 620, child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('NTN: ${taxpayer['ntn']} • ${taxpayer['email']}'),
+              Text('${taxpayer['phone']} • ${taxpayer['address']}'),
+              Row(children: [
+                Text(AppStrings.t('Tax year')),
+                const SizedBox(width: 10),
+                DropdownButton<int>(
+                  value: year,
+                  items: [for (int y = DateTime.now().year; y >= 2018; y--)
+                    DropdownMenuItem(value: y, child: Text(y.toString()))],
+                  onChanged: (value) => setDialog(() => year = value ?? year),
+                ),
+                const Spacer(),
+                IconButton(
+                  tooltip: AppStrings.t('Download annual PDF'),
+                  onPressed: () => _exportTaxpayerYear(taxpayer, year, excel: false),
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                ),
+                IconButton(
+                  tooltip: AppStrings.t('Download annual Excel'),
+                  onPressed: () => _exportTaxpayerYear(taxpayer, year, excel: true),
+                  icon: const Icon(Icons.table_view_outlined),
+                ),
+              ]),
+              Text(AppStrings.t('The annual archive includes all 12 months and Annexures A to E. Missing months, draft-only months and submitted nil returns are identified separately.'),
+                style: Theme.of(context).textTheme.bodySmall),
+              const Divider(),
+              Expanded(child: ListView.builder(
+                itemCount: monthRows.length,
+                itemBuilder: (context, index) {
+                  final row = monthRows[index];
+                  final matching = row['records'] as List<Map<String, dynamic>>;
+                  final status = row['status'] as String;
+                  return Card(child: ExpansionTile(
+                    leading: Icon(
+                      status == 'Nil return filed' ? Icons.do_not_disturb_on_outlined :
+                      status == 'Not filed - no return record' ? Icons.error_outline :
+                      status == 'Draft only - not filed' ? Icons.edit_note : Icons.receipt_long_outlined,
+                      color: status == 'Nil return filed' ? Colors.orange :
+                        status == 'Not filed - no return record' ? Colors.red : Theme.of(context).colorScheme.primary,
+                    ),
+                    title: Text(row['period'] as String),
+                    subtitle: Text(AppStrings.t(status)),
+                    children: [
+                      if (matching.isEmpty) ListTile(title: Text(AppStrings.t(status))),
+                      for (final record in matching)
+                        ListTile(
+                          title: Text('Return #${record['id']} • ${AppStrings.t(record['status'].toString())}'),
+                          subtitle: Text('Sales ${money(record['sales'])} • Payable ${money(record['payable'])}'),
+                          trailing: const Icon(Icons.open_in_new),
+                          onTap: () => showReturnDetails(record),
+                        ),
+                    ],
+                  ));
+                },
+              )),
+            ],
+          )),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(AppStrings.t('Close'))),
+            FilledButton.icon(onPressed: () => _exportTaxpayerYear(taxpayer, year, excel: false),
+              icon: const Icon(Icons.download), label: Text(AppStrings.t('Download annual PDF'))),
+            FilledButton.tonalIcon(onPressed: () => _exportTaxpayerYear(taxpayer, year, excel: true),
+              icon: const Icon(Icons.table_view), label: Text(AppStrings.t('Download annual Excel'))),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget taxpayersPage() {
+    final filtered = taxpayers.where((t) {
+      final q = query.trim().toLowerCase();
+      if (q.isEmpty) return true;
+      return ['ntn', 'name', 'business_name', 'email', 'phone']
+          .any((key) => (t[key]?.toString().toLowerCase() ?? '').contains(q));
+    }).toList();
+    return ListView(padding: const EdgeInsets.all(14), children: [
+      Text(AppStrings.t('All taxpayers'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      Text('${filtered.length} / ${taxpayers.length} ${AppStrings.t('taxpayer accounts')}'),
+      TextField(
+        decoration: InputDecoration(
+          prefixIcon: const Icon(Icons.search),
+          hintText: AppStrings.t('Search taxpayers by NTN, name, business, email or phone'),
+          suffixIcon: query.isEmpty ? null : IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => query = '')),
+        ),
+        onChanged: (value) => setState(() => query = value),
+      ),
+      const SizedBox(height: 8),
+      if (filtered.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text(AppStrings.t('No taxpayers match this search.'))),
+      for (final t in filtered) Card(child: ListTile(
+        leading: const CircleAvatar(child: Icon(Icons.business_outlined)),
+        title: Text(t['business_name']?.toString().isNotEmpty == true ? t['business_name'].toString() : t['name'].toString()),
+        subtitle: Text('NTN: ${t['ntn']} • ${t['name']}\n${t['email']} • ${t['phone']}\n${AppStrings.t('Status:')} ${AppStrings.t(t['status'].toString())}'),
+        isThreeLine: true,
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => openTaxpayerProfile(t),
+      )),
+    ]);
+  }
 
   Widget usersPage() => ListView(padding: const EdgeInsets.all(14), children: [
     Row(children: [Expanded(child: Text(AppStrings.t('System users'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), FilledButton.icon(onPressed: addStaff, icon: const Icon(Icons.person_add_alt_1), label: Text(AppStrings.t('Add staff')))]),
