@@ -964,5 +964,19 @@
   "What is the declarant’s full name?": "اقرار کنندہ کا پورا نام کیا ہے؟",
   "Enter the name of the person confirming this application.": "درخواست کی تصدیق کرنے والے شخص کا نام درج کریں۔",
   "What date are you making this declaration?": "آپ یہ اقرار کس تاریخ کو کر رہے ہیں؟",
-  "Enter the date of signing.": "دستخط کی تاریخ درج کریں۔"
+  "Enter the date of signing.": "دستخط کی تاریخ درج کریں۔",
+  "What are the details of your business premises?": "آپ کے کاروباری مقام کی تفصیلات کیا ہیں؟",
+  "These details help identify the registered premises. Complete what applies to your business.": "یہ تفصیلات رجسٹرڈ کاروباری مقام کی شناخت میں مدد دیتی ہیں۔ اپنے کاروبار پر لاگو تفصیلات درج کریں۔",
+  "Premises ownership": "جگہ کی ملکیت",
+  "Premises owner name / CNIC / NTN": "جگہ کے مالک کا نام / شناختی کارڈ / این ٹی این",
+  "Area type": "علاقے کی قسم",
+  "Electricity reference number": "بجلی کا ریفرنس نمبر",
+  "Gas consumer number": "گیس صارف نمبر",
+  "Do you have another contact number or fax?": "کیا آپ کے پاس کوئی دوسرا رابطہ نمبر یا فیکس ہے؟",
+  "Optional: add a fax number if your business uses one.": "اختیاری: اگر کاروبار میں فیکس استعمال ہوتا ہے تو نمبر درج کریں۔",
+  "Fax number": "فیکس نمبر",
+  "Please confirm your declaration": "براہِ کرم اپنے اقرار کی تصدیق کریں",
+  "You confirm that the information provided is correct and complete, and understand that notices may be sent to the email, e-portal or address in the registry.": "آپ تصدیق کرتے ہیں کہ فراہم کردہ معلومات درست اور مکمل ہیں، اور سمجھتے ہیں کہ نوٹس رجسٹری میں درج ای میل، ای پورٹل یا پتے پر بھیجے جا سکتے ہیں۔",
+  "I solemnly declare that the information given above is correct and complete.": "میں حلفاً اقرار کرتا/کرتی ہوں کہ اوپر دی گئی معلومات درست اور مکمل ہیں۔",
+  "Please complete the applicant declaration before saving.": "محفوظ کرنے سے پہلے درخواست گزار کا اقرار مکمل کریں۔"
 }
