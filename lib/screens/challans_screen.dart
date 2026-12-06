@@ -112,7 +112,7 @@ class _ChallansScreenState extends State<ChallansScreen> {
           spacing: 12,
           runSpacing: 10,
           children: [
-            Text('Challan ${challan['number']}', style: Theme.of(context).textTheme.titleLarge),
+            Text('BSTS-04 local draft • ${challan['number']}', style: Theme.of(context).textTheme.titleLarge),\n            const Text('This is not a BRA-issued PSID and cannot be used to pay at a bank or payment gateway.', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
             detailRow('Amount', 'Rs. ${(challan['amount'] as num).toStringAsFixed(2)}'),
             detailRow('Status', challan['status']),
             detailRow('Due date', (challan['due_date'] as String).split('T').first),
@@ -139,12 +139,12 @@ class _ChallansScreenState extends State<ChallansScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: generate,
         icon: const Icon(Icons.add),
-        label: const Text('Generate challan'),
+        label: const Text('Generate local draft'),
       ),
       body: loading
         ? const Center(child: CircularProgressIndicator())
         : (challans.isEmpty && payments.isEmpty)
-          ? const Center(child: Text('No challans or payments yet.'))
+          ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('No challans or payments yet. Generate a local BSTS-04 draft for preview only. A valid PSID must be obtained from the official eBRA portal.')))
           : ListView(
               padding: const EdgeInsets.all(12),
               children: [
