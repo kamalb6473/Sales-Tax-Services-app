@@ -18,7 +18,7 @@ void main() {
     expect(find.text('Easy Filing'), findsOneWidget);
     expect(find.text('1 Click Filing'), findsOneWidget);
     expect(find.text('Manual Filing'), findsOneWidget);
-    expect(find.text('BNTN / NTN / FTN'), findsOneWidget);
+    expect(find.text('BNTN / NTN / FTN'), findsNothing);
     expect(find.text('Start filing'), findsOneWidget);
   });
 
@@ -39,7 +39,7 @@ void main() {
     expect(find.text('1234567-8'), findsOneWidget);
     expect(find.text('Consultancy'), findsOneWidget);
     expect(find.text('Name of registered person'), findsNothing);
-    expect(find.text('BNTN / NTN / FTN'), findsNothing);
+    expect(find.text('BNTN / NTN / FTN'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsWidgets);
   });
 }
