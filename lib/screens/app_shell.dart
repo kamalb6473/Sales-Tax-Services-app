@@ -6,6 +6,7 @@ import '../widgets/cpc_service_picker.dart';
 import 'challans_screen.dart';
 import 'notices_screen.dart';
 import 'profile_screen.dart';
+import 'deregistration_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -559,6 +560,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           action('File a sales tax return', 'Prepare and submit a return', Icons.post_add, 1),
           action('View tax challans', 'Review dues and simulated payments', Icons.receipt, 2),
           action('Notices', 'View notices issued to your account', Icons.mark_email_unread, 3),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.assignment_return_outlined, color: Color(0xFF087E8B)),
+              title: const Text('Apply for taxpayer deregistration'),
+              subtitle: const Text('Complete BRA form BSTS-02 under Section 29'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(context, MaterialPageRoute(
+                builder: (_) => DeregistrationScreen(user: widget.user),
+              )),
+            ),
+          ),
         ],
       ),
     );
