@@ -159,7 +159,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
         DropdownButtonFormField<String>(
           value: category,
           isExpanded: true,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: AppStrings.t('Business / service category'),
             border: OutlineInputBorder(),
           ),
@@ -167,11 +167,11 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
             DropdownMenuItem(value: item, child: Text(item, overflow: TextOverflow.ellipsis))).toList(),
           onChanged: _selectCategory,
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         DropdownButtonFormField<String>(
           value: subcategory,
           isExpanded: true,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: AppStrings.t('Service subcategory'),
             border: OutlineInputBorder(),
           ),
@@ -179,11 +179,11 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
             DropdownMenuItem(value: item, child: Text(item, overflow: TextOverflow.ellipsis))).toList(),
           onChanged: category == null ? null : _selectSubcategory,
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         DropdownButtonFormField<String>(
           value: code,
           isExpanded: true,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: AppStrings.t('Suggested UN CPC code'),
             border: OutlineInputBorder(),
             helperText: AppStrings.t('Choose the closest description; confirm the code before filing.'),
@@ -194,7 +194,7 @@ class _CpcServicePickerState extends State<CpcServicePicker> {
           )).toList(),
           onChanged: options.isEmpty ? null : _selectCode,
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         Text('Classification source: $cpcVersion • $sourceLabel',
           style: Theme.of(context).textTheme.bodySmall),
       ],
