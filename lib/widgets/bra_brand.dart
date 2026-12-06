@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Local vector-style rendering of the BRA wordmark for offline use.
-/// The app is an independent prototype and is not an official BRA product.
+/// Offline BRA identity assets for this independent taxpayer-services prototype.
+/// The compact mark and full lockup are image assets, not a claim of BRA affiliation.
 class BraBrand extends StatelessWidget {
   const BraBrand({
     super.key,
@@ -23,59 +23,32 @@ class BraBrand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = onDark ? Colors.white : navy;
-    final markColor = onDark ? const Color(0xFF72D6A5) : green;
+    final logo = Image.asset(
+      compact ? 'assets/images/bra_logo_mark.png' : 'assets/images/bra_logo_full.png',
+      fit: BoxFit.contain,
+      height: compact ? 28 : 104,
+      width: compact ? 104 : 360,
+      semanticLabel: compact
+          ? 'BRA'
+          : 'Balochistan Revenue Authority — Generating Revenue for People of Balochistan',
+      filterQuality: FilterQuality.high,
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisSize: centered ? MainAxisSize.min : MainAxisSize.max,
-          mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.start,
-          children: [
-            Text(
-              'BRA',
-              style: TextStyle(
-                color: markColor,
-                fontSize: compact ? 25 : 42,
-                height: 0.95,
-                letterSpacing: compact ? -1.8 : -3.2,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'serif',
-              ),
+        if (onDark)
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: compact ? 7 : 10, vertical: compact ? 3 : 6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
             ),
-            if (!compact) ...[
-              const SizedBox(width: 12),
-              Container(width: 2, height: 42, color: gold),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Text(
-                  'BALOCHISTAN\nREVENUE AUTHORITY',
-                  style: TextStyle(
-                    color: foreground,
-                    fontSize: 13,
-                    height: 1.05,
-                    letterSpacing: 0.45,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-        if (!compact) ...[
-          const SizedBox(height: 5),
-          Text(
-            'Generating Revenue for People of Balochistan',
-            textAlign: centered ? TextAlign.center : TextAlign.start,
-            style: TextStyle(
-              color: onDark ? Colors.white70 : deepGreen,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.12,
-            ),
-          ),
-        ],
+            child: logo,
+          )
+        else
+          logo,
         if (showDisclaimer) ...[
           const SizedBox(height: 8),
           Text(
