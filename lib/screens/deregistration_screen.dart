@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../app_strings.dart';
 import '../services/tax_database.dart';
 
 class DeregistrationScreen extends StatefulWidget {
@@ -53,7 +54,7 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
     await load();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('BSTS-02 application saved on this device. It has not been submitted to BRA.')),
+        const SnackBar(content: Text(AppStrings.t('BSTS-02 application saved on this device. It has not been submitted to BRA.'))),
       );
     }
   }
@@ -81,7 +82,7 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
                   children: [
                     const Card(child: Padding(
                       padding: EdgeInsets.all(14),
-                      child: Text('Applications are saved locally for this prototype. BRA approval is not automatic; use the official BRA process for a legally effective deregistration.'),
+                      child: Text(AppStrings.t('Applications are saved locally for this prototype. BRA approval is not automatic; use the official BRA process for a legally effective deregistration.')),
                     )),
                     for (final item in applications)
                       Card(child: ListTile(
@@ -89,7 +90,7 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
                         title: Text(item['application_number'].toString()),
                         subtitle: Text('${item['reason']}\n${item['created_at']}'),
                         isThreeLine: true,
-                        trailing: const Chip(label: Text('Local')),
+                        trailing: const Chip(label: Text(AppStrings.t('Local'))),
                         onTap: () => _viewApplication(item),
                       )),
                   ],
@@ -112,7 +113,7 @@ class _DeregistrationScreenState extends State<DeregistrationScreen> {
           const Divider(),
           for (final entry in (data['answers'] as Map? ?? {}).entries)
             Padding(padding: const EdgeInsets.only(bottom: 8),
-              child: Text('${entry.key}: ${entry.value}')),
+              child: Text(AppStrings.t('${entry.key}: ${entry.value}'))),
           const Text('Declaration captured as an applicant acknowledgement; no legally binding signature or BRA filing is created.'),
         ],
       ))),
@@ -221,11 +222,11 @@ class _Bsts02ApplicationPageState extends State<Bsts02ApplicationPage> {
   void save() {
     if (!formKey.currentState!.validate()) return;
     if (reasons.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select at least one reason for de-registration.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Select at least one reason for de-registration.'))));
       return;
     }
     if (!declarationAccepted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please acknowledge the declaration before saving.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppStrings.t('Please acknowledge the declaration before saving.'))));
       return;
     }
     final answers = {for (final entry in fields.entries) entry.key: entry.value.text.trim()};
@@ -246,7 +247,7 @@ class _Bsts02ApplicationPageState extends State<Bsts02ApplicationPage> {
       children: [
         const Card(child: Padding(
           padding: EdgeInsets.all(14),
-          child: Text('Taxpayer De-Registration Form • Section 29 • Rule 11/163\nReview the prefilled details and select the reason(s) that apply. Attachments are represented by a supporting-document description in this offline version.'),
+          child: Text(AppStrings.t('Taxpayer De-Registration Form • Section 29 • Rule 11/163\\nReview the prefilled details and select the reason(s) that apply. Attachments are represented by a supporting-document description in this offline version.')),
         )),
         section('Registry and taxpayer particulars', [
           input('bntn','BNTN / NTN / FTN',required:true),
