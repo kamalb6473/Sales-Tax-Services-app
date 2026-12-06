@@ -346,7 +346,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         if (!entry.value.containsKey(periods[i-1]) || !entry.value.containsKey(periods[i])) continue;
         final previous = entry.value[periods[i-1]] ?? 0;
         final current = entry.value[periods[i]] ?? 0;
-        if (previous > 0 && current < previous * .8) {
+        if (previous > 0 && current < previous) {
           dips.add({'taxpayer': taxpayerName(int.tryParse(entry.key)), 'period': periods[i], 'previous': previous, 'current': current, 'drop': (1 - current / previous) * 100});
         }
       }
@@ -367,8 +367,8 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
           ]))),
         ])),
       ]))),
-      Text('Taxpayer month-on-month dips (20% or more)', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-      if (dips.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('No 20%+ month-on-month dips found in the selected year’s local submitted returns.'))),
+      Text('Taxpayer month-on-month declines', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      if (dips.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('No month-on-month declines found across adjacent filed months in the selected year.'))),
       for (final dip in dips) Card(child: ListTile(
         leading: const Icon(Icons.trending_down, color: Color(0xFFB45309)),
         title: Text(dip['taxpayer'].toString()),
