@@ -768,5 +768,7 @@
   "Review your return": "Review your return",
   "Submit return": "Submit return",
   "Yes": "Yes",
-  "No": "No"
+  "No": "No",
+  "I confirm the invoice is valid, the seller is active, the purchase was used for taxable services, and all payment and time-limit conditions are met": "I confirm the invoice is valid, the seller is active, the purchase was used for taxable services, and all payment and time-limit conditions are met",
+  "Number of {unit}": "Number of {unit}"
 }
