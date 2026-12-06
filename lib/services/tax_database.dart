@@ -34,14 +34,14 @@ class TaxDatabase {
         if (oldVersion < 6) {
           await db.execute('ALTER TABLE staff_users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 1');
         }
+        if (oldVersion < 8) {
+          await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL)''');
+        }
         if (oldVersion < 9) {
           await db.execute('ALTER TABLE tax_credit_balances RENAME TO tax_credit_balances_old');
           await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER NOT NULL, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL, PRIMARY KEY(taxpayer_id, period))''');
           await db.execute('INSERT INTO tax_credit_balances SELECT taxpayer_id, period, amount, source_return_id, updated_at FROM tax_credit_balances_old');
           await db.execute('DROP TABLE tax_credit_balances_old');
-        }
-        if (oldVersion < 8) {
-          await db.execute('''CREATE TABLE tax_credit_balances(taxpayer_id INTEGER PRIMARY KEY, period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source_return_id INTEGER, updated_at TEXT NOT NULL)''');
         }
         if (oldVersion < 7) {
           await db.execute('''CREATE TABLE particular_update_applications(
