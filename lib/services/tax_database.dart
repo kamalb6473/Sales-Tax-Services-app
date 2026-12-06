@@ -320,10 +320,11 @@ class TaxDatabase {
             case 'Business / trade name': registration['tradeName'] = entry.value; updates['business_name'] = entry.value; break;
             case 'NTN / CNIC / incorporation number': registration['cnic'] = entry.value; updates['ntn'] = entry.value; break;
             case 'Contact phone': contact['phone'] = entry.value; updates['phone'] = entry.value; break;
-            case 'Registered business address': address
-              ..clear()
-              ..['line'] = entry.value;
-              updates['address'] = entry.value; break;
+            case 'Registered business address': {
+              address..clear()..['line'] = entry.value;
+              updates['address'] = entry.value;
+              break;
+            }
             case 'Principal taxable service': registration['principalService'] = entry.value; break;
             case 'CPC service code': registration['serviceCode'] = entry.value; break;
             case 'Bank account number':
