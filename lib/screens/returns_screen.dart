@@ -1565,7 +1565,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           if (_step == 0) _stepCard('Select how you want to file', 'Choose one mode. The three filing paths remain separate.', Column(children: [
             for (final mode in [
               ('easy','Easy Filing','Question-and-answer guidance with plain-language prompts.',Icons.chat_bubble_outline),
-              ('one_click','1 Click Filing','Choose a predefined tax template and enter only its required figures.',Icons.flash_on_outlined),
+              ('one_click','1 Click Filing','Enter this month’s sales total. The app uses the service and tax treatment already recorded in your BRA profile.',Icons.flash_on_outlined),
               ('manual','Manual Filing','Enter the BSTS-03 numbered lines and supporting information yourself.',Icons.edit_note),
             ])
               Card(child: RadioListTile<String>(value: mode.$1, groupValue: _filingMode, onChanged: (v) => setState(() => _filingMode = v ?? ''), title: Text(AppStrings.t(mode.$2), style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(AppStrings.t(mode.$3)), secondary: Icon(mode.$4))),
