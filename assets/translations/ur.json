@@ -868,5 +868,13 @@
   "Sales tax payable under the registered service rate": "رجسٹرڈ سروس کی شرح کے مطابق قابلِ ادائیگی سیلز ٹیکس",
   "The app applies the statutory monthly minimum or percentage amount, whichever is higher.": "ایپ قانون کے مطابق ماہانہ کم از کم رقم یا فیصدی ٹیکس، جو زیادہ ہو، لاگو کرتی ہے۔",
   "Confirm that no taxable service was provided before continuing with zero sales.": "صفر فروخت کے ساتھ آگے بڑھنے سے پہلے تصدیق کریں کہ کوئی قابلِ ٹیکس سروس فراہم نہیں کی گئی۔",
-  "Enter this month’s sales total. The app uses the service and tax treatment already recorded in your BRA profile.": "اس ماہ کی کل فروخت درج کریں۔ ایپ آپ کے BRA پروفائل میں پہلے سے درج سروس اور ٹیکس طریقۂ کار استعمال کرے گی۔"
+  "Enter this month’s sales total. The app uses the service and tax treatment already recorded in your BRA profile.": "اس ماہ کی کل فروخت درج کریں۔ ایپ آپ کے BRA پروفائل میں پہلے سے درج سروس اور ٹیکس طریقۂ کار استعمال کرے گی۔",
+  "CPC service chapter": "سی پی سی خدمات کا باب",
+  "Service group": "خدمات کا گروپ",
+  "Choose the service that best describes the work you do. You can search the service chapters below; goods chapters are not shown here.": "اپنے کام سے ملتی جلتی خدمت منتخب کریں۔ نیچے خدمات کے ابواب میں تلاش کریں؛ اشیاء کے ابواب یہاں نہیں دکھائے جاتے۔",
+  "Other details (if applicable)": "دیگر تفصیلات (اگر لاگو ہوں)",
+  "Most individual service providers can skip this step. Open the sections only if they apply to your business.": "زیادہ تر انفرادی خدمات فراہم کرنے والے اس مرحلے کو چھوڑ سکتے ہیں۔ صرف وہ حصے کھولیں جو آپ کے کاروبار پر لاگو ہوتے ہیں۔",
+  "Directors, partners or shareholders": "ڈائریکٹرز، شراکت دار یا حصص دار",
+  "Other services and business branches": "دیگر خدمات اور کاروباری شاخیں",
+  "Bank account details": "بینک اکاؤنٹ کی تفصیلات"
 }
