@@ -53,10 +53,10 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
             for (final a in _annexures.entries)
               _detail(a.value, '${(data['annexures']?[a.key] as List? ?? []).length} entries'),
             if (item['status'] == 'Draft')
-              FilledButton(onPressed: () async {
-                await TaxDatabase.instance.updateReturnStatus(item['id'] as int, 'Submitted');
-                if (mounted) { Navigator.pop(sheetContext); await load(); }
-              }, child: const Text('Submit this draft')),
+              FilledButton.icon(onPressed: () {
+                Navigator.pop(sheetContext);
+                resumeDraft(item, data);
+              }, icon: const Icon(Icons.edit_note), label: const Text('Continue saved draft')),
             FilledButton.icon(
               onPressed: () => TaxDocuments.shareReturn(item, widget.user),
               icon: const Icon(Icons.picture_as_pdf), label: const Text('Export PDF'),
@@ -76,6 +76,30 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
   );
 
   String _money(Object? value) => 'Rs. ${(value as num? ?? 0).toStringAsFixed(2)}';
+
+  Future<void> resumeDraft(Map<String, dynamic> item, Map<String, dynamic> data) async {
+    final result = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(builder: (_) => Bsts03FormPage(
+        user: widget.user,
+        initialData: data,
+        initialDraftId: item['id'] as int,
+      )),
+    );
+    if (result == null) return;
+    final lines = result['lines'] as Map<String, dynamic>;
+    await TaxDatabase.instance.updateReturnRecord(item['id'] as int, {
+      'taxpayer_id': widget.user['id'] as int,
+      'period': result['period'],
+      'sales': ((lines['9'] as num) + (lines['10'] as num)).toDouble(),
+      'purchases': ((lines['1'] as num) + (lines['2'] as num) + (lines['3'] as num)).toDouble(),
+      'output_tax': lines['11'], 'input_tax': lines['5'], 'payable': lines['29'],
+      'status': result['status'], 'created_at': DateTime.now().toIso8601String(),
+      'form_data': jsonEncode(result),
+    });
+    await load();
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved return updated.')));
+  }
 
   Future<void> create() async {
     final result = await Navigator.push<Map<String, dynamic>>(
@@ -163,8 +187,10 @@ const Map<String, String> _annexures = {
 };
 
 class Bsts03FormPage extends StatefulWidget {
-  const Bsts03FormPage({super.key, required this.user});
+  const Bsts03FormPage({super.key, required this.user, this.initialData, this.initialDraftId});
   final Map<String, dynamic> user;
+  final Map<String, dynamic>? initialData;
+  final int? initialDraftId;
   @override
   State<Bsts03FormPage> createState() => _Bsts03FormPageState();
 }
@@ -245,6 +271,51 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     _templateUnits = TextEditingController(text: '1');
     _outputTax = TextEditingController(text: '0');
     for (final n in _editable) { _amounts[n] = TextEditingController(text: '0'); }
+    _draftId = widget.initialDraftId;
+    final saved = widget.initialData;
+    if (saved != null) {
+      final registry = Map<String, dynamic>.from(saved['registry'] as Map? ?? {});
+      final lines = Map<String, dynamic>.from(saved['lines'] as Map? ?? {});
+      _filingMode = saved['filingMode']?.toString() ?? 'easy';
+      _step = ((saved['step'] as num?)?.toInt() ?? 1).clamp(1, 5);
+      _period.text = saved['period']?.toString() ?? _period.text;
+      _name.text = registry['name']?.toString() ?? _name.text;
+      _registration.text = registry['registration']?.toString() ?? _registration.text;
+      _taxOffice.text = registry['taxOffice']?.toString() ?? '';
+      _returnType = registry['returnType']?.toString() ?? _returnType;
+      _taxpayerType = registry['taxpayerType']?.toString() ?? _taxpayerType;
+      _residency = registry['residency']?.toString() ?? _residency;
+      _country.text = registry['country']?.toString() ?? '';
+      _cnic.text = registry['cnic']?.toString() ?? '';
+      _dob.text = registry['dateOfBirth']?.toString() ?? '';
+      _incorporation.text = registry['incorporation']?.toString() ?? '';
+      _place.text = registry['placeOfBusiness']?.toString() ?? '';
+      _officeAddress.text = registry['officeAddress']?.toString() ?? _officeAddress.text;
+      _submissionDate.text = registry['submissionDate']?.toString() ?? _submissionDate.text;
+      _declarant.text = (saved['declaration']?['authorizedPerson'] ?? '').toString();
+      _declarantCnic.text = (saved['declaration']?['cnic'] ?? '').toString();
+      _bankAccount.text = saved['refundBankAccount']?.toString() ?? '';
+      _selectedTaxTemplateId = registry['taxTemplateId']?.toString();
+      _eligibilityConfirmed = registry['templateEligibilityConfirmed'] == true;
+      _grossServiceReceipts.text = registry['grossServiceReceipts']?.toString() ?? '0';
+      _templateUnits.text = registry['templateUnits']?.toString() ?? '1';
+      _outputTax.text = lines['11']?.toString() ?? '0';
+      _cpcService = {
+        'category': registry['serviceCategory']?.toString() ?? '',
+        'subcategory': registry['serviceSubcategory']?.toString() ?? '',
+        'code': registry['serviceCode']?.toString() ?? '',
+        'description': registry['principalService']?.toString() ?? '',
+        'cpcVersion': registry['cpcVersion']?.toString() ?? 'UN CPC Version 1.1',
+      };
+      for (final entry in lines.entries) {
+        final number = int.tryParse(entry.key.toString());
+        if (number != null && _amounts.containsKey(number)) _amounts[number]!.text = entry.value.toString();
+      }
+      final annexures = Map<String, dynamic>.from(saved['annexures'] as Map? ?? {});
+      for (final key in _annexureRows.keys) {
+        _annexureRows[key]!.addAll((annexures[key] as List? ?? []).map((row) => Map<String, String>.from(row as Map)));
+      }
+    }
   }
 
   @override
@@ -443,6 +514,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       'period': _period.text.trim(),
       'status': status,
       'filingMode': _filingMode,
+      'step': _step,
       'registry': {
         'name':_name.text.trim(),'registration':_registration.text.trim(),
         'taxOffice':_taxOffice.text.trim(),'returnType':_returnType,
