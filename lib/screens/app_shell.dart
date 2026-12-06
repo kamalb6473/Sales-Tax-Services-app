@@ -171,98 +171,17 @@ class _ReturnsScreenState extends State<ReturnsScreen>{
    TextField(controller:sales,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Taxable sales (Rs.)')),
    TextField(controller:purchases,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Eligible purchases (Rs.)')),
    const SizedBox(height:8),const Text('Demo calculation uses 18% sales tax. Verify applicable rates before any real filing.',style:TextStyle(fontSize:12,color:Colors.grey))
-  ])),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Submit return'))]));
-  if(ok!=true)return;
-  final s=double.tryParse(sales.text),p=double.tryParse(purchases.text);
-  if(s==null||p==null||s<0||p<0||period.text.trim().isEmpty){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Enter a valid period and non-negative amounts.')));return;}
-  final output=s*.18,input=p*.18,payable=(output-input).clamp(0,double.infinity);
-  await TaxDatabase.instance.saveReturn({'taxpayer_id':widget.user['id'],'period':period.text.trim(),'sales':s,'purchases':p,'output_tax':output,'input_tax':input,'payable':payable,'status':'Submitted','created_at':DateTime.now().toIso8601String()});
-  await load();if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Return saved locally as submitted.')));
- }
- @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.transparent,floatingActionButton:FloatingActionButton.extended(onPressed:create,icon:const Icon(Icons.add),label:const Text('New return')),body:loading?const Center(child:CircularProgressIndicator()):items.isEmpty?const Center(child:Text('No returns yet. Tap New return to begin.')):ListView(padding:const EdgeInsets.all(12),children:items.map((r)=>Card(child:ListTile(
-  leading:const Icon(Icons.receipt_long),
-  title:Text('Tax period ${r['period']}'),
-  subtitle:Text('Payable: Rs. ${(r['payable'] as num).toStringAsFixed(2)} • ${r['status']}'),
-  trailing:PopupMenuButton<String>(
-    onSelected:(action){if(action=='pdf')TaxDocuments.shareReturn(r,widget.user);else _showReturnDetails(r);},
-    itemBuilder:(_)=>const [
-      PopupMenuItem(value:'details',child:Text('View details')),
-      PopupMenuItem(value:'pdf',child:Text('Export PDF')),
-    ]),
-  onTap:()=>_showReturnDetails(r),
-))).toList());
-}
-
-class ChallansScreen extends StatefulWidget{const ChallansScreen({super.key,required this.user});final Map<String,dynamic> user;@override State<ChallansScreen> createState()=>_ChallansScreenState();}
-class _ChallansScreenState extends State<ChallansScreen>{
- List<Map<String,dynamic>> items=[];List<Map<String,dynamic>> payments=[];bool loading=true;
- @override void initState(){super.initState();load();}
- Future<void> load()async{final v=await TaxDatabase.instance.rows('challans',widget.user['id']);final p=await TaxDatabase.instance.rows('payments',widget.user['id']);if(mounted)setState(() { items=v; payments=p; loading=false; });}
- Widget _challanLine(String label,String value)=>Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text(label),Text(value,style:const TextStyle(fontWeight:FontWeight.w600))]);
- Future<void> generate()async{
-  final returns=await TaxDatabase.instance.rows('returns',widget.user['id']);
-  if(returns.isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Submit a return before generating a challan.')));return;}
-  final r=returns.first;final amount=(r['payable'] as num).toDouble();
-  final existing=await TaxDatabase.instance.challanForReturn(r['id'] as int);
-  if(existing!=null){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Challan ${existing['number']} already exists for the latest return.')));return;}
-  if(amount<=0){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('No payment is due for this return.')));return;}
-  final number='DEMO-${DateTime.now().millisecondsSinceEpoch}';
-  await TaxDatabase.instance.saveChallan({'taxpayer_id':widget.user['id'],'return_id':r['id'],'number':number,'amount':amount,'due_date':DateTime.now().add(const Duration(days:15)).toIso8601String(),'status':'Unpaid','created_at':DateTime.now().toIso8601String()});
-  await load();
- }
- Future<void> pay(Map<String,dynamic> c)async{
-  final method=await showDialog<String>(context:context,builder:(ctx)=>SimpleDialog(title:const Text('Simulate payment'),children:[
-   for(final m in ['Bank transfer (demo)','Mobile wallet (demo)','Cash counter (demo)'])SimpleDialogOption(onPressed:()=>Navigator.pop(ctx,m),child:Text(m))
-  ]));
-  if(method==null)return;
-  await TaxDatabase.instance.payChallan(c,widget.user['id'],method);await load();
-  if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Demo payment recorded locally. No money was transferred.')));
- }
- @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor:Colors.transparent,
-      floatingActionButton:FloatingActionButton.extended(
-        onPressed:generate, icon:const Icon(Icons.add), label:const Text('Generate challan')),
-      body:loading
-        ? const Center(child:CircularProgressIndicator())
-        : (items.isEmpty && payments.isEmpty)
-          ? const Center(child:Text('No challans or payments yet.'))
-          : ListView(padding:const EdgeInsets.all(12),children:[
-            ...items.map((c)=>Card(child:ListTile(
-              leading:const Icon(Icons.receipt),
-              title:Text(c['number']),
-              subtitle:Text('Rs. ${(c['amount'] as num).toStringAsFixed(2)} • ${c['status']}'),
-              trailing:PopupMenuButton<String>(
-                onSelected:(action){
-                  if(action=='pdf')TaxDocuments.shareChallan(c,widget.user);
-                  else if(c['status']=='Unpaid')pay(c);
-                },
-                itemBuilder:(_)=>[
-                  if(c['status']=='Unpaid')const PopupMenuItem(value:'pay',child:Text('Simulate payment')),
-                  const PopupMenuItem(value:'pdf',child:Text('Export challan PDF')),
-                ]),
-              onTap:()=>showModalBottomSheet(context:context,builder:(ctx)=>Padding(
-                padding:const EdgeInsets.all(20),child:Wrap(spacing:12,runSpacing:10,children:[
-                  Text('Challan ${c['number']}',style:Theme.of(context).textTheme.titleLarge),
-                  _challanLine('Amount','Rs. ${(c['amount'] as num).toStringAsFixed(2)}'),
-                  _challanLine('Status',c['status']),
-                  _challanLine('Due date',(c['due_date'] as String).split('T').first),
-                  FilledButton.icon(onPressed:()=>TaxDocuments.shareChallan(c,widget.user),icon:const Icon(Icons.picture_as_pdf),label:const Text('Export PDF')),
-                  if(c['status']=='Unpaid')FilledButton(onPressed:()=>pay(c),child:const Text('Simulate payment')),
-                ]))),
-            ))),
-            if(payments.isNotEmpty) const Padding(
-              padding:EdgeInsets.fromLTRB(8,20,8,8),
-              child:Text('Payment history',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold))),
-            ...payments.map((p)=>Card(child:ListTile(
-              leading:const Icon(Icons.check_circle,color:Colors.green),
-              title:Text('Rs. ${(p['amount'] as num).toStringAsFixed(2)}'),
-              subtitle:Text('${p['method']} • ${p['reference']}'),
-              trailing:Text((p['paid_at'] as String).split('T').first,style:const TextStyle(fontSize:11)),
-            ))),
-          ]),
-    );
+  ])),actions:[
+    TextButton(onPressed:()=>Navigator.pop(ctx,null),child:const Text('Cancel')),
+    TextButton(onPressed:()=>Navigator.pop(ctx,'Draft'),child:const Text('Save draft')),
+    FilledButton(onPressed:()=>Navigator.pop(ctx,'Submitted'),child:const Text('Submit return')),
+   ]));
+   if(action==null)return;
+   final s=double.tryParse(sales.text),p=double.tryParse(purchases.text);
+   if(s==null||p==null||s<0||p<0||period.text.trim().isEmpty){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Enter a valid period and non-negative amounts.')));return;}
+   final output=s*.18,input=p*.18,payable=(output-input).clamp(0,double.infinity);
+   await TaxDatabase.instance.saveReturn({'taxpayer_id':widget.user['id'],'period':period.text.trim(),'sales':s,'purchases':p,'output_tax':output,'input_tax':input,'payable':payable,'status':action,'created_at':DateTime.now().toIso8601String()});
+   await load();if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(action=='Draft'?'Return saved as a local draft.':'Return saved locally as submitted.')));
   }
   
 class NoticesScreen extends StatefulWidget{const NoticesScreen({super.key,required this.user});final Map<String,dynamic> user;@override State<NoticesScreen> createState()=>_NoticesScreenState();}
