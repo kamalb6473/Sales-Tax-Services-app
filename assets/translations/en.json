@@ -715,5 +715,7 @@
   "Administrator workspace": "Administrator workspace",
   "Staff workspace": "Staff workspace",
   "This will update the taxpayer details in this app’s local register. It will not change any official BRA record.": "This will update the taxpayer details in this app’s local register. It will not change any official BRA record.",
-  "This will mark the local application as rejected.": "This will mark the local application as rejected."
+  "This will mark the local application as rejected.": "This will mark the local application as rejected.",
+  "Enter a valid document date and invoice or goods-declaration number.": "Enter a valid document date and invoice or goods-declaration number.",
+  "This purchase invoice or import declaration is outside the current period and six succeeding tax-period claim window under Rule 26(1).": "This purchase invoice or import declaration is outside the current period and six succeeding tax-period claim window under Rule 26(1)."
 }
