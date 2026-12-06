@@ -177,6 +177,12 @@ class TaxDatabase {
       await db.update('returns', data, where: 'id = ? AND status = ?', whereArgs: [draftId, 'Draft']);
       return draftId;
     }
+    final existingPeriod = await db.query('returns', columns: ['id', 'status'],
+      where: 'taxpayer_id = ? AND period = ?',
+      whereArgs: [data['taxpayer_id'], data['period']]);
+    if (existingPeriod.any((row) => row['status'] == 'Submitted')) {
+      throw StateError('A submitted return already exists for this tax period.');
+    }
     final existing = await db.query('returns', columns: ['id'],
       where: 'taxpayer_id = ? AND period = ? AND status = ?',
       whereArgs: [data['taxpayer_id'], data['period'], 'Draft'], limit: 1);
