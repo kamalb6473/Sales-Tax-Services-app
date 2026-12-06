@@ -1339,15 +1339,17 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         final v = _calculate();
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(AppStrings.t('Your answers are ready. Review the prepared return below.')),
-          if (_guidedServices == false && _selectedTaxTemplate == null)
+          if (_guidedServices == false && _selectedTaxTemplate == null && _guidedCarryForward != true)
             Text(AppStrings.t('You reported no services this month. A nil return will be prepared.')),
+          if (_guidedServices == false && _selectedTaxTemplate == null && _guidedCarryForward == true)
+            Text(AppStrings.t('No services were reported. Any BRA-approved previous credit will be preserved in the return calculation.')),
           if (_guidedServices == false && _selectedTaxTemplate != null)
             Text(AppStrings.t('A monthly minimum or fixed statutory charge may still apply under your selected service template.')),
-          if (_guidedPurchases == false) Text(AppStrings.t('No purchases were reported, so no input-tax credit has been claimed.')),
+          if (_guidedPurchases == false) Text(AppStrings.t('You chose No purchases. No purchase-tax deduction has been included.')),
           Card(child: ListTile(title: Text(AppStrings.t('Total services provided')), trailing: Text(_fmt(v[9] ?? 0)))),
           Card(child: ListTile(title: Text(AppStrings.t('Sales tax calculated')), trailing: Text(_fmt(v[11] ?? 0)))),
-          if (_selectedTaxTemplate == null && _guidedPurchases == true)
-            Card(child: ListTile(title: Text(AppStrings.t('Tax credit applied from eligible purchases')), trailing: Text(_fmt(v[12] ?? 0)))),
+          if (_selectedTaxTemplate == null && (_guidedPurchases == true || _guidedCarryForward == true))
+            Card(child: ListTile(title: Text(AppStrings.t('Tax credit applied')), trailing: Text(_fmt(v[12] ?? 0)))),
           Card(child: ListTile(title: Text(AppStrings.t('Final amount to pay or claim')), trailing: Text(_fmt(v[29] ?? 0), style: const TextStyle(fontWeight: FontWeight.bold)))),
           const SizedBox(height: 12), _text('Authorized person name', _declarant), _text('Authorized person CNIC', _declarantCnic),
         ]);
