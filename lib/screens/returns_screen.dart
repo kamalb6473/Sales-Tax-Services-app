@@ -300,13 +300,6 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       _grossServiceReceipts.text = registry['grossServiceReceipts']?.toString() ?? '0';
       _templateUnits.text = registry['templateUnits']?.toString() ?? '1';
       _outputTax.text = lines['11']?.toString() ?? '0';
-      _cpcService = {
-        'category': registry['serviceCategory']?.toString() ?? '',
-        'subcategory': registry['serviceSubcategory']?.toString() ?? '',
-        'code': registry['serviceCode']?.toString() ?? '',
-        'description': registry['principalService']?.toString() ?? '',
-        'cpcVersion': registry['cpcVersion']?.toString() ?? 'UN CPC Version 1.1',
-      };
       for (final entry in lines.entries) {
         final number = int.tryParse(entry.key.toString());
         if (number != null && _amounts.containsKey(number)) _amounts[number]!.text = entry.value.toString();
