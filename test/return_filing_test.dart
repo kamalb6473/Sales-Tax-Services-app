@@ -39,8 +39,13 @@ void main() {
     expect(find.text('Registered person'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Did you provide any services during this tax month?'), findsOneWidget);
+    expect(find.text('Does your BRA registration or official tax record mention a reduced rate or a fixed monthly / per-service tax amount?'), findsOneWidget);
     expect(find.textContaining('input tax'), findsNothing);
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Did you provide any services during this tax month?'), findsOneWidget);
     expect(find.textContaining('Annexure'), findsNothing);
   });
 
@@ -55,6 +60,10 @@ void main() {
     await tester.tap(find.text('Start filing'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
