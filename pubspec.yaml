@@ -30,3 +30,4 @@ flutter:
     - assets/data/cpc_v1_1_full.json
     - assets/images/bra_logo_full.png
     - assets/images/bra_logo_mark.png
+    - assets/translations/
