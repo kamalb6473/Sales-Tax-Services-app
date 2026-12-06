@@ -76,7 +76,27 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen>{
       });
     }
   }
-  Future<void> refresh() async {if(mounted)setState(()=>loading=true);final r=await Future.wait([TaxDatabase.instance.staffRegister(periods),TaxDatabase.instance.staffCounts()]);if(!mounted)return;setState(()=>{taxpayers=r[0] as List<Map<String,dynamic>>,counts=r[1] as Map<String,int>,loading=false});}
+  Future<void> refresh() async {
+    if (mounted) setState(() => loading = true);
+    try {
+      final results = await Future.wait([
+        TaxDatabase.instance.staffRegister(periods),
+        TaxDatabase.instance.staffCounts(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        taxpayers = results[0] as List<Map<String, dynamic>>;
+        counts = results[1] as Map<String, int>;
+        loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not load taxpayer register: $error')),
+      );
+    }
+  }
   Color color(String s)=>switch(s){'paid'=>const Color(0xFF16834A),'nil_filed'=>const Color(0xFFB7791F),'filed_unpaid'=>const Color(0xFF2463A6),_=>const Color(0xFFB7BEC8)};
   IconData glyph(String s)=>switch(s){'paid'=>Icons.payments_rounded,'nil_filed'=>Icons.do_not_disturb_on_rounded,'filed_unpaid'=>Icons.receipt_long_rounded,_=>Icons.remove_circle_outline_rounded};
   String description(String s)=>switch(s){'paid'=>'Filed; payment recorded locally','nil_filed'=>'Nil return filed','filed_unpaid'=>'Filed; payment not recorded','_'=>'Not filed'};

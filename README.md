@@ -69,7 +69,7 @@ To fetch and normalize the **complete** official CPC 1.1 hierarchy (goods and se
 - Taxpayer: `demo@taxpayer.pk` / `Demo@123`
 - Local administrator: `admin@taxpayer.pk` / `Admin@123`
 
-The administrator account is seeded for local demonstration and must not be used with real taxpayer data or in a production deployment. The staff register reads only the current device's SQLite database.
+The administrator account is seeded for local demonstration and forces a password change on first sign-in. Staff accounts also require a password change on first sign-in. The administrator account must not be used with real taxpayer data or in a production deployment. The staff register reads only the current device's SQLite database.
 
 You can also create a separate local taxpayer account from the registration screen.
 
