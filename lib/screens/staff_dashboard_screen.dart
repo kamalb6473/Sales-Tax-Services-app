@@ -193,7 +193,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     const BraBrand(compact: true),
     SizedBox(height: 10),
     Text('${AppStrings.t('Welcome')}, ${widget.user['name']}', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-    Text(isAdmin ? 'Administrator workspace' : 'Staff workspace', style: const TextStyle(color: Colors.black54)),
+    Text(AppStrings.t(isAdmin ? 'Administrator workspace' : 'Staff workspace'), style: const TextStyle(color: Colors.black54)),
     SizedBox(height: 14),
     GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 2, childAspectRatio: 2.1, crossAxisSpacing: 8, mainAxisSpacing: 8, children: [
       metric('Registered taxpayers', '${counts['taxpayers'] ?? 0}', Icons.groups_outlined, const Color(0xFF315D7D)),
@@ -335,7 +335,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       title: Text(n['title'].toString()),
       subtitle: Text('${taxpayerName(n['taxpayer_id'])} • Due ${n['due_date']}\n${n['body']}'),
       isThreeLine: true,
-      trailing: Text(n['status'].toString()),
+      trailing: Text(AppStrings.t(n['status'].toString())),
     )),
   ]);
 
@@ -443,7 +443,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   Future<void> _reviewParticularUpdate(Map<String, dynamic> request, String decision) async {
     final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: Text('${AppStrings.t(decision)} ${AppStrings.t('particular update?')}'),
-      content: Text(decision == 'Approved'
+      content: Text(AppStrings.t(decision == 'Approved'
         ? 'This will update the taxpayer details in this app’s local register. It will not change any official BRA record.'
         : 'This will mark the local application as rejected.'),
       actions: [
