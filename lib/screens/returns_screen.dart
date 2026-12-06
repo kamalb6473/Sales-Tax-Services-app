@@ -192,6 +192,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   String? _selectedTaxTemplateId;
   late final TextEditingController _grossServiceReceipts;
   late final TextEditingController _templateUnits;
+  late final TextEditingController _outputTax;
 
   // A template is opt-in and never changes the ordinary guided/manual return path.
   BraTaxTemplate? get _selectedTaxTemplate => _easyMode && _useTaxTemplate
@@ -235,12 +236,13 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     _submissionDate = TextEditingController(text: DateTime.now().toIso8601String().split('T').first);
     _grossServiceReceipts = TextEditingController(text: '0');
     _templateUnits = TextEditingController(text: '1');
+    _outputTax = TextEditingController(text: '0');
     for (final n in _editable) { _amounts[n] = TextEditingController(text: '0'); }
   }
 
   @override
   void dispose() {
-    for (final c in [_period,_name,_registration,_taxOffice,_place,_officeAddress,_cnic,_dob,_incorporation,_country,_declarant,_declarantCnic,_bankAccount,_submissionDate,_grossServiceReceipts,_templateUnits,..._amounts.values]) { c.dispose(); }
+    for (final c in [_period,_name,_registration,_taxOffice,_place,_officeAddress,_cnic,_dob,_incorporation,_country,_declarant,_declarantCnic,_bankAccount,_submissionDate,_grossServiceReceipts,_templateUnits,_outputTax,..._amounts.values]) { c.dispose(); }
     super.dispose();
   }
 
@@ -250,7 +252,15 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     v[5] = v[1]! + v[2]! + v[3]! - v[4]!;
     v[8] = v[5]! + v[6]! + v[7]!;
     final template = _selectedTaxTemplate;
-    v[11] = _easyMode && template != null ? _templateTax : v[9]! + v[10]!;
+    final annexureOutputTax = _annexureRows['C']!.fold<double>(
+      0,
+      (total, row) => total + (double.tryParse(row['tax'] ?? '') ?? 0),
+    );
+    v[11] = template != null
+        ? _templateTax
+        : (_annexureRows['C']!.isNotEmpty
+            ? annexureOutputTax
+            : (double.tryParse(_outputTax.text.trim()) ?? 0));
     v[13] = v[11]! - (v[7]! + v[12]!);
     v[17] = (v[13]! > 0 ? v[13]! : 0) + v[15]! + v[16]!;
     v[19] = v[13]! < 0 && (v[13]! + v[18]!) < 0 ? -(v[13]! + v[18]!) : 0;
@@ -300,6 +310,46 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       ],
     ),
   );
+
+  Widget _outputTaxQuestion() {
+    final hasAnnexureC = _annexureRows['C']!.isNotEmpty;
+    final annexureTax = _annexureRows['C']!.fold<double>(
+      0,
+      (total, row) => total + (double.tryParse(row['tax'] ?? '') ?? 0),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('What is the total output tax on your taxable service invoices?',
+            style: TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: _outputTax,
+            readOnly: hasAnnexureC,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: 'Output tax for line 11',
+              prefixText: 'Rs. ',
+              helperText: hasAnnexureC ? 'Calculated from the tax amounts recorded in Annexure C.' : 'Enter the total from your sales records if Annexure C is not itemized here.',
+            ),
+            onChanged: (_) => setState(() {}),
+            validator: (value) {
+              final amount = double.tryParse(value ?? '');
+              return amount == null || amount < 0 ? 'Enter a non-negative amount' : null;
+            },
+          ),
+          if (hasAnnexureC)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('Annexure C total: Rs. ${annexureTax.toStringAsFixed(2)}',
+                style: const TextStyle(fontSize: 12, color: Colors.black54)),
+            ),
+        ],
+      ),
+    );
+  }
 
   Widget _computedLine(int n, Map<int, double> values) => Card(
     child: ListTile(
@@ -573,8 +623,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               subtitle: const Text('Answer these questions in ordinary language; amounts are placed into the BSTS-03 calculation.'),
               childrenPadding: const EdgeInsets.all(12),
               children: [
-                _questionAmountField(1, 'How much did you spend on domestic purchases this month?'),
-                _questionAmountField(2, 'How much did you spend on imports this month?'),
+                _questionAmountField(1, 'What is the input tax amount on domestic purchases this month?'),
+                _questionAmountField(2, 'What is the input tax amount on imports this month?'),
                 _questionAmountField(3, 'What is the input tax on capital goods?'),
                 _questionAmountField(4, 'How much input tax is not claimable?'),
                 _computedLine(5, values),
@@ -591,6 +641,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
                 if (_selectedTaxTemplate == null)
                   _questionAmountField(9, 'What is the value of services you provided in Balochistan?'),
                 _questionAmountField(10, 'What is the value of services exported, if any?'),
+                if (_selectedTaxTemplate == null) _outputTaxQuestion(),
                 _computedLine(11, values),
                 _questionAmountField(12, 'What other admissible input tax can you claim?'),
                 _computedLine(13, values),
@@ -636,6 +687,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               children: [
                 _amountField(9),
                 _amountField(10),
+                _outputTaxQuestion(),
                 _computedLine(11, values),
                 _amountField(12),
                 _computedLine(13, values),
