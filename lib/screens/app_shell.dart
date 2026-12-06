@@ -152,7 +152,7 @@ class _AuthScreenState extends State<AuthScreen> {
       padding: const EdgeInsets.all(24),
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Align(alignment: AlignmentDirectional.topEnd, child: TextButton(onPressed: widget.onToggleLanguage, child: Text(urdu ? 'English' : 'اردو'))),
+          Align(alignment: AlignmentDirectional.topEnd, child: TextButton(onPressed: widget.onToggleLanguage, child: Text(widget.urdu ? 'English' : 'اردو'))),
           const BraBrand(centered: true, showDisclaimer: true),
           SizedBox(height: 22),
           Text(AppStrings.t('Taxpayer Services'), textAlign: TextAlign.center,
