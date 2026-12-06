@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../app_strings.dart';
 
 /// Offline BRA identity assets for this independent taxpayer-services prototype.
 /// The compact mark and full lockup are image assets, not a claim of BRA affiliation.
