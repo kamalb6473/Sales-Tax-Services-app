@@ -115,7 +115,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(_labels[key]!, style: const TextStyle(fontWeight: FontWeight.w700)),
       SizedBox(height: 4),
-      Text('Current: ${_current(key)}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
+      Text('${AppStrings.t('Current:')} ${_current(key)}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
       SizedBox(height: 6),
       TextFormField(controller: _requested[key], decoration: InputDecoration(labelText: AppStrings.t('Requested new value for ${_labels[key]}'))),
     ]),
@@ -132,7 +132,7 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
           SizedBox(height: 8),
           Text(AppStrings.t('Your return and profile use the particulars held in the taxpayer register. You cannot change them directly. Submit this form with the corrected information and supporting reason. The register is updated only after an authorised staff decision.')),
           SizedBox(height: 8),
-          Text('Taxpayer reference: ${widget.user['ntn'] ?? '—'}'),
+          Text('${AppStrings.t('Taxpayer reference:')} ${widget.user['ntn'] ?? '—'}'),
         ]))),
         SizedBox(height: 12),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -149,12 +149,12 @@ class _ParticularUpdateScreenState extends State<ParticularUpdateScreen> {
         for (final item in _applications)
           Card(child: ExpansionTile(
             title: Text(item['application_number'].toString()),
-            subtitle: Text('${item['status']} • ${item['created_at']}'),
+            subtitle: Text('${AppStrings.t(item['status'].toString())} • ${item['created_at']}'),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
-              Text('Reason: ${item['reason']}'),
+              Text('${AppStrings.t('Reason:')} ${item['reason']}'),
               SizedBox(height: 6),
-              Text('Requested particulars: ${item['requested_particulars']}'),
+              Text('${AppStrings.t('Requested particulars:')} ${item['requested_particulars']}'),
               SizedBox(height: 6),
               Text(AppStrings.t('This local prototype stores the request for staff review; it does not submit it to BRA.')),
             ],
