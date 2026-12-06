@@ -280,6 +280,27 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     ),
   );
 
+  Widget _questionAmountField(int n, String question) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(question, style: const TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        TextFormField(
+          controller: _amounts[n],
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(labelText: 'Amount for line $n', prefixText: 'Rs. '),
+          validator: (value) {
+            final amount = double.tryParse(value ?? '');
+            return amount == null || amount < 0 ? 'Enter a non-negative amount' : null;
+          },
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+    ),
+  );
+
   Widget _computedLine(int n, Map<int, double> values) => Card(
     child: ListTile(
       dense: true,
@@ -545,37 +566,92 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
               _text('Office address', _officeAddress),
             ],
           ),
-          ExpansionTile(
-            initiallyExpanded: true, title: const Text('Main return • Sales Tax Credit'),
-            childrenPadding: const EdgeInsets.all(12),
-            children: [
-              for (final n in [1,2,3,4]) _amountField(n),
-              _computedLine(5, values),
-              for (final n in [6,7]) _amountField(n),
-              _computedLine(8, values),
-            ],
-          ),
-          ExpansionTile(
-            title: const Text('Main return • Sales Tax Debit and payable/refundable'),
-            childrenPadding: const EdgeInsets.all(12),
-            children: [
-              if (!_easyMode || _selectedTaxTemplate == null) _amountField(9),
-              _amountField(10),
-              _computedLine(11, values),
-              _amountField(12),
-              _computedLine(13, values),
-              _amountField(14), _amountField(15), _amountField(16),
-              _computedLine(17, values),
-              _amountField(18),
-              _computedLine(19, values), _computedLine(20, values), _computedLine(21, values),
-              _computedLine(22, values),
-              for (final n in [23,24,25]) _amountField(n),
-              _computedLine(26, values),
-              for (final n in [27,28]) _amountField(n),
-              _computedLine(29, values),
-              _text('30 • Bank account for refund (if applicable)', _bankAccount),
-            ],
-          ),
+          if (_easyMode) ...[
+            ExpansionTile(
+              initiallyExpanded: true,
+              title: const Text('Easy Mode • Your purchases and input tax'),
+              subtitle: const Text('Answer these questions in ordinary language; amounts are placed into the BSTS-03 calculation.'),
+              childrenPadding: const EdgeInsets.all(12),
+              children: [
+                _questionAmountField(1, 'How much did you spend on domestic purchases this month?'),
+                _questionAmountField(2, 'How much did you spend on imports this month?'),
+                _questionAmountField(3, 'What is the input tax on capital goods?'),
+                _questionAmountField(4, 'How much input tax is not claimable?'),
+                _computedLine(5, values),
+                _questionAmountField(6, 'Did you bring forward any input-tax credit from the previous period?'),
+                _questionAmountField(7, 'How much sales tax was withheld from you by customers?'),
+                _computedLine(8, values),
+              ],
+            ),
+            ExpansionTile(
+              initiallyExpanded: true,
+              title: const Text('Easy Mode • Your services and output tax'),
+              childrenPadding: const EdgeInsets.all(12),
+              children: [
+                if (_selectedTaxTemplate == null)
+                  _questionAmountField(9, 'What is the value of services you provided in Balochistan?'),
+                _questionAmountField(10, 'What is the value of services exported, if any?'),
+                _computedLine(11, values),
+                _questionAmountField(12, 'What other admissible input tax can you claim?'),
+                _computedLine(13, values),
+                _questionAmountField(14, 'Is there any capital-goods credit balance?'),
+                _questionAmountField(15, 'How much tax did you collect as a withholding agent?'),
+                _questionAmountField(16, 'Is any reverse-charge tax payable?'),
+                _questionAmountField(18, 'Are you claiming a refund on capital or fixed assets?'),
+                _computedLine(17, values),
+                _computedLine(19, values),
+                _computedLine(20, values),
+                _computedLine(21, values),
+              ],
+            ),
+            ExpansionTile(
+              title: const Text('Easy Mode • Adjustments and final amount'),
+              childrenPadding: const EdgeInsets.all(12),
+              children: [
+                _questionAmountField(23, 'Are there any penalties or fines to include?'),
+                _questionAmountField(24, 'Is any additional tax or default surcharge due?'),
+                _questionAmountField(25, 'Do you have tax arrears from an earlier period?'),
+                _computedLine(22, values),
+                _computedLine(26, values),
+                _questionAmountField(27, 'Have you already paid any tax for this return period?'),
+                _questionAmountField(28, 'Has any penalty or additional tax been waived?'),
+                _computedLine(29, values),
+                _text('Bank account for refund (if applicable)', _bankAccount),
+              ],
+            ),
+          ] else ...[
+            ExpansionTile(
+              initiallyExpanded: true, title: const Text('Main return • Sales Tax Credit'),
+              childrenPadding: const EdgeInsets.all(12),
+              children: [
+                for (final n in [1,2,3,4]) _amountField(n),
+                _computedLine(5, values),
+                for (final n in [6,7]) _amountField(n),
+                _computedLine(8, values),
+              ],
+            ),
+            ExpansionTile(
+              title: const Text('Main return • Sales Tax Debit and payable/refundable'),
+              childrenPadding: const EdgeInsets.all(12),
+              children: [
+                _amountField(9),
+                _amountField(10),
+                _computedLine(11, values),
+                _amountField(12),
+                _computedLine(13, values),
+                _amountField(14), _amountField(15), _amountField(16),
+                _computedLine(17, values),
+                _amountField(18),
+                _computedLine(19, values), _computedLine(20, values), _computedLine(21, values),
+                _computedLine(22, values),
+                for (final n in [23,24,25]) _amountField(n),
+                _computedLine(26, values),
+                for (final n in [27,28]) _amountField(n),
+                _computedLine(29, values),
+                _text('30 • Bank account for refund (if applicable)', _bankAccount),
+              ],
+            ),
+          ],
           for (final entry in _annexures.entries)
             ExpansionTile(
               title: Text(entry.value),
