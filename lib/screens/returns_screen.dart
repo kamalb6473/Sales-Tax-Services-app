@@ -552,7 +552,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
             child: TextField(
               controller: entry.value,
               onChanged: entry.key == 'category' ? (_) => annexureCpc = {} : null,
-              keyboardType: ['rate','value','tax','withheld','adjustableTax','previousCreditClaimed'].contains(entry.key) ? const TextInputType.numberWithOptions(decimal: true) : entry.key == 'instalmentNo' ? TextInputType.number : TextInputType.text,
+              keyboardType: ['rate','value','tax','withheld','adjustableTax','previousCreditClaimed','nonCreditable'].contains(entry.key) ? const TextInputType.numberWithOptions(decimal: true) : entry.key == 'instalmentNo' ? TextInputType.number : TextInputType.text,
               decoration: InputDecoration(labelText: AppStrings.t(labels[entry.key] ?? '')),
             ),
           ),
