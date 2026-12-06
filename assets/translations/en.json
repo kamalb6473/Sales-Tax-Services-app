@@ -770,5 +770,9 @@
   "Yes": "Yes",
   "No": "No",
   "I confirm the invoice is valid, the seller is active, the purchase was used for taxable services, and all payment and time-limit conditions are met": "I confirm the invoice is valid, the seller is active, the purchase was used for taxable services, and all payment and time-limit conditions are met",
-  "Number of {unit}": "Number of {unit}"
+  "Number of {unit}": "Number of {unit}",
+  "Total services provided": "Total services provided",
+  "Sales tax calculated": "Sales tax calculated",
+  "Tax credit applied from eligible purchases": "Tax credit applied from eligible purchases",
+  "Final amount to pay or claim": "Final amount to pay or claim"
 }
