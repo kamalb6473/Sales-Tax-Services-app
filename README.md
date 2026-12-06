@@ -3,7 +3,7 @@
 Offline-first Flutter taxpayer application for Android and iOS, backed by a device-local SQLite database.
 
 ## Implemented modules
-- Taxpayer registration and local sign-in
+- BSTS-01 step-by-step taxpayer registration and local sign-in
 - Local taxpayer profile editing
 - Dashboard with taxpayer status, return count, outstanding amount and notice count
 - Sales tax return preparation, calculation, draft saving and submission
@@ -12,6 +12,16 @@ Offline-first Flutter taxpayer application for Android and iOS, backed by a devi
 - Simulated payment methods and local payment history
 - Notices with read/resolved status
 - Demo-only Active/Blocked status switch for testing
+
+## Official BRA registration form
+
+The sign-up process now uses the Government of Balochistan / Balochistan Revenue Authority **BSTS-01 Taxpayer Registration Form**, prescribed under the Balochistan Sales Tax on Services Rules, 2018 (Section 25, Rules 05/162).
+
+Official source: https://www.ebra.com.pk/storage/uploads/downloads/1715240007.pdf
+
+The mobile registration wizard divides the form into six steps: application and authorization; taxpayer identity; services and registered address; representative and contact particulars; directors / partners, activities, branches and bank accounts; and declaration. Repeating details can be added or removed as list entries. The form data is retained in the local SQLite taxpayer profile.
+
+The portal email and password are app-only sign-in credentials. This app does not connect to BRA, submit BSTS-01, obtain an official BNTN, issue a registration certificate, or capture a legally binding signature. The issuing-officer section is authority-only and is not editable by the applicant. Use the official BRA portal / prescribed process for actual registration.
 
 ## Official BRA return template
 
