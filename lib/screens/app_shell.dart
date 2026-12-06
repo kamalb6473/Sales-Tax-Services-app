@@ -298,149 +298,161 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
     OutlinedButton.icon(onPressed:add, icon: const Icon(Icons.add), label: Text(AppStrings.t('Add entry'))),
   ]);
 
-  List<Step> get steps => [
-    Step(title: Text(AppStrings.t('Application')), isActive: step >= 0, state: step > 0 ? StepState.complete : StepState.indexed,
-      content: Column(children: [
-        section('1 • Apply for BRA registration', [
-          choice('Application type', applyFor, ['New Registration with BRA as Service Provider','Change in particulars','Duplicate Certificate'], (v)=>setState(()=>applyFor=v!)),
-          if (applyFor == 'New Registration with BRA as Service Provider')
-            choice('Registration basis', basis, ['As per Law','Voluntary Registration','Compulsory Registration'], (v)=>setState(()=>basis=v!)),
-          if (basis == 'As per Law') field('turnover','Annual turnover (Rs.)',type:TextInputType.number),
-          CheckboxListTile(contentPadding: EdgeInsets.zero, value: authorizeTransfer,
-            onChanged:(v)=>setState(()=>authorizeTransfer=v??false),
-            title: Text(AppStrings.t('Authorize BRA to obtain registration particulars from FBR / other provincial authorities'))),
-          Text(AppStrings.t('Authorization is intended for taxpayers already registered with FBR.')),
-          field('email','Portal login email',required:true,type:TextInputType.emailAddress),
-          field('password','Portal password (local app account)',required:true),
-        ]),
-      ])),
-    Step(title: Text(AppStrings.t('Taxpayer identity')), isActive: step >= 1, state: step > 1 ? StepState.complete : StepState.indexed,
-      content: Column(children: [
-        section('2–8 • Registry and taxpayer particulars', [
-          choice('Taxpayer type',taxpayerType,['Individual','AOP','Company'],(v)=>setState(()=>taxpayerType=v!)),
-          choice('Status',residency,['Resident','Non-Resident'],(v)=>setState(()=>residency=v!)),
-          if (residency == 'Non-Resident') field('country','Country',required:true),
-          if (residency == 'Resident' && taxpayerType == 'Individual') ...[
-            field('cnic','CNIC number',required:true),
-            field('dob','Date of birth',required:true),
-          ],
-          if (residency == 'Non-Resident') field('passport','Passport number',required:true),
-          if (taxpayerType != 'Individual') ...[
-            field('incorporation','Registration / incorporation number',required:true),
-            field('incorporationDate','Date of incorporation'),
-          ],
-          field('name','Registered person name',required:true),
-          field('tradeName','Trade name'),
-          field('fbrNtn','FBR NTN (if already allotted)'),
-        ]),
-      ])),
-    Step(title: Text(AppStrings.t('Services and address')), isActive: step >= 2, state: step > 2 ? StepState.complete : StepState.indexed,
-      content: Column(children: [
-        section('9–12 • Business address and services', [
-          field('officeNo','Office / shop / house / flat / plot no.',required:true),
-          field('street','Street / lane / plaza / floor / village',required:true),
-          field('block','Block / mohalla / sector / road / post office'),
-          field('province','Province',required:true),
-          field('district','District',required:true),
-          field('city','City / Tehsil (with ZIP code)',required:true),
-          field('area','Area / town'),
-          Text(
-            AppStrings.t('Choose the service that best describes the work you do. You can search the service chapters below; goods chapters are not shown here.'),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 10),
-          CpcServicePicker(
-            onChanged: (selection) => setState(() => serviceSelection = selection),
-          ),
-        ]),
-      ])),
-    Step(title: Text(AppStrings.t('Agent and contact')), isActive: step >= 3, state: step > 3 ? StepState.complete : StepState.indexed,
-      content: Column(children: [
-        section('13–17 • Agent particulars under section 73', [
-          choice('Representative type',representative,['Self','Authorised Person U/s 73'],(v)=>setState(()=>representative=v!)),
-          if (representative != 'Self') ...[
-            field('capacity','Capacity / designation',required:true),
-            field('agentCnicNtn','Agent CNIC / NTN',required:true),
-            field('agentName','Agent name',required:true),
-            field('agentAddress','Agent address',required:true,lines:2),
-            field('agentPhone','Phone'),
-            field('agentMobile','Mobile'),
-            field('agentFax','Fax'),
-            field('agentEmail','Email',type:TextInputType.emailAddress),
-          ],
-          field('phone','Taxpayer phone / mobile',required:true,type:TextInputType.phone),
-        ]),
-      ])),
-    Step(title: Text(AppStrings.t('Other details (if applicable)')), isActive: step >= 4, state: step > 4 ? StepState.complete : StepState.indexed,
-      content: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(AppStrings.t('Most individual service providers can skip this step. Open the sections only if they apply to your business.')),
-        const SizedBox(height: 8),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text(AppStrings.t('Directors, partners or shareholders')),
-          children: [
-            recordList('18–19 • Directors / shareholders / partners',owners,()=>addRecord('Add director / partner / shareholder',['type','identity','name','capital','share'],['Type','NTN / CNIC / Passport no.','Full name','Share capital','Share %'],owners)),
-          ],
-        ),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text(AppStrings.t('Other services and business branches')),
-          children: [
-            recordList('20 • Other business activities (CPC)',branches,addCpcActivity),
-            recordList('21–27 • Business / branch / outlet details',banks,()=>addRecord('Add business / branch',['action','type','name','trade','address','premises','owner','electricity','gas','phone','start','close'],['Action Add / Change / Close','Branch type (HQ / factory / office etc.)','Branch name','Trade name','Full address','Premises Owned / Rented / Other','Owner name / CNIC / NTN','Electricity reference','Gas consumer no.','Phone','Start date','Close date'],banks)),
-          ],
-        ),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text(AppStrings.t('Bank account details')),
-          children: [
-            section('28–32 • Bank accounts',[
-              field('bankAccount','Account number'),
-              field('bankTitle','Account title'),
-              field('bankType','Account type'),
-              field('bankName','Bank name'),
-              field('bankCity','City'),
-              field('bankBranch','Branch'),
-              field('bankOpen','Account opening date'),
-              field('bankClose','Account closing date (if closing)'),
-              Text(AppStrings.t('Use Add account below to record additional accounts.')),
-              recordList('Additional bank accounts',bankAccounts,()=>addRecord('Add bank account',['account','title','type','bank','city','branch','open','close'],['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],bankAccounts)),
-            ]),
-          ],
-        ),
-      ])),
-    Step(title: Text(AppStrings.t('Declaration')), isActive: step >= 5, state: step == 5 ? StepState.indexed : StepState.indexed,
-      content: Column(children: [
-        section('33 • Applicant declaration',[
-          Text(AppStrings.t('I solemnly declare that the information given above is correct and complete. I acknowledge that notices sent to the email, e-portal or address provided in the registry may be treated as legal notice under applicable law. I authorize BRA to obtain registration data from FBR and other provincial tax authorities.')),
-          field('declarantCapacity','Applicant capacity',required:true),
-          field('declarantCnic','Applicant CNIC / Passport',required:true),
-          field('declarantName','Applicant name',required:true),
-          field('declarationDate','Date',required:true),
-          Text(AppStrings.t('The signature and stamp/seal are not captured as a legally binding signature in this offline prototype.')),
-        ]),
-      ])),
-  ];
+  List<Map<String, Object?>> get questions {
+    final result = <Map<String, Object?>>[];
+    void ask(String id, String title, String help, Widget content,
+        {bool Function()? valid}) {
+      result.add({'id':id,'title':title,'help':help,'content':content,'valid':valid ?? () => true});
+    }
+    ask('application','What do you want to do?','Choose the application that matches your situation.',
+      choice('Application type',applyFor,['New Registration with BRA as Service Provider','Change in particulars','Duplicate Certificate'],(v)=>setState(()=>applyFor=v!)));
+    if (applyFor == 'New Registration with BRA as Service Provider') {
+      ask('basis','Why are you registering?','If the law requires you to register, choose “As per Law”.',
+        Column(children:[choice('Registration basis',basis,['As per Law','Voluntary Registration','Compulsory Registration'],(v)=>setState(()=>basis=v!)),
+          if (basis == 'As per Law') field('turnover','Annual turnover (Rs.)',type:TextInputType.number)]));
+    }
+    ask('authorization','Are you already registered with FBR?','You may authorise BRA to obtain your registration particulars from FBR or other provincial authorities. This is optional.',
+      CheckboxListTile(contentPadding:EdgeInsets.zero,value:authorizeTransfer,onChanged:(v)=>setState(()=>authorizeTransfer=v??false),
+        title:Text(AppStrings.t('Authorize BRA to obtain registration particulars from FBR / other provincial authorities'))));
+    ask('email','What email address should be used to sign in?','Use an email address you can access. Account messages may be sent here.',
+      field('email','Portal login email',required:true,type:TextInputType.emailAddress),valid:()=>value('email').contains('@'));
+    ask('password','Create a password','Use at least 8 characters for this app account.',
+      field('password','Portal password (local app account)',required:true),valid:()=>value('password').length>=8);
+    ask('type','Who is providing the service?','Choose Individual for a person, AOP for a partnership or association, or Company for an incorporated company.',
+      choice('Taxpayer type',taxpayerType,['Individual','AOP','Company'],(v)=>setState(()=>taxpayerType=v!)));
+    ask('residency','Are you a resident of Pakistan?','This determines which identity details are relevant.',
+      choice('Status',residency,['Resident','Non-Resident'],(v)=>setState(()=>residency=v!)));
+    if(residency=='Non-Resident'){
+      ask('country','Which country are you resident in?','Enter your country of residence.',field('country','Country',required:true),valid:()=>value('country').isNotEmpty);
+      ask('passport','What is your passport number?','Enter the passport used for identification.',field('passport','Passport number',required:true),valid:()=>value('passport').isNotEmpty);
+    } else if(taxpayerType=='Individual'){
+      ask('cnic','What is your CNIC number?','Enter your own 13-digit CNIC number.',field('cnic','CNIC number',required:true),valid:()=>value('cnic').isNotEmpty);
+      ask('dob','What is your date of birth?','Enter your date of birth.',field('dob','Date of birth',required:true),valid:()=>value('dob').isNotEmpty);
+    }
+    if(taxpayerType!='Individual'){
+      ask('incorporation','What is the entity registration number?','Enter the official AOP or company registration / incorporation number.',
+        field('incorporation','Registration / incorporation number',required:true),valid:()=>value('incorporation').isNotEmpty);
+      ask('inc-date','When was the entity incorporated?','Enter the date if available.',field('incorporationDate','Date of incorporation'));
+    }
+    ask('name','What is your registered legal name?','For an individual, enter your full legal name. For an entity, use the name on its registration documents.',
+      field('name','Registered person name',required:true),valid:()=>value('name').isNotEmpty);
+    ask('trade','Do you use a business or trade name?','Leave blank if you provide services under your registered name.',field('tradeName','Trade name'));
+    ask('ntn','Do you have an FBR NTN?','Enter it if already allotted. Otherwise leave blank.',field('fbrNtn','FBR NTN (if already allotted)'));
+    ask('office','What is your office, shop or house number?','Enter the premises number. If there is no number, give a clear description.',
+      field('officeNo','Office / shop / house / flat / plot no.',required:true),valid:()=>value('officeNo').isNotEmpty);
+    ask('street','What is the street or address?','Include the street, lane, plaza, floor or village.',
+      field('street','Street / lane / plaza / floor / village',required:true),valid:()=>value('street').isNotEmpty);
+    ask('block','Any additional address detail?','Block, mohalla, sector, road or post office. This can be left blank.',
+      field('block','Block / mohalla / sector / road / post office'));
+    ask('province','Which province is the business in?','Enter the province where the service is provided.',
+      field('province','Province',required:true),valid:()=>value('province').isNotEmpty);
+    ask('district','Which district is the business in?','Enter the district of the business premises.',
+      field('district','District',required:true),valid:()=>value('district').isNotEmpty);
+    ask('city','Which city or tehsil is the business in?','Include the postal code if known.',
+      field('city','City / Tehsil (with ZIP code)',required:true),valid:()=>value('city').isNotEmpty);
+    ask('area','Which area or town?','Optional neighbourhood or town.',field('area','Area / town'));
+    ask('service','What service do you mainly provide?','Choose the closest match. Only CPC service chapters are shown. You can add other services later.',
+      Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        Text(AppStrings.t('Choose the service that best describes the work you do. You can search the service chapters below; goods chapters are not shown here.')),
+        const SizedBox(height:10),CpcServicePicker(onChanged:(v)=>setState(()=>serviceSelection=v)),
+      ]),valid:()=>serviceSelection['code']!=null);
+    ask('representative','Will you complete this application yourself?','Choose an authorised representative only if someone else is submitting it for you.',
+      choice('Representative type',representative,['Self','Authorised Person U/s 73'],(v)=>setState(()=>representative=v!)));
+    if(representative!='Self'){
+      ask('agent-capacity','What is the representative’s role?','For example, authorised agent or accountant.',
+        field('capacity','Capacity / designation',required:true),valid:()=>value('capacity').isNotEmpty);
+      ask('agent-id','What is the representative’s CNIC or NTN?','Enter the representative’s own identity number.',
+        field('agentCnicNtn','Agent CNIC / NTN',required:true),valid:()=>value('agentCnicNtn').isNotEmpty);
+      ask('agent-name','What is the representative’s full name?','Enter their legal name.',
+        field('agentName','Agent name',required:true),valid:()=>value('agentName').isNotEmpty);
+      ask('agent-address','What is the representative’s address?','Enter a complete contact address.',
+        field('agentAddress','Agent address',required:true,lines:2),valid:()=>value('agentAddress').isNotEmpty);
+      ask('agent-contact','How can the representative be contacted?','These contact details are optional.',
+        Column(children:[field('agentPhone','Phone'),field('agentMobile','Mobile'),field('agentFax','Fax'),field('agentEmail','Email',type:TextInputType.emailAddress)]));
+    }
+    ask('phone','What is your contact mobile or phone number?','Use a number where you can be reached.',
+      field('phone','Taxpayer phone / mobile',required:true,type:TextInputType.phone),valid:()=>value('phone').isNotEmpty);
+    ask('owners','Does the business have directors, partners or shareholders?','Usually relevant to companies and AOPs. Add each person where applicable; otherwise skip.',
+      Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        if(owners.isEmpty) Text(AppStrings.t('No entries added yet.')),
+        for(final e in owners.asMap().entries) ListTile(contentPadding:EdgeInsets.zero,title:Text(e.value['name']??''),
+          subtitle:Text([e.value['type'],e.value['identity']].whereType<String>().where((x)=>x.isNotEmpty).join(' • ')),
+          trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>setState(()=>owners.removeAt(e.key)))),
+        OutlinedButton.icon(onPressed:()=>addRecord('Add director / partner / shareholder',
+          ['type','identity','name','capital','share'],['Type','NTN / CNIC / Passport no.','Full name','Share capital','Share %'],owners),
+          icon:const Icon(Icons.add),label:Text(AppStrings.t('Add person'))),
+      ]));
+    ask('other-services','Do you provide any other services?','Add another CPC service only if you carry out more than one type of taxable service.',
+      Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        if(branches.isEmpty) Text(AppStrings.t('No entries added yet.')),
+        for(final e in branches.asMap().entries) ListTile(contentPadding:EdgeInsets.zero,title:Text(e.value['activity']??''),
+          subtitle:Text(e.value['code']??''),trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>setState(()=>branches.removeAt(e.key)))),
+        OutlinedButton.icon(onPressed:addCpcActivity,icon:const Icon(Icons.add),label:Text(AppStrings.t('Add other service activity'))),
+      ]));
+    ask('branches','Do you have more than one business location?','Add branches, outlets or offices where applicable. Otherwise skip.',
+      Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        if(banks.isEmpty) Text(AppStrings.t('No entries added yet.')),
+        for(final e in banks.asMap().entries) ListTile(contentPadding:EdgeInsets.zero,title:Text(e.value['name']??e.value['type']??''),
+          subtitle:Text(e.value['address']??''),trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()=>setState(()=>banks.removeAt(e.key)))),
+        OutlinedButton.icon(onPressed:()=>addRecord('Add business / branch',
+          ['action','type','name','trade','address','premises','owner','electricity','gas','phone','start','close'],
+          ['Action Add / Change / Close','Branch type (HQ / factory / office etc.)','Branch name','Trade name','Full address','Premises Owned / Rented / Other','Owner name / CNIC / NTN','Electricity reference','Gas consumer no.','Phone','Start date','Close date'],banks),
+          icon:const Icon(Icons.add),label:Text(AppStrings.t('Add branch'))),
+      ]));
+    ask('bank','Would you like to add a bank account?','Add the account details if available. You can add more than one.',
+      Column(children:[
+        field('bankAccount','Account number'),field('bankTitle','Account title'),field('bankType','Account type'),
+        field('bankName','Bank name'),field('bankCity','City'),field('bankBranch','Branch'),
+        field('bankOpen','Account opening date'),field('bankClose','Account closing date (if closing)'),
+        recordList('Additional bank accounts',bankAccounts,()=>addRecord('Add bank account',
+          ['account','title','type','bank','city','branch','open','close'],
+          ['Account number','Account title','Type','Bank name','City','Branch','Opening date','Closing date'],bankAccounts)),
+      ]));
+    ask('decl-capacity','In what capacity are you signing?','For example, taxpayer, proprietor, partner or director.',
+      field('declarantCapacity','Applicant capacity',required:true),valid:()=>value('declarantCapacity').isNotEmpty);
+    ask('decl-id','What is your CNIC or passport number?','Enter the identity number of the person making this declaration.',
+      field('declarantCnic','Applicant CNIC / Passport',required:true),valid:()=>value('declarantCnic').isNotEmpty);
+    ask('decl-name','What is the declarant’s full name?','Enter the name of the person confirming this application.',
+      field('declarantName','Applicant name',required:true),valid:()=>value('declarantName').isNotEmpty);
+    ask('decl-date','What date are you making this declaration?','Enter the date of signing.',
+      field('declarationDate','Date',required:true),valid:()=>value('declarationDate').isNotEmpty);
+    return result;
+  }
 
   void next() {
-    if (step == 0 && (value('email').isEmpty || !value('email').contains('@') || value('password').length < 8)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter a valid portal email and password of at least 8 characters.'))));
+    final valid = questions[step]['valid'] as bool Function();
+    if (!valid()) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(AppStrings.t('Please complete this answer before continuing.'))));
       return;
     }
-    if (step == 1 && (value('name').isEmpty || value('cnic').isEmpty && value('passport').isEmpty && value('incorporation').isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter the registered name and applicable identity / incorporation number.'))));
-      return;
-    }
-    if (step == 2 && (value('province').isEmpty || value('district').isEmpty || value('city').isEmpty || serviceSelection['code'] == null)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Complete province, district, city and principal service.'))));
-      return;
-    }
-    if (step == 3 && value('phone').isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('Enter a contact phone number.'))));
-      return;
-    }
-    if (step < steps.length - 1) setState(()=>step++);
-    else submit();
+    if (step < questions.length - 1) setState(() => step++);
+    else showReview();
+  }
+
+  void back() { if (step > 0) setState(() => step--); }
+
+  Future<void> showReview() async {
+    final accepted = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(AppStrings.t('Review your registration')),
+      content: SizedBox(width:500,child:SingleChildScrollView(child:Column(
+        crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+          for(final e in <String,String>{
+            'Registered name':value('name'),'Taxpayer type':taxpayerType,
+            'Identity / registration number':value('cnic').isNotEmpty?value('cnic'):value('passport').isNotEmpty?value('passport'):value('incorporation'),
+            'Principal service':serviceSelection['description']??'','CPC code':serviceSelection['code']??'',
+            'Address':[value('officeNo'),value('street'),value('city'),value('district'),value('province')].where((v)=>v.isNotEmpty).join(', '),
+            'Contact phone':value('phone'),'Email':value('email'),
+            'Other services':branches.length.toString(),'Branches':banks.length.toString(),
+          }.entries) Padding(padding:const EdgeInsets.only(bottom:8),child:Text('${AppStrings.t(e.key)}: ${e.value}')),
+          Text(AppStrings.t('Please check the details before saving. You can go back to change any answer.')),
+        ]))),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(AppStrings.t('Go back'))),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(AppStrings.t('Confirm and save'))),
+      ],
+    ));
+    if(accepted==true&&mounted) submit();
   }
 
   void submit() {
@@ -485,28 +497,46 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(AppStrings.t('BRA BSTS-01 Registration'))),
-    body: SafeArea(child: Form(key:_formKey, child: Column(children:[
-      Padding(padding: const EdgeInsets.fromLTRB(16,8,16,0), child: Column(children:[
-        Text(AppStrings.t('Taxpayer Registration Form • BRA'),style:TextStyle(fontWeight:FontWeight.bold)),
-        SizedBox(height:4),
-        LinearProgressIndicator(value:(step+1)/steps.length),
-        Align(alignment:Alignment.centerRight,child:Text('${AppStrings.t('Step')} ${step+1} ${AppStrings.t('of')} ${steps.length}')),
-      ])),
-      Expanded(child: Stepper(
-        currentStep:step, type:StepperType.vertical, steps:steps,
-        onStepTapped:(v)=>setState(()=>step=v),
-        controlsBuilder:(context, details)=>Padding(padding:const EdgeInsets.only(top:12),child:Row(children:[
-          if (step > 0) TextButton(onPressed:details.onStepCancel,child:Text(AppStrings.t('Back'))),
+  @override
+  Widget build(BuildContext context) {
+    final pages=questions;
+    if(step>=pages.length) step=pages.length-1;
+    final current=pages[step];
+    return Scaffold(
+      appBar:AppBar(title:Text(AppStrings.t('BRA BSTS-01 Registration'))),
+      body:SafeArea(child:Column(children:[
+        Padding(padding:const EdgeInsets.fromLTRB(20,16,20,12),child:Column(
+          crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            Text(AppStrings.t('Let’s complete your registration together'),
+              style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.bold)),
+            const SizedBox(height:8),LinearProgressIndicator(value:(step+1)/pages.length),
+            const SizedBox(height:6),
+            Text('${AppStrings.t('Question')} ${step+1} ${AppStrings.t('of')} ${pages.length}',
+              textAlign:TextAlign.end,style:Theme.of(context).textTheme.bodySmall),
+          ])),
+        Expanded(child:SingleChildScrollView(key:ValueKey(current['id']),padding:const EdgeInsets.fromLTRB(20,12,20,24),
+          child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:620),child:Column(
+            crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+              Text(AppStrings.t(current['title'] as String),
+                style:Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight:FontWeight.bold)),
+              const SizedBox(height:10),
+              Text(AppStrings.t(current['help'] as String),
+                style:Theme.of(context).textTheme.bodyMedium?.copyWith(color:Theme.of(context).colorScheme.onSurfaceVariant)),
+              const SizedBox(height:24),
+              Card(child:Padding(padding:const EdgeInsets.all(16),child:current['content'] as Widget)),
+              if(step==pages.length-1) Padding(padding:const EdgeInsets.only(top:12),
+                child:Text(AppStrings.t('The signature and stamp/seal are not captured as a legally binding signature in this offline prototype.'),
+                  style:Theme.of(context).textTheme.bodySmall)),
+            ])))),
+        Padding(padding:const EdgeInsets.fromLTRB(16,8,16,16),child:Row(children:[
+          if(step>0) OutlinedButton.icon(onPressed:back,icon:const Icon(Icons.arrow_back),label:Text(AppStrings.t('Back'))),
           const Spacer(),
-          FilledButton(onPressed:details.onStepContinue,child:Text(AppStrings.t(step==steps.length-1?'Save registration':'Continue'))),
+          FilledButton.icon(onPressed:next,icon:Icon(step==pages.length-1?Icons.fact_check:Icons.arrow_forward),
+            label:Text(AppStrings.t(step==pages.length-1?'Review answers':'Continue'))),
         ])),
-        onStepContinue:next,
-        onStepCancel:()=>setState(()=>step--),
-      )),
-    ]))),
-  );
+      ])),
+    );
+  }
 }
 
 class DashboardScreen extends StatefulWidget {
