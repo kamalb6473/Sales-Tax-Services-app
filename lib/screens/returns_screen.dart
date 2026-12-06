@@ -261,7 +261,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
   }
 
   // Admin-configured reduced rates cannot generate input-tax credit.
-  bool get _inputTaxClaimAllowed => _serviceRate >= 15.0 && !_guidedExempt && _selectedTaxTemplate == null;
+  bool get _inputTaxClaimAllowed => _filingMode != 'easy' && _serviceRate >= 15.0 && !_guidedExempt && _selectedTaxTemplate == null;
 
   double get _templateTax => _selectedTaxTemplate?.calculate(
     grossReceipts: double.tryParse(_grossServiceReceipts.text.trim()) ?? 0,
@@ -606,7 +606,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         children: [
           for (final entry in fields.entries.where((entry) {
             const capitalFields = ['adjustableTax','instalmentNo','previousCreditClaimed'];
-            if (key == 'E') return !['nonCreditable','saleType'].contains(entry.key);
+            if (key == 'E') return !['nonCreditable','saleType'].contains(entry.key) && (_inputTaxClaimAllowed || !capitalFields.contains(entry.key));
             if (key == 'C') return !capitalFields.contains(entry.key) && entry.key != 'nonCreditable';
             if (key == 'A' || key == 'B') return !capitalFields.contains(entry.key) && entry.key != 'saleType' && (_inputTaxClaimAllowed || !['tax','nonCreditable'].contains(entry.key));
             return !capitalFields.contains(entry.key) && entry.key != 'nonCreditable' && entry.key != 'saleType';
@@ -687,7 +687,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         }
         return;
       }
-      if (key == 'E') {
+      if (key == 'E' && _inputTaxClaimAllowed) {
         final instalment = int.tryParse(row['instalmentNo'] ?? '');
         if (double.tryParse(row['adjustableTax'] ?? '') == null ||
             instalment == null || instalment < 1 || instalment > 12 ||
@@ -1007,12 +1007,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         SizedBox(height: 8),
         Text(AppStrings.t('If you did not claim an eligible invoice in its original tax period, Rule 26(1) allows it to be claimed in any of the next six tax periods, subject to all other conditions. Do not claim an invoice outside that period without BRA guidance.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
         SizedBox(height: 8),
-        if (_inputTaxClaimAllowed) ...[
-          if (_annexureRows['A']!.isNotEmpty) _computedLine(1, _calculate()) else _questionAmountField(1, 'For purchases made in Pakistan: how much sales tax is shown on the supplier invoices? Enter the tax amount, not the purchase price.'),
-        ] else Text(AppStrings.t('Record your purchase amounts in Annexure A. No input-tax credit is available at your registered rate.')),
-        if (_inputTaxClaimAllowed) ...[
-          if (_annexureRows['B']!.isNotEmpty) _computedLine(2, _calculate()) else _questionAmountField(2, 'For imports: how much tax did you pay at import?'),
-        ],
+        Text(AppStrings.t('Enter your purchase amounts in Annexure A. You do not need to calculate or enter input tax in Easy Filing.')),
+
         if (_annexureRows['E']!.isEmpty) _questionAmountField(3, 'Enter this month’s creditable input-tax instalment only for qualifying capital goods, plant, machinery and fixed assets under PCT Chapters 84 and 85 (Annex-E). Section 16C spreads eligible tax over 12 equal monthly instalments.') else _computedLine(3, _calculate()),
         if (_annexureRows['A']!.isNotEmpty || _annexureRows['B']!.isNotEmpty || _taxTreatment == 'reduced' || _taxTreatment == 'exempt') _computedLine(4, _calculate()) else _questionAmountField(4, 'How much input tax is directly not claimable? Include personal/non-business use, exempt or reduced/fixed-rate activity inputs, blocked items, invalid invoices, unregistered or inactive suppliers, and tax not deposited where required. For shared inputs in mixed activities, do not enter the apportionment share here; the app applies the Rule 26(4) ratio separately.'),
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(AppStrings.t("Input-tax evidence check: claim only tax supported by a valid invoice or import document in your registered name/NTN, used for taxable services, from a registered active supplier, and declared by the supplier in their return. Utility bills should be in the registered person's name or supported by acceptable evidence of business consumption. For aggregate payments exceeding Rs. 50,000 to the same person in a tax period (including sales tax but excluding utilities), use the required crossed banking instrument from the registered business bank account; verifiable online transfers and credit-card payments qualify. Credit purchases must be paid within 180 days. Do not claim further/extra tax or tax above the statutory admissible rate."), style: const TextStyle(fontSize: 12, color: Colors.black54))),
