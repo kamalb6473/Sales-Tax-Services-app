@@ -36,6 +36,14 @@ The staff drawer provides Overview, Return mega register, All returns, Issue not
 
 All staff and administrator functions operate on the same device-local SQLite data. Notices are local records, payment records are simulated, and revenue charts are based on locally saved returns. None of these screens are connected to BRA or a bank.
 
+## Taxpayer master particulars and correction requests
+
+Taxpayer identity and registration particulars used by BSTS-03 are read from the app's taxpayer master record. The filing wizard displays these fields as locked values; the taxpayer can change only return-specific fields such as the tax period and return type. Saved draft data cannot overwrite the registered taxpayer identity or service classification.
+
+The taxpayer profile is read-only. A taxpayer who needs to correct registered details must submit the Particular Update Form, enter the proposed new values and provide a reason. Requests are stored with a reference number and Pending status. Staff can review and approve or reject them from the Particular Update Requests workspace. Approval updates the app's local taxpayer register; it does not change an official BRA/eBRA record.
+
+**Integration limitation:** this repository currently has no authenticated BRA/eBRA taxpayer-lookup or registration-amendment API. "System record" in this prototype therefore means the app's local SQLite taxpayer register, not a live BRA record. Live authority verification and updates require an authorised BRA integration and credentials. The app must not present locally stored registration details as BRA-verified.
+
 ## Official BRA registration form
 
 The sign-up process now uses the Government of Balochistan / Balochistan Revenue Authority **BSTS-01 Taxpayer Registration Form**, prescribed under the Balochistan Sales Tax on Services Rules, 2018 (Section 25, Rules 05/162).
