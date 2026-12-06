@@ -87,6 +87,39 @@ void main() {
     expect(find.text('Add purchase'), findsNothing);
   });
 
+  testWidgets('Easy Filing customer dialog explains missing required fields', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Bsts03FormPage(user: {
+      'id': 1, 'name': 'Demo Taxpayer', 'ntn': '1234567-8',
+      'address': 'Demo address',
+      'registration_data': '{"registeredName":"Demo Taxpayer","taxpayerType":"Individual","residency":"Resident","address":{"city":"Karachi","province":"Sindh"},"principalService":"Consultancy","serviceCode":"9983"}',
+    })));
+    await tester.tap(find.byType(RadioListTile<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start filing'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add customer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter the customer or seller name.'), findsOneWidget);
+    expect(find.text('Enter the NTN or select the unregistered option.'), findsOneWidget);
+    expect(find.text('Enter an amount greater than zero.'), findsOneWidget);
+    expect(find.text('Add customer'), findsOneWidget);
+  });
+
   testWidgets('registered taxpayer particulars are displayed as locked records', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Bsts03FormPage(user: {
