@@ -1,12 +1,20 @@
 # Sales Tax Services
 
-Offline-first Flutter taxpayer application for Android and iOS, backed by a device-local SQLite database.
+Offline-first Flutter taxpayer application for Android and iOS, backed by a device-local SQLite database. The visual identity uses the BRA green wordmark, Balochistan Revenue Authority name and official tagline, with the navy/green palette drawn from eBRA's public-facing materials.
+
+## BRA visual identity and app status
+
+The app uses an offline-rendered BRA wordmark treatment, the public BRA tagline **“Generating Revenue for People of Balochistan”**, and a green/navy palette informed by the public eBRA website and BRA identity materials. The wordmark is rendered locally so it remains visible without an internet connection. It is a vector-style text recreation rather than a copy of the original logo artwork file. The app is an independent offline prototype, not an official BRA application, is not endorsed by BRA, and does not connect to the eBRA portal.
+
+Brand references: https://ebra.com.pk/ and https://www.psw.gov.pk/our-partners (BRA partner logo).
 
 ## Implemented modules
 - BSTS-01 step-by-step taxpayer registration and local sign-in
 - Local taxpayer profile editing
 - Dashboard with taxpayer status, return count, outstanding amount and notice count
 - Sales tax return preparation, calculation, draft saving and submission
+- Easy Mode question-and-answer return entry mapped to BSTS-03 lines, with a separate detailed-line mode
+- Optional reduced-rate / fixed-amount BRA tax templates; presets never replace ordinary Easy Mode questions
 - Return history, detail view and PDF export/share
 - Challan generation from submitted returns, challan detail view and PDF export/share
 - Simulated payment methods and local payment history
