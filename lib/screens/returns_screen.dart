@@ -46,11 +46,11 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
             _detail('CPC code', data['registry']?['serviceCode']?.toString() ?? '—'),
             _detail('Tax office', data['registry']?['taxOffice']?.toString() ?? '—'),
             SizedBox(height: 8),
-            Text('Main return computation', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(AppStrings.t('Main return computation'), style: TextStyle(fontWeight: FontWeight.bold)),
             for (final n in [5, 8, 11, 12, 13, 17, 19, 20, 21, 22, 26, 29])
               _detail('Line $n • ${_labels[n]}', _money(data['lines']?['$n'] ?? 0)),
             SizedBox(height: 8),
-            Text('Annexures', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(AppStrings.t('Annexures'), style: TextStyle(fontWeight: FontWeight.bold)),
             for (final a in _annexures.entries)
               _detail(a.value, '${(data['annexures']?[a.key] as List? ?? []).length} entries'),
             if (item['status'] == 'Draft')
@@ -154,7 +154,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
           subtitle: Text('Balance payable / refundable: Rs. ${(item['payable'] as num).toStringAsFixed(2)} • ${item['status']}'),
           trailing: PopupMenuButton<String>(
             onSelected: (action) { if (action == 'pdf') TaxDocuments.shareReturn(item, widget.user); else showDetails(item); },
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(value: 'details', child: Text(AppStrings.t('View return'))),
               PopupMenuItem(value: 'pdf', child: Text(AppStrings.t('Export PDF'))),
             ],
@@ -400,7 +400,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('What is the total output tax on your taxable service invoices?',
+          Text(AppStrings.t('What is the total output tax on your taxable service invoices?'),
             style: TextStyle(fontWeight: FontWeight.w600)),
           SizedBox(height: 6),
           TextFormField(
@@ -644,7 +644,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     _registryValue('Tax office', _taxOffice.text),
     _registryValue('Registered bank account', _bankAccount.text),
     SizedBox(height: 10),
-    DropdownButtonFormField<String>(value: _returnType, decoration: InputDecoration(labelText: AppStrings.t('Return type')), items: const [DropdownMenuItem(value:'Normal',child:Text(AppStrings.t('Normal'))),DropdownMenuItem(value:'Amended',child:Text(AppStrings.t('Amended')))], onChanged:(v)=>setState(()=>_returnType=v??'Normal')),
+    DropdownButtonFormField<String>(value: _returnType, decoration: InputDecoration(labelText: AppStrings.t('Return type')), items: [DropdownMenuItem(value:'Normal',child:Text(AppStrings.t('Normal'))),DropdownMenuItem(value:'Amended',child:Text(AppStrings.t('Amended')))], onChanged:(v)=>setState(()=>_returnType=v??'Normal')),
     TextFormField(
       controller: _period,
       decoration: InputDecoration(labelText: AppStrings.t('Tax period (YYYY-MM)')),
@@ -689,8 +689,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Card(child: ListTile(title: Text(AppStrings.t('Calculated output tax • BSTS-03 line 11')), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
         ],
         Divider(height: 28),
-        Text('Additional input tax figures', style: TextStyle(fontWeight: FontWeight.w700)),
-        Text('The selected template calculates the service tax only. Enter any separately claimable input-tax figures that apply.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+        Text(AppStrings.t('Additional input tax figures'), style: TextStyle(fontWeight: FontWeight.w700)),
+        Text(AppStrings.t('The selected template calculates the service tax only. Enter any separately claimable input-tax figures that apply.'), style: TextStyle(fontSize: 12, color: Colors.black54)),
         for (final n in [1,2,3,4,6,7]) _amountField(n),
         _computedLine(5, _calculate()),
         _computedLine(8, _calculate()),
@@ -884,8 +884,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Card(child: ListTile(title: Text(AppStrings.t('Calculated output tax • BSTS-03 line 11')), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
         ],
         Divider(height: 28),
-        Text('Additional input tax figures', style: TextStyle(fontWeight: FontWeight.w700)),
-        Text('The selected template calculates the service tax only. Enter any separately claimable input-tax figures that apply.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+        Text(AppStrings.t('Additional input tax figures'), style: TextStyle(fontWeight: FontWeight.w700)),
+        Text(AppStrings.t('The selected template calculates the service tax only. Enter any separately claimable input-tax figures that apply.'), style: TextStyle(fontSize: 12, color: Colors.black54)),
         for (final n in [1,2,3,4,6,7]) _amountField(n),
         _computedLine(5, _calculate()),
         _computedLine(8, _calculate()),
@@ -1069,8 +1069,8 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
           Card(child: ListTile(title: Text(AppStrings.t('Calculated output tax • BSTS-03 line 11')), trailing: Text(_fmt(_templateTax), style: const TextStyle(fontWeight: FontWeight.bold)))),
         ],
         Divider(height: 28),
-        Text('Additional input tax figures', style: TextStyle(fontWeight: FontWeight.w700)),
-        Text('The selected template calculates the service tax only. Enter any separately claimable input-tax figures that apply.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+        Text(AppStrings.t('Additional input tax figures'), style: TextStyle(fontWeight: FontWeight.w700)),
+        Text(AppStrings.t('The selected template calculates the service tax only. Enter any separately claimable input-tax figures that apply.'), style: TextStyle(fontSize: 12, color: Colors.black54)),
         for (final n in [1,2,3,4,6,7]) _amountField(n),
         _computedLine(5, _calculate()),
         _computedLine(8, _calculate()),
