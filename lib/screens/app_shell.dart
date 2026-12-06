@@ -142,7 +142,7 @@ class _AuthScreenState extends State<AuthScreen> {
       await login();
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.t('Registration could not be saved: $error'))));
+        SnackBar(content: Text(AppStrings.t('Registration could not be saved:') + ' $error')));
     }
   }
 
@@ -467,7 +467,7 @@ class _Bsts01RegistrationPageState extends State<Bsts01RegistrationPage> {
         Text(AppStrings.t('Taxpayer Registration Form • BRA'),style:TextStyle(fontWeight:FontWeight.bold)),
         SizedBox(height:4),
         LinearProgressIndicator(value:(step+1)/steps.length),
-        Align(alignment:Alignment.centerRight,child:Text(AppStrings.t('Step ${step+1} of ${steps.length}'))),
+        Align(alignment:Alignment.centerRight,child:Text('${AppStrings.t('Step')} ${step+1} ${AppStrings.t('of')} ${steps.length}')),
       ])),
       Expanded(child: Stepper(
         currentStep:step, type:StepperType.vertical, steps:steps,
