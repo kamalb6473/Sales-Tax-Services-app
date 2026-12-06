@@ -445,10 +445,10 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       title: Text('${AppStrings.t(decision)} ${AppStrings.t('particular update?')}'),
       content: Text(AppStrings.t(decision == 'Approved'
         ? 'This will update the taxpayer details in this app’s local register. It will not change any official BRA record.'
-        : 'This will mark the local application as rejected.'),
+        : 'This will mark the local application as rejected.')),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppStrings.t('Cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(decision)),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppStrings.t(decision))),
       ],
     ));
     if (confirmed != true) return;
