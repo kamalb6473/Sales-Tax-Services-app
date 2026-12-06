@@ -171,10 +171,10 @@ const Map<int, String> _labels = {
   4:'Non-creditable inputs', 5:'Input tax for the month', 6:'Credit brought forward',
   7:'Sales tax withheld by buyer', 8:'Accumulated credit', 9:'Services provided/rendered',
   10:'Services exported', 11:'Output tax for the month',
-  12:'Admissible input for the month', 13:'Available balance (credit/debit)',
+  12:'Input tax adjustment for the month (subject to 90% limit)', 13:'Available balance (credit/debit)',
   14:'Capital goods credit balance', 15:'Tax withheld as withholding agent',
-  16:'Reverse charge tax', 17:'Sales tax payable', 18:'Capital/fixed assets refund claim',
-  19:'Credit to be carried forward', 20:'End-of-year refund claim',
+  16:'Reverse charge tax', 17:'Sales tax payable', 18:'Refund claim on capital / fixed assets',
+  19:'Credit to be carried forward', 20:'End-of-year refund claim (as determined periodically)',
   21:'Net credit carried forward', 22:'Penalty, additional tax and arrears',
   23:'Penalty/fine (Section 48)', 24:'Additional tax/default surcharge (Section 49)',
   25:'Arrears', 26:'Total amount to be paid', 27:'Tax paid on normal/previous return',
@@ -241,7 +241,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     units: double.tryParse(_templateUnits.text.trim()) ?? 0,
   ) ?? 0;
 
-  static const Set<int> _editable = {1,2,3,4,6,7,9,10,12,14,15,16,18,23,24,25,27,28};
+  static const Set<int> _editable = {1,2,3,4,6,7,9,10,14,15,16,18,23,24,25,27,28};
 
   @override
   void initState() {
@@ -309,14 +309,6 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         _annexureRows[key]!.addAll((annexures[key] as List? ?? []).map((row) => Map<String, String>.from(row as Map)));
       }
     }
-    if (saved == null) _loadPreviousMonthCredit();
-  }
-
-  Future<void> _loadPreviousMonthCredit() async {
-    final amount = await TaxDatabase.instance.previousPeriodCredit(widget.user['id'] as int, _period.text.trim());
-    if (!mounted || widget.initialData != null) return;
-    _amounts[6]!.text = amount.toStringAsFixed(2);
-    setState(() {});
   }
 
   @override
@@ -330,6 +322,7 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
     final v = <int, double>{for (final n in _editable) n: _v(n)};
     v[5] = v[1]! + v[2]! + v[3]! - v[4]!;
     v[8] = v[5]! + v[6]! + v[7]!;
+
     final template = _selectedTaxTemplate;
     final annexureOutputTax = _annexureRows['C']!.fold<double>(
       0,
@@ -340,24 +333,39 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         : (_annexureRows['C']!.isNotEmpty
             ? annexureOutputTax
             : (double.tryParse(_outputTax.text.trim()) ?? 0));
-    // Section 16CC: input-tax adjustment in a tax period cannot exceed
-    // 90% of that period's output tax. Also never adjust more than the
-    // eligible input credit available (current period plus brought forward).
-    final eligibleInputAvailable = _selectedTaxTemplate == null ? v[5]! + v[6]! : 0.0;
-    final statutoryInputCap = v[11]! * 0.90;
-    v[12] = [v[12]!, eligibleInputAvailable, statutoryInputCap]
-        .reduce((a, b) => a < b ? a : b);
+
+    // BSTS-03 line 12: current eligible input (line 5) plus credit
+    // carried forward as determined by BRA (line 6), limited by s.16CC.
+    // Reduced/fixed-rate templates expressly disallow input adjustment.
+    final availableInput = template == null ? (v[5]! + v[6]!).clamp(0, double.infinity).toDouble() : 0.0;
+    final periodAdjustmentCeiling = (v[11]! * 0.90).clamp(0, double.infinity).toDouble();
+    v[12] = availableInput < periodAdjustmentCeiling ? availableInput : periodAdjustmentCeiling;
+
+    // BSTS-03 line 13: output tax less tax withheld by the buyer and
+    // admissible input adjustment.
     v[13] = v[11]! - (v[7]! + v[12]!);
+
+    // Line 17: positive balance, if any, plus withholding-agent and
+    // reverse-charge liabilities.
     v[17] = (v[13]! > 0 ? v[13]! : 0) + v[15]! + v[16]!;
-    // Keep unused eligible input credit separate from any excess withholding.
-    // Capital-goods refunds are handled on their own BSTS-03 line.
-    v[19] = (eligibleInputAvailable - v[12]!).clamp(0, double.infinity).toDouble();
-    // A June closing balance is not an automatic refund. Section 16E
-    // requires a separate refund claim and BRA approval; preserve eligible
-    // unused credit as carried forward unless a separately approved claim
-    // is recorded through the prescribed BRA process.
-    v[20] = 0;
-    v[21] = v[19]!;
+
+    // Line 18: capital/fixed-asset refund claim is only available when
+    // the Annex-E capital-goods input-credit balance (line 14) is zero.
+    // Never allow the requested claim to exceed the available credit balance.
+    final availableRefundBalance = v[13]! < 0 ? -v[13]! : 0.0;
+    v[18] = v[14]! == 0
+        ? (_v(18) < availableRefundBalance ? _v(18) : availableRefundBalance)
+        : 0.0;
+
+    // BSTS-03 lines 19-21: credit left after any capital/fixed-asset claim;
+    // June is treated specially by the prescribed return form.
+    v[19] = v[13]! < 0 && (v[13]! + v[18]!) < 0
+        ? -(v[13]! + v[18]!)
+        : 0.0;
+    final isJune = _period.text.trim().endsWith('-06');
+    v[20] = isJune && v[19]! > 0 ? v[19]! : 0.0;
+    v[21] = isJune ? 0.0 : v[19]!;
+
     v[22] = v[23]! + v[24]! + v[25]!;
     v[26] = v[17]! + v[22]!;
     v[29] = v[26]! - v[27]! - v[28]!;
@@ -718,19 +726,19 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         SizedBox(height: 8),
         _questionAmountField(1, 'For purchases made in Pakistan: how much sales tax is shown on the supplier invoices? Enter the tax amount, not the purchase price.'),
         _questionAmountField(2, 'For imports: how much tax did you pay at import?'),
-        _questionAmountField(3, 'For eligible machinery, plant or equipment: enter only the tax instalment due this month. Certain qualifying capital goods are adjusted in 12 equal monthly instalments.'),
+        _questionAmountField(3, 'Enter this month’s creditable input-tax instalment only for qualifying capital goods, plant, machinery and fixed assets under PCT Chapters 84 and 85 (Annex-E). Section 16C spreads eligible tax over 12 equal monthly instalments.'),
         _questionAmountField(4, 'How much of the purchase tax is not claimable? Include personal or non-business costs, exempt or reduced/fixed-rate activity inputs, blocked items and unsupported invoices.'),
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(AppStrings.t('Input-tax evidence check: claim only tax supported by a valid invoice or import document, used for taxable services, from an eligible active supplier, and declared by the supplier in their return. For aggregate payments exceeding Rs. 50,000 to the same person in a tax period (excluding utilities), use the required crossed banking instrument from the registered business bank account; online transfers and credit-card payments qualify if verifiable. Credit purchases must be paid within 180 days.'), style: const TextStyle(fontSize: 12, color: Colors.black54))),
       ] else ...[for (final n in [1,2,3,4]) _amountField(n)],
       _computedLine(5, _calculate()),
       if (easy) Card(child: ListTile(
         leading: const Icon(Icons.account_balance_wallet_outlined),
-        title: Text(AppStrings.t('Previous month tax credit balance')),
-        subtitle: Text(AppStrings.t('Unused eligible tax credit from the immediately preceding submitted return. It is brought into this return automatically.')),
+        title: Text(AppStrings.t('BRA-confirmed credit carried forward')),
+        subtitle: Text(AppStrings.t('The prescribed BSTS-03 form says this amount is determined by the department where applicable. It is not automatically copied from an offline return.')),
         trailing: Text(_fmt(_v(6)), style: const TextStyle(fontWeight: FontWeight.bold)),
       )),
       if (easy) ...[
-        _questionAmountField(6, 'Previous month eligible input-tax credit (automatically brought forward from the immediately preceding submitted return). Change only against an official BRA record.'),
+        _questionAmountField(6, 'Enter the input-tax credit carried forward from earlier tax periods only if BRA has determined or confirmed this amount in your official portal/assessment record. Do not calculate or carry forward an unverified balance yourself.'),
         _questionAmountField(7, 'How much BRA sales tax was withheld from payments to you by customers? Enter only tax supported by withholding evidence.'),
       ] else ...[for (final n in [6,7]) _amountField(n)],
       _computedLine(8, _calculate()),
@@ -748,17 +756,16 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         _computedLine(9, _calculate()),
         _amountField(10),
         _computedLine(11, _calculate()),
-        _amountField(12),
+        _computedLine(12, _calculate()),
         _amountField(14),
         _amountField(15),
         _amountField(16),
-        _amountField(18),
       ] else ...[
         if (easy) _questionAmountField(9, 'What is the value of services you provided in Balochistan?') else _amountField(9),
         if (easy) _questionAmountField(10, 'What is the value of services exported, if any?') else _amountField(10),
         _outputTaxQuestion(),
         _computedLine(11, _calculate()),
-        if (easy) _questionAmountField(12, 'How much of your available eligible input-tax credit do you want to adjust against this month’s output tax? The app will apply the legal 90% limit and carry forward unused eligible credit.') else _amountField(12),
+        _computedLine(12, _calculate()),
         if (easy) Card(child: ListTile(leading: const Icon(Icons.info_outline), title: Text(AppStrings.t('90% input-tax adjustment ceiling')), subtitle: Text(AppStrings.t('The adjusted input tax cannot exceed 90% of this month’s output tax under section 16CC. Any unused eligible input credit is shown separately as carried forward.')))),
       ],
       _computedLine(13, _calculate()),
@@ -801,13 +808,18 @@ class _Bsts03FormPageState extends State<Bsts03FormPage> {
         for (final n in [23,24,25,27,28]) _amountField(n),
       ],
       _computedLine(22, _calculate()),
+      _computedLine(18, _calculate()),
+      _computedLine(19, _calculate()),
+      _computedLine(20, _calculate()),
+      _computedLine(21, _calculate()),
       _computedLine(26, _calculate()),
       _computedLine(29, _calculate()),
+      if (_period.text.trim().endsWith('-06')) Text(AppStrings.t('The prescribed BSTS-03 form places the closing credit in the end-of-year refund claim line. This is a claim entry subject to BRA determination and verification; it is not confirmation that a refund has been approved.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
       _text('Bank account for refund (if applicable)', _bankAccount),
       Divider(height: 28),
       _text('Authorized person name', _declarant),
       _text('Authorized person CNIC', _declarantCnic),
-      Text(AppStrings.t('Unused eligible input credit remains carried forward; it is not automatically refunded at year end. A refund requires a separate claim under section 16E, is subject to BRA approval and must meet the statutory time and incidence-of-tax conditions.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+      Text(AppStrings.t('Input tax not claimed in its original period may, subject to rule 26 and the Act, be claimed in any of the six succeeding tax periods. The prior-period credit in line 6 must be the amount determined by BRA where applicable. June closing credit is reported in line 20 as an end-of-year refund claim and line 21 becomes zero, as prescribed in BSTS-03; neither entry by itself means BRA has sanctioned payment.'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
       Text(AppStrings.t('I declare that, to the best of my knowledge and belief, the information in this return is correct and complete. This offline prototype does not submit the return to BRA.')),
     ]);
   }
