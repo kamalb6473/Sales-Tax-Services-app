@@ -711,5 +711,9 @@
   "For Annex-E, enter adjustable tax, an instalment number from 1 to 12, and a non-negative amount already claimed.": "For Annex-E, enter adjustable tax, an instalment number from 1 to 12, and a non-negative amount already claimed.",
   "Adjustable tax": "Adjustable tax",
   "Monthly instalment": "Monthly instalment",
-  "Balance after this instalment": "Balance after this instalment"
+  "Balance after this instalment": "Balance after this instalment",
+  "Administrator workspace": "Administrator workspace",
+  "Staff workspace": "Staff workspace",
+  "This will update the taxpayer details in this app’s local register. It will not change any official BRA record.": "This will update the taxpayer details in this app’s local register. It will not change any official BRA record.",
+  "This will mark the local application as rejected.": "This will mark the local application as rejected."
 }
