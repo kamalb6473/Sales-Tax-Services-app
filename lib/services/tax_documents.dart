@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -35,14 +36,14 @@ class TaxDocuments {
   /// explicit PDF MIME type, then opened through ACTION_VIEW so Android can
   /// route the content URI to the user's default PDF reader.
   /// Other platforms retain the native share/export flow.
-  static Future<void> _exportPdf(List<int> bytes, String filename) async {
+  static Future<void> _exportPdf(Uint8List bytes, String filename) async {
     if (Platform.isAndroid) {
       final name = filename.toLowerCase().endsWith('.pdf')
           ? filename.substring(0, filename.length - 4)
           : filename;
       final uri = await FileSaver.instance.saveToDownloads(
         name: name,
-        bytes: bytes is List<int> ? Uint8List.fromList(bytes) : bytes,
+        bytes: bytes,
         fileExtension: 'pdf',
         mimeType: MimeType.pdf,
         subfolder: 'Sales Tax Services',
@@ -50,7 +51,7 @@ class TaxDocuments {
       await OpenFilex.open(uri, type: 'application/pdf');
       return;
     }
-    await Printing.sharePdf(bytes: Uint8List.fromList(bytes), filename: filename);
+    await Printing.sharePdf(bytes: bytes, filename: filename);
   }
 
   static Future<void> shareReturn(Map<String,dynamic> item, Map<String,dynamic> taxpayer) async {
