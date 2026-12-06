@@ -279,7 +279,7 @@ const List<BraTaxTemplate> braTaxTemplates = [
     ratePercent: 5,
     formula: BraTaxFormula.percentage,
     legalBasis: 'Third Schedule, item 12',
-    conditions: '5% reduced rate; no input-tax adjustment. Confirm that the business meets the schedule description.',,
+    conditions: '5% reduced rate; no input-tax adjustment. Confirm that the business meets the schedule description.',
     requiresConfirmation: true
   ),
   BraTaxTemplate(
@@ -289,7 +289,7 @@ const List<BraTaxTemplate> braTaxTemplates = [
     ratePercent: 5,
     formula: BraTaxFormula.percentage,
     legalBasis: 'Third Schedule, item 13',
-    conditions: 'Only standalone laundries and dry cleaners. No input-tax credit or adjustment.',,
+    conditions: 'Only standalone laundries and dry cleaners. No input-tax credit or adjustment.',
     requiresConfirmation: true
   ),
   BraTaxTemplate(
@@ -308,7 +308,7 @@ const List<BraTaxTemplate> braTaxTemplates = [
     ratePercent: 2,
     formula: BraTaxFormula.percentage,
     legalBasis: 'Third Schedule, item 27',
-    conditions: 'Reduced rate applies only to stand-alone Cable TV Operators. No input-tax credit or adjustment.',,
+    conditions: 'Reduced rate applies only to stand-alone Cable TV Operators. No input-tax credit or adjustment.',
     requiresConfirmation: true
   ),
   BraTaxTemplate(
