@@ -114,10 +114,10 @@ class TaxDocuments {
         pw.Text(AppStrings.t('Sales Tax Credit, Debit and Payable / Refundable'),
           style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
         pw.TableHelper.fromTextArray(
-          headers: const ['Sr.', 'Description', 'Amount (PKR)'],
+          headers: ['Sr.', AppStrings.t('Description'), AppStrings.t('Amount (PKR)')],
           data: [
             for (var n = 1; n <= 29; n++)
-              [n.toString(), _returnLabels[n] ?? '', _money(lines['$n'])],
+              [n.toString(), AppStrings.t(_returnLabels[n] ?? ''), _money(lines['$n'])],
           ],
           headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8),
           cellStyle: const pw.TextStyle(fontSize: 8),
@@ -152,7 +152,7 @@ class TaxDocuments {
             pw.Text(AppStrings.t('No entries recorded in this annexure.'))
           else
             pw.TableHelper.fromTextArray(
-              headers: const ['Party / importer', 'NTN / CNIC', 'District', 'Document type', 'Document / GD no.', 'Date', 'CPC code', 'Rate %', 'Value PKR', 'Tax PKR', 'Withheld PKR', 'Notes'],
+              headers: ['Party / importer', 'NTN / CNIC', 'District', 'Document type', 'Document / GD no.', 'Date', 'CPC code', 'Rate %', 'Value PKR', 'Tax PKR', 'Withheld PKR', 'Notes'].map(AppStrings.t).toList(),
               data: rows.map((r) => [
                 r['party'] ?? '',r['identifier'] ?? '',r['district'] ?? '',
                 r['documentType'] ?? '',r['documentNumber'] ?? '',r['documentDate'] ?? '',
